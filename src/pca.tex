@@ -1,104 +1,131 @@
-\documentclass[../readings.tex]{subfiles}
+\documentclass[../main.tex]{subfiles}
 
 \begin{document}
 \subsection{Principal Component Analysis (PCA)}
 \label{sub:pca-via-svd}
 
-Optimal linear dimensionality reduction via variance maximization.
+\textBox{%
+An observation with $p$ measured features is a point in $\fR^p$. A collection of observations may vary strongly along a few directions and very little along the others. Principal component analysis chooses orthogonal directions that retain as much of this variation as possible.
+}
+
+\textBox{%
+We first subtract the mean observation so that variation is measured about the origin. We then express the variance along a direction as a Rayleigh quotient. The SVD identifies the directions and gives the error caused by retaining only some of them.
+}
 
 \subsubsection{Definitions and Preprocessing}
 
 \addDef{Data Centering}{%
-Data matrix $\bX \in \fR^{n\times p}$ ($n$ samples, $p$ features) must be \textbf{centered}:
+Given a raw data matrix $\bX_{\mathrm{raw}} \in \fR^{n\times p}$ ($n\geq2$ samples, $p$ features) with feature mean vector $\bar{\bx} = \frac{1}{n}\bX_{\mathrm{raw}}^T\mathbf{1} \in \fR^p$ (entries $\bar{x}_j = \frac{1}{n}\sum_{i=1}^n (\bX_{\mathrm{raw}})_{ij}$), the \textbf{centered} data matrix is
 \begin{align*}
-    X_{ij} \leftarrow X_{ij} - \bar{x}_j, \quad \bar{x}_j = \frac{1}{n}\sum_{i=1}^n X_{ij}.
+    \bX_c = \bX_{\mathrm{raw}} - \mathbf{1}\bar{\bx}^T.
 \end{align*}
-Throughout this section, $\bX$ is assumed centered.
+Throughout this section, we drop the subscript and denote the centered data matrix by $\bX$. Singular values $\sigma_i$ for $i > \min(n,p)$ are understood to be zero, and variance ratios are defined only when $\|\bX\|_F>0$.
 }
 \label{def:pca-centering}
 
 \addDef{Sample Covariance Matrix}{%
-The matrix $\bS = \frac{1}{n-1}\bX^T\bX \in \fR^{p\times p}$.
+Using the centered data matrix $\bX$ of Def~\ref{def:pca-centering}, the sample covariance matrix is $\bS = \frac{1}{n-1}\bX^T\bX \in \fR^{p\times p}$.
 \begin{itemize}
-    \item \textbf{Diagonal:}\enspace $S_{jj}$ is the variance of feature $j$.
-    \item \textbf{Off-diagonal:}\enspace $S_{ij}$ is the covariance between features $i$ and $j$.
+    \item \textbf{Diagonal:}\enspace $S_{jj}$ is the sample variance of feature $j$.
+    \item \textbf{Off-diagonal:}\enspace $S_{ij}$ is the sample covariance between features $i$ and $j$.
     \item \textbf{Property:}\enspace $\bS$ is symmetric positive semidefinite (SPSD).
 \end{itemize}
 }
 \label{def:sample-covariance}
 
 \addExcr{%
+\exDerive
 \begin{enumerate}
-    \item Show that centering makes each column of $\bX$ have mean zero.
-    \item Prove that the diagonal entries of $\bS$ are sample variances.
+    \item Show from Def~\ref{def:pca-centering} that centering makes each column of $\bX$ have mean zero.
+    \item Prove that the diagonal entries of $\bS$ in Def~\ref{def:sample-covariance} are sample variances.
     \item Prove that $\bS$ is symmetric positive semidefinite by computing $\bz^T\bS\bz$.
 \end{enumerate}
 }
 \label{ex:pca-covariance}
 
-\subsubsection{PCA via SVD}
+\subsubsection{Principal Directions and Scores}
+
+\textBox{%
+By Def~\ref{def:pca-centering} and Def~\ref{def:sample-covariance}, for any unit direction $\bv\in\fR^p$, the projected observations are the entries of $\bX\bv$. Their mean is zero because the columns of $\bX$ are centered, so their sample variance is
+\begin{align*}
+ \frac{\|\bX\bv\|_2^2}{n-1}=\bv^T\bS\bv.
+\end{align*}
+The first principal direction maximizes this variance. By the spectral theorem and the Courant--Fischer characterization (Thm~\ref{thm:courant-fischer}), it is an eigenvector for the largest eigenvalue of $\bS$, and each subsequent direction maximizes variance subject to orthogonality to the preceding ones.
+}
+\addExcr{%
+\exCheck Take centered observations $(2,0)$, $(-2,0)$, $(0,1)$, and $(0,-1)$ as rows of $\bX$. Compute the variance along $\bv=(\cos\theta,\sin\theta)^T$ and find its maximum. Identify the first and second principal directions. What changes if every second coordinate is multiplied by three?
+}
 
 \addThm{Principal Directions and Scores}{%
-Let $\bX = \bU\bsigma\bV^T$ be the SVD of the centered data matrix.
+Let $\bX = \bU\bsigma\bV^T$ be a full SVD of the centered data matrix of Def~\ref{def:pca-centering}, with orthogonal $\bU \in \fR^{n \times n}$, orthogonal $\bV \in \fR^{p \times p}$, and $\bsigma \in \fR^{n \times p}$ having diagonal entries $\sigma_1 \geq \sigma_2 \geq \dots \geq \sigma_{\min(n,p)} \geq 0$ (and $\sigma_i = 0$ for $i > \min(n,p)$). Then for the sample covariance matrix $\bS$ of Def~\ref{def:sample-covariance}:
 \begin{itemize}
-    \item \textbf{Principal Directions (Loadings):}\enspace Columns of $\bV$ (eigenvectors of $\bS$).
-    \item \textbf{Principal Components (Scores):}\enspace $\bZ = \bX\bV = \bU\bsigma$.
-    \item \textbf{Variances:}\enspace $\lambda_i = \text{Var}(\bz_i) = \frac{\sigma_i^2}{n-1}$.
+    \item \textbf{Principal Directions (Loadings):}\enspace The columns $\bv_1,\dots,\bv_p$ of $\bV$ are orthonormal eigenvectors of $\bS$, sequentially maximizing $\bv^T\bS\bv$ subject to orthogonality to the preceding directions.
+    \item \textbf{Principal Components (Scores):}\enspace $\bZ = \bX\bV = \bU\bsigma \in \fR^{n\times p}$, with uncorrelated centered columns $\bz_i = \bX\bv_i$.
+    \item \textbf{Variances:}\enspace $\lambda_i = \operatorname{Var}(\bz_i) = \frac{\sigma_i^2}{n-1}$ for $i = 1, \dots, p$.
 \end{itemize}
 }
 \label{thm:pca-svd}
 
+\proofMap{%
+Substitute the SVD into $\bS$ and $\bZ$, apply Thm~\ref{thm:courant-fischer} to $\bS$, and compute $\bZ^T\bZ/(n-1)$.%
+}
+
 \addPrf{%
-Since $\bX=\bU\bsigma\bV^T$,
+Since $n \geq 2$, $n-1 > 0$. Substituting $\bX = \bU\bsigma\bV^T$ and $\bU^T\bU = \bI_n$ into $\bS$ gives
 \begin{align*}
-    \bS
-    =
-    \frac{1}{n-1}\bX^T\bX
-    =
-    \bV\left(\frac{\bsigma^2}{n-1}\right)\bV^T.
+    \bS = \frac{1}{n-1}\bX^T\bX
+    = \frac{1}{n-1}\bV\bsigma^T(\bU^T\bU)\bsigma\bV^T
+    = \bV\left(\frac{\bsigma^T\bsigma}{n-1}\right)\bV^T.
 \end{align*}
-Thus the columns of $\bV$ diagonalize the covariance matrix. The scores satisfy $\bZ=\bX\bV=\bU\bsigma$, so their sample covariance is diagonal with entries $\sigma_i^2/(n-1)$.
+Because $\bV \in \fR^{p\times p}$ is orthogonal and $\frac{\bsigma^T\bsigma}{n-1} = \operatorname{diag}(\lambda_1,\dots,\lambda_p)$ with nonincreasing $\lambda_i = \sigma_i^2/(n-1) \geq 0$ ($\sigma_i = 0$ for $i > \min(n,p)$), $\bv_1,\dots,\bv_p$ are orthonormal eigenvectors of $\bS$. By Thm~\ref{thm:courant-fischer}, each $\bv_k$ sequentially maximizes $\bv^T\bS\bv$ over unit vectors orthogonal to $\bv_1,\dots,\bv_{k-1}$.
+
+Using $\bV^T\bV = \bI_p$, $\bZ = \bX\bV = \bU\bsigma(\bV^T\bV) = \bU\bsigma$. Since $\mathbf{1}^T\bX = \bzero^T$, we have $\mathbf{1}^T\bZ = \mathbf{1}^T\bX\bV = \bzero^T$, so the score columns are centered with sample covariance
+\begin{align*}
+    \bS_{\bZ} = \frac{1}{n-1}\bZ^T\bZ = \frac{1}{n-1}\bsigma^T(\bU^T\bU)\bsigma = \operatorname{diag}(\lambda_1,\dots,\lambda_p),
+\end{align*}
+giving $\operatorname{Var}(\bz_i) = \lambda_i$ and zero sample covariance for $i \neq j$ (uncorrelatedness does not imply statistical independence; see \citet{jolliffe2002}).
 }
 
 \addRemark{%
-\textbf{(PCA stability)}\enspace Never form $\bX^T\bX$ explicitly for PCA. Squaring the data matrix doubles the condition number ($\kappa(\bS) = \kappa(\bX)^2$). Compute PCA directly via the SVD of $\bX$.
+\textbf{(PCA stability)}\enspace Forming $\bX^T\bX$ squares the 2-norm condition number: $\kappa_2(\bX^T\bX)=\kappa_2(\bX)^2$ when $\bX$ has full column rank. Compute the singular vectors directly from an SVD when small singular values or numerical rank matter.
 }
 
 \addExcr{%
-\begin{enumerate}
-    \item Starting from $\bX=\bU\bsigma\bV^T$, compute $\bS=(n-1)^{-1}\bX^T\bX$.
-    \item Show that the columns of $\bV$ are eigenvectors of $\bS$.
-    \item Show that the corresponding eigenvalues are $\lambda_i=\sigma_i^2/(n-1)$.
-    \item Compute the score matrix $\bZ=\bX\bV$ and prove that $\operatorname{Cov}(\bZ)$ is diagonal.
-    \item Use Ex~\ref{ex:svd-normal-equations-warning} to explain the stability warning above.
-\end{enumerate}
+\exDerive Show that centering in Def~\ref{def:pca-centering} is left multiplication by $\bC=\bI-\mathbf1\mathbf1^T/n$. Prove that $\bC^2=\bC=\bC^T$, deduce $\operatorname{rank}(\bX)\leq n-1$, and explain why at most $n-1$ principal components can have positive variance even when $p>n$.
 }
 \label{ex:pca-svd}
 
 \subsubsection{Variance and Dimensionality Reduction}
 
 \addDef{Proportion of Variance Explained (PVE)}{%
-For the first $k$ components:
+Assume $\|\bX\|_F > 0$. Using the singular values from Thm~\ref{thm:pca-svd}, the proportion of variance explained by the first $k$ principal components ($1 \leq k \leq \min(n,p)$) is
 \begin{align*}
-    \text{PVE}_k = \frac{\sum_{i=1}^k \sigma_i^2}{\sum_{i=1}^p \sigma_i^2}.
+    \operatorname{PVE}_k = \frac{\sum_{i=1}^k \sigma_i^2}{\sum_{i=1}^{\min(n,p)} \sigma_i^2}.
 \end{align*}
 }
 \label{def:pve}
 
 \addThm{Optimal Approximation}{%
-The rank-$k$ matrix
+Let $\bX = \bU\bsigma\bV^T$ be the SVD of the centered data matrix in Thm~\ref{thm:pca-svd}, and let $1 \leq k \leq \min(n,p)$. Set $\bV_k = [\bv_1,\dots,\bv_k] \in \fR^{p\times k}$. Then the rank-$\leq k$ projection
 \begin{align*}
-    \bX_k = \sum_{i=1}^k \sigma_i \bu_i \bv_i^T
+    \bX_k = \sum_{i=1}^k \sigma_i \bu_i \bv_i^T = \bX\bV_k\bV_k^T
 \end{align*}
-is the optimal $k$-dimensional linear approximation of the data in the Frobenius norm, by the Eckart-Young theorem.
+minimizes $\|\bX - \bB\|_F$ over all matrices $\bB \in \fR^{n\times p}$ with $\operatorname{rank}(\bB) \leq k$, attaining squared Frobenius error
+\begin{align*}
+    \|\bX - \bX_k\|_F^2 = \sum_{i=k+1}^{\min(n,p)} \sigma_i^2.
+\end{align*}
 }
 \label{thm:pca-optimal-approximation}
 
+\addPrf{%
+By Thm~\ref{thm:eckart-young}, $\bX_k = \sum_{i=1}^k \sigma_i \bu_i \bv_i^T$ minimizes $\|\bX - \bB\|_F$ over rank-$\leq k$ matrices $\bB$ with squared error $\sum_{i=k+1}^{\min(n,p)} \sigma_i^2$. Orthonormality of $\bV$ gives $\bV^T\bV_k = [\bI_k;\ \bzero]$, so $\bX\bV_k\bV_k^T = \bU\bsigma(\bV^T\bV_k)\bV_k^T = \bX_k$.
+}
+
 \addExcr{%
+\exDerive
 \begin{enumerate}
-    \item Use Thm~\ref{thm:eckart-young} to prove Thm~\ref{thm:pca-optimal-approximation}.
-    \item Show that $\|\bX-\bX_k\|_F^2=\sum_{i>k}\sigma_i^2$.
-    \item Show that $\text{PVE}_k=1-\|\bX-\bX_k\|_F^2/\|\bX\|_F^2$.
+    \item Verify directly from $\bX = \bU\bsigma\bV^T$ that the $i$th row of $\bX_k = \bX\bV_k\bV_k^T$ is the orthogonal projection of the $i$th observation onto $\operatorname{span}\{\bv_1,\dots,\bv_k\}$.
+    \item Using Thm~\ref{thm:pca-optimal-approximation} and Def~\ref{def:pve}, show that $\operatorname{PVE}_k=1-\|\bX-\bX_k\|_F^2/\|\bX\|_F^2$.
     \item Explain why a PVE threshold is a modeling choice, not a theorem.
 \end{enumerate}
 }
@@ -107,27 +134,38 @@ is the optimal $k$-dimensional linear approximation of the data in the Frobenius
 \subsubsection{Implementation Details}
 
 \addRemark{%
-\textbf{(Standardization)}\enspace If features have different units, PCA will be dominated by large-scale features. Standardize by dividing each centered column by its standard deviation: $X_{ij} \leftarrow (X_{ij} - \bar{x}_j)/s_j$.
+\textbf{(Standardization)}\enspace If features have different units, PCA will be dominated by large-scale features. When equal feature weighting is intended, standardize each nonconstant column of $\bX_{\mathrm{raw}}$ by its sample standard deviation $s_j = \sqrt{S_{jj}}$ (from Def~\ref{def:sample-covariance}): $\widetilde{X}_{ij} = ((\bX_{\mathrm{raw}})_{ij} - \bar{x}_j)/s_j$.
 }
 
 \addRemark{%
-\textbf{(Interpretation)}\enspace Principal components are variance directions, not causal factors. A large loading identifies a direction of variation in the data matrix; it does not by itself explain why that variation occurs.
+\textbf{(Interpretation)}\enspace Principal components are directions of large variance. A large loading identifies a direction of variation in the data matrix. It does not by itself explain why that variation occurs.
 }
 
-\addDef{Kernel PCA (High-Dimensional Case)}{%
-When $p \gg n$, work with the $n \times n$ Gram matrix $\mathbf{K} = \bX\bX^T$. Principal directions are recovered via $\bv_i = \bX^T \bu_i / \sigma_i$.
+\addDef{Dual PCA for $p \gg n$}{%
+When the number of features greatly exceeds the number of samples ($p \gg n$), we may compute the eigendecomposition of the smaller $n\times n$ Gram matrix $\bK = \bX\bX^T = \bU(\bsigma\bsigma^T)\bU^T$ instead of the $p\times p$ sample covariance matrix $\bS$. For each positive singular value $\sigma_i$ (as in Thm~\ref{thm:pca-svd}), the feature-space principal direction is recovered from $\bv_i = \bX^T\bu_i/\sigma_i$.
 }
 \label{def:kernel-pca}
 
-\subsubsection{Exercises}
+\subsubsection{Further Exercises}
 
 \addExcr{%
-\begin{enumerate}
-    \item Center $\bX = \begin{pmatrix} 2 & 1 \\ -1 & 3 \\ -1 & -4 \end{pmatrix}$ and compute $\bS$. Find the PVE for $k=1$.
-    \item Prove that PC scores $\bz_i, \bz_j$ are uncorrelated for $i \neq j$ using Ex~\ref{ex:pca-svd}.
-    \item Load the Iris dataset. Plot the data in the basis of the first two PCs. Do species cluster?
-    \item Verify that the sum of variances $\sum \lambda_i$ equals the total variance $\text{Tr}(\bS)$.
-\end{enumerate}
+\exCheck Center $\bX_{\mathrm{raw}} = \begin{pmatrix} 2 & 1 \\ -1 & 3 \\ -1 & -4 \end{pmatrix}$ by Def~\ref{def:pca-centering} and compute $\bS$. Find $\operatorname{PVE}_1$ using Def~\ref{def:pve}.
+}
+
+\addExcr{%
+\exDerive Verify from Thm~\ref{thm:pca-svd} that the sum of principal component variances $\sum_{i=1}^p \lambda_i$ equals the total variance $\operatorname{tr}(\bS)$.
+}
+
+\addExcr{%
+\exExplore If two largest singular values are equal, show that any orthonormal basis of their right singular subspace gives the same variance and reconstruction error. Explain which PCA subspace is determined and which individual directions are not uniquely determined.
+}
+
+\addExcr{%
+\exCompute Load the Iris dataset (or construct a synthetic multi-scale dataset with features spanning two orders of magnitude). Compute the principal components and $\operatorname{PVE}_k$ (Thm~\ref{thm:pca-svd}, Def~\ref{def:pve}) both before and after standardizing the features as in the Standardization remark. Plot the observations in the first two principal coordinates in each case, and explain how feature scaling changes both the loadings and the apparent cluster separation.
+}
+
+\addReading{%
+Jolliffe is a standard statistical reference for principal component analysis \citep{jolliffe2002}. The Golub--Kahan paper gives the bidiagonalization behind modern large-scale SVD calculations \citep{golubkahan1965}.
 }
 
 \end{document}

@@ -1,11 +1,13 @@
-\documentclass[../readings.tex]{subfiles}
+\documentclass[../main.tex]{subfiles}
 
 \begin{document}
 
 \subsection{Mathematical Notation and Proof Techniques}
 \label{sub:math-notation}
 
-Standard vocabulary for proofs and algorithms.
+\textBox{%
+This section establishes the logical, set-theoretic, and matrix notation used throughout these notes, together with the standard proof structures.
+}
 
 \subsubsection{Logic and Set Notation}
 
@@ -18,8 +20,14 @@ Standard vocabulary for proofs and algorithms.
 }
 \label{def:quantifiers}
 
-\addDef{Implication and Equivalence}{%
+\addExcr{%
+\exExplore Compare ``for every real $x$ there exists a real $y$ with $y>x$'' with ``there exists a real $y$ such that $y>x$ for every real $x$.'' Which statement is true? Explain why reversing the quantifiers changes the assertion. In an error estimate, what changes if its constant is allowed to depend on the problem size?
+}
+
+
+\addDef{Logical Connectives, Implication, and Equivalence}{%
 \begin{itemize}
+  \item \textbf{Connectives:}\enspace $\neg P$ (``not $P$''), $P \wedge Q$ (``$P$ and $Q$''), and $P \vee Q$ (``$P$ or $Q$'').
   \item \textbf{Implication ($P \Rightarrow Q$):}\enspace $P$ implies $Q$.
   \item \textbf{Equivalence ($P \Leftrightarrow Q$):}\enspace $P$ if and only if $Q$ (iff).
   \item \textbf{Contrapositive:}\enspace $\neg Q \Rightarrow \neg P$. Logically equivalent to $P \Rightarrow Q$.
@@ -27,18 +35,24 @@ Standard vocabulary for proofs and algorithms.
 }
 \label{def:implication}
 
+\addExcr{%
+\exExplore For a square matrix, compare the statements ``if $\bA$ is invertible, then $\bA\bx=\bb$ has a solution'' and ``if $\bA\bx=\bb$ has a solution, then $\bA$ is invertible.'' Give a counterexample to the second statement for one right-hand side. How must the solvability statement be strengthened to become equivalent to invertibility?
+}
+
+
 \addDef{Set Notation}{%
 \begin{itemize}
   \item $x \in S$: $x$ is an element of $S$.
   \item $S \subseteq T$: $S$ is a subset of $T$.
-  \item $S \cup T$: Union; $S \cap T$: Intersection; $S \setminus T$: Set difference.
-  \item $\{x \in S : P(x)\}$: Set builder notation.
-  \item \textbf{Number Sets:}\enspace $\fZ$ (integers), $\fR$ (reals), $\fC$ (complex), $\fR^n$ (vectors), $\fR^{m \times n}$ (matrices).
+  \item $S \cup T$ (union), $S \cap T$ (intersection), and $S \setminus T$ (set difference).
+  \item $\{x \in S : P(x)\}$: Set-builder notation.
+  \item \textbf{Number Sets:}\enspace $\mathbb{N}_0 = \{0, 1, 2, \dots\}$ (nonnegative integers), $\fZ$ (integers), $\fR$ (reals), $\fC$ (complex numbers), $\fR^n$ and $\fC^n$ (real and complex $n$-vectors), $\fR^{m \times n}$ and $\fC^{m \times n}$ (real and complex $m \times n$ matrices).
 \end{itemize}
 }
 \label{def:set-notation}
 
 \addExcr{%
+\exCheck
 \begin{enumerate}
   \item Write ``every invertible matrix has a nonzero determinant'' using quantifiers and implication.
   \item State the contrapositive of: ``if $\bA$ is invertible, then $\bA\bx = \bzero \Rightarrow \bx = \bzero$.''
@@ -62,47 +76,50 @@ Assume $\neg P$ and derive a logical contradiction ($R \wedge \neg R$). Proves $
 To prove $P(n)$ holds for all integers $n \geq n_0$:
 \begin{enumerate}
   \item \textbf{Base case:}\enspace Verify $P(n_0)$ directly.
-  \item \textbf{Inductive step:}\enspace Assume $P(k)$ and prove $P(k+1)$.
+  \item \textbf{Inductive step:}\enspace Assume $P(k)$ holds for an arbitrary integer $k \geq n_0$, and prove $P(k+1)$.
 \end{enumerate}
 }
 \label{def:proof-induction}
 
 \addRemark{%
-\textbf{Numerical Proofs:}\enspace Often validate that an approximation is stable or that an error term converges. Frequently involves showing $|f(x) - \hat{f}(x)| \leq \varepsilon$ for small $\varepsilon$.
+\textbf{(Proof and numerical evidence)}\enspace A proof establishes a claim for every input satisfying its hypotheses. A finite experiment can test an implementation or expose a counterexample, but agreement on a sample does not prove a universal claim. In an error bound, state the norm, the limiting parameter, and which quantities the constant may depend on.
 }
 
 \addExcr{%
+\exDerive
 \begin{enumerate}
   \item Prove: if $\bA$ and $\bB$ are symmetric, then $\bA + \bB$ is symmetric.
   \item Prove by contradiction: if $\bA\bx = \bzero \Rightarrow \bx = \bzero$, then $\bA$ has no zero eigenvalue.
-  \item By induction, prove $\sum_{k=1}^{n} k = \frac{n(n+1)}{2}$.
+  \item By induction (Def~\ref{def:proof-induction}), prove $\sum_{k=1}^{n} k = \frac{n(n+1)}{2}$ for all integers $n \geq 1$.
 \end{enumerate}
 }
 
 \subsubsection{Notation Conventions}
 
 \addRemark{%
-\textbf{(Scalars, Vectors, and Matrices)}\enspace
+\textbf{(Scalars, vectors, and matrices)}\enspace
 \begin{itemize}
   \item \textbf{Scalars:}\enspace Lowercase italic ($a, b, x$).
-  \item \textbf{Vectors:}\enspace Lowercase bold ($\bx, \by, \ba$). Default is column vector.
+  \item \textbf{Vectors:}\enspace Lowercase bold ($\bx, \by, \ba$). Default is a column vector. Special vectors include $\be_i$ ($i$th standard basis vector) and $\mathbf{1}$ (all-ones vector).
   \item \textbf{Matrices:}\enspace Uppercase bold ($\bA, \bB, \bQ$).
-  \item \textbf{Indexing:}\enspace 1-based (unlike Python). $x_i$ is $i$-th entry; $a_{ij}$ is $(i,j)$ entry.
+  \item \textbf{Indexing:}\enspace Usually begins at one, unlike Python. The Fourier sections explicitly begin at zero. Here $x_i$ denotes a vector entry and $a_{ij}$ (or $A_{ij}$) denotes the $(i,j)$ matrix entry.
 \end{itemize}
 }
 
 \addRemark{%
-\textbf{(Transpose and Inverse)}\enspace
+\textbf{(Matrix operations and subspaces)}\enspace
 \begin{itemize}
-  \item $\bA^T$: Transpose.
-  \item $\bA^{-1}$: Matrix inverse (square, nonsingular matrices).
-  \item $\bA^{-T}$: Transpose of the inverse $(\bA^{-1})^T$.
-  \item $\bA^k$: $k$-th power. $\bA^0 = \bI$.
+  \item $\bA^T$: Transpose. $\bA^*$ denotes the conjugate transpose, which agrees with $\bA^T$ for real matrices.
+  \item $\bA^{-1}$: Matrix inverse (square, nonsingular matrices); $\bA^{-T} = (\bA^{-1})^T$.
+  \item $\bA^\dagger$: Moore--Penrose pseudoinverse (defined for any rectangular matrix).
+  \item $\bA^k$: $k$-th power for square $\bA$, with $\bA^0 = \bI$.
+  \item $\ker(\bA)$ and $\mathcal{R}(\bA)$: Nullspace (kernel) and column space (range) of $\bA$.
+  \item $\operatorname{tr}(\bA)$: Trace $\sum_{i=1}^n A_{ii}$ of a square matrix; $\operatorname{diag}(d_1,\dots,d_n)$: diagonal matrix with entries $d_1,\dots,d_n$.
 \end{itemize}
 }
 
 \addRemark{%
-\textbf{(Sums and Products)}\enspace
+\textbf{(Sums and products)}\enspace
 \begin{align*}
   \sum_{i=1}^{n} a_i = a_1 + \dots + a_n, \qquad
   \prod_{i=1}^{n} a_i = a_1 \dots a_n.
@@ -118,8 +135,8 @@ To prove $P(n)$ holds for all integers $n \geq n_0$:
 }
 
 \addRemark{%
-\textbf{(Asymptotic Notation)}\enspace
-Scaling of algorithms is described using Big-O notation ($O(n^2), O(n^3)$). Details in the Computational Complexity section.
+\textbf{(Asymptotic notation)}\enspace
+Scaling of algorithms is described using Big-O notation ($O(n^2), O(n^3)$); see Section~\ref{sub:complexity} for precise definitions.
 }
 
 \end{document}

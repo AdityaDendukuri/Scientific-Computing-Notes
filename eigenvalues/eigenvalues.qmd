@@ -1,286 +1,552 @@
-# Eigenvalues and Eigenvectors
+# Eigenvalues, Invariant Subspaces, and Their Sensitivity
 
 
-Reveals the scaling directions of a linear transformation. Essential for stability analysis, PCA, and spectral methods.
+Repeated multiplication by a matrix can change both the length and the direction of a vector. Some directions are simpler: the matrix only multiplies them by a scalar. These are the eigenvector directions. A basis made from them would reduce repeated matrix multiplication to repeated scalar multiplication.
 
 
-Eigenvectors are directions preserved by a linear map. Along an eigenvector, the matrix acts like multiplication by a scalar. This reduces a matrix transformation to independent one-dimensional actions, when enough eigenvectors exist.
+Such a basis need not exist. We examine that obstruction, then construct a triangular representation that always exists over the complex numbers. Symmetry gives the stronger conclusion of an orthonormal eigenvector basis. We use this basis to study optimization and sensitivity.
 
 
-## Definitions and Basic Properties
+## Invariant Directions and Change of Basis
 
 
 ::: {.callout-note icon=false}
 ## Definition: Eigenvalues and Eigenvectors
-For $\bA \in \fR^{n \times n}$, a scalar $\lambda \in \fC$ is an **eigenvalue** if $\exists$ nonzero $\bv \in \fC^n$ such that:
+Let $\bA \in \fC^{n \times n}$. A nonzero vector $\bv \in \fC^n$ is an **eigenvector** of $\bA$ associated with **eigenvalue** $\lambda \in \fC$ if
 $$
 \begin{align}
 \bA\bv = \lambda\bv.
 \end{align}
 $$
-
-- **Spectrum $\sigma(\bA)$:**  The set of all eigenvalues.
-    
-- **Invariance:**  Multiplying $\bv$ by $\bA$ only scales its length; its direction remains fixed.
-
-:::
-
-
-::: {.callout-note icon=false}
-## Definition: Characteristic Polynomial
-$p_{\bA}(\lambda) = \det(\bA - \lambda \bI)$. Eigenvalues are the roots of $p_{\bA}(\lambda) = 0$.
-:::
-
-
-::: {.callout-tip icon=false}
-## Remark
-**(Characteristic polynomial as theory)**  The characteristic polynomial is useful for proofs and small hand examples. Numerical algorithms do not compute eigenvalues by forming $p_{\bA}$ and finding its roots; polynomial coefficients are extremely sensitive to perturbations.
+The set of all eigenvalues of $\bA$ is its **spectrum** $\sigma(\bA)$. Even when $\bA \in \fR^{n \times n}$ has real entries, its eigenvalues and eigenvectors may be complex.
 :::
 
 
 ::: {.callout-warning icon=false}
 ## Exercise
-
-1. Verify $\bv = (1, 1)^T$ is an eigenvector of $\bA = \begin{pmatrix}3&1\\1&3\end{pmatrix}$ and find $\lambda$.
-    
-1. Why is the zero vector excluded from the definition of an eigenvector?
-
+**Check.**  For $\bA=\operatorname{diag}(2,-1)$, compute $\bA^k\bx$ for $\bx=(x_1,x_2)^T$ and identify its invariant coordinate lines. Next solve the eigenvalue equation for $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$. Why are complex scalars needed for the rotation even though all matrix entries are real?
 :::
 
 
 ::: {.callout-note icon=false}
-## Theorem: Similar Matrices
-If $\bB = \bV^{-1}\bA\bV$ (Similarity Transform), then $\sigma(\bB) = \sigma(\bA)$.
-Eigenvalues are invariant under change of basis.
-:::
-
-
-::: {.callout-note icon=false}
-## Definition: Diagonalization
-A matrix $\bA$ is diagonalizable if there exists an invertible matrix $\bV$ such that
-$$
-\begin{align}
-\bA=\bV\bD\bV^{-1},
-\end{align}
-$$
-where $\bD$ is diagonal. The columns of $\bV$ are eigenvectors and the diagonal entries of $\bD$ are eigenvalues.
-:::
-
-
-::: {.callout-tip icon=false}
-## Remark
-**(Multiplicity and defectiveness)**  Repeated eigenvalues do not guarantee enough eigenvectors. A matrix can have an eigenvalue of algebraic multiplicity $2$ but only one independent eigenvector; such a matrix is **defective** and cannot be diagonalized.
+## Definition: Invariant Subspace
+A subspace $S\subseteq\fC^n$ is **invariant** under $\bA$ if $\bA\bx\in S$ whenever $\bx\in S$. An eigenvector spans a one-dimensional invariant subspace. Higher-dimensional invariant subspaces remain meaningful even when no basis of eigenvectors exists.
 :::
 
 
 ::: {.callout-note icon=false}
 ## Example
-**(Defective matrix)** 
+Three two-dimensional examples show what the definition can and cannot promise.
+
+1. A diagonal matrix scales the coordinate axes, leaving both axes invariant.
+
+1. The shear $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ has only one independent eigenvector. Repeated application keeps sliding vectors in the same direction, so a repeated eigenvalue need not supply a full eigenbasis.
+
+1. A planar rotation through an angle that is not an integer multiple of $\pi$ has no real invariant line, but it has complex eigenvectors. The complex eigenvalues encode the rotation as multiplication by a complex phase.
+
+:::
+
+::: {.callout-note icon=false}
+## Definition: Similarity and a Change of Basis
+Matrices $\bA, \bB \in \fC^{n\times n}$ are **similar** if
 $$
 \begin{align}
-\bA=
-    \begin{pmatrix}
-    1&1\\
-    0&1
-    \end{pmatrix}
+\bB=\bS^{-1}\bA\bS
 \end{align}
 $$
-has characteristic polynomial $(1-\lambda)^2$. Solving $(\bA-\bI)\bv=\bzero$ gives only one independent eigenvector, so $\bA$ is not diagonalizable.
-:::
-
-::: {.callout-note icon=false}
-## Theorem: Key Properties
-
-1. **Trace:**  $\sum \lambda_i = \text{tr}(\bA)$.
-    
-1. **Determinant:**  $\prod \lambda_i = \det(\bA)$.
-    
-1. **Singularity:**  $0 \in \sigma(\bA) \iff \bA$ is singular.
-    
-1. **Inversion:**  If $\bA$ is invertible, eigenvalues of $\bA^{-1}$ are $1/\lambda_i$.
-
-:::
-
-
-## Symmetric and Hermitian Matrices
-
-Symmetric and Hermitian matrices possess special spectral properties that simplify analysis and computation.
-
-
-The symmetric case is the cleanest eigenvalue theory. Orthogonal eigenvectors mean that diagonalization is also a numerically safe change of basis: $\bQ^{-1}=\bQ^T$, so the transformation does not amplify Euclidean errors.
-
-
-::: {.callout-note icon=false}
-## Theorem: Spectral Theorem (Real Symmetric)
-If $\bA = \bA^T$:
-
-1. All eigenvalues $\lambda_i$ are **real**.
-    
-1. Eigenvectors for distinct $\lambda$ are **orthogonal**.
-    
-1. $\bA$ is **orthogonally diagonalizable**: $\bA = \bQ\bD\bQ^T$.
-
+for some nonsingular $\bS \in \fC^{n\times n}$. They represent the same linear map in different bases: the columns of $\bS$ are the new basis vectors written in the old coordinates.
 :::
 
 
 ::: {.callout-note icon=false}
-## Definition: Hermitian Matrix
-$\bA = \bA^*$ (conjugate transpose). The complex analog of symmetric matrices.
-
-- **Spectral Theorem (Hermitian):**  Unitarily diagonalizable ($\bA = \bQ\bD\bQ^*$) with real eigenvalues.
-
-:::
-
-
-::: {.callout-warning icon=false}
-## Exercise
-
-1. Prove eigenvalues of $\bA^2$ are $\lambda_i^2$.
-    
-1. Diagonalize $\bA = \begin{pmatrix}4&1\\1&4\end{pmatrix}$ by finding an orthonormal eigenbasis.
-
-:::
-
-
-## Iterative Algorithms
-
-
-In practice, we compute eigenvalues via iteration, not by finding roots of the characteristic polynomial.
-
-
-Most large eigenvalue computations do not compute the full spectrum. They target a few eigenvalues: the largest, smallest, or those closest to a shift. Matrix-vector products and linear solves are the basic primitives.
-
-
-::: {.callout-note icon=false}
-## Definition: Power Iteration
-Repeatedly apply $\bA$ to a unit vector: $\bv^{(k)} = \frac{\bA\bv^{(k-1)}}{\|\bA\bv^{(k-1)}\|}$.
-
-- **Convergence:**  $\bv^{(k)} \to$ dominant eigenvector (for $|\lambda_1| > |\lambda_2|$).
-    
-- **Rate:**  $O(|\lambda_2/\lambda_1|^k)$.
-
-:::
-
-
-::: {.callout-tip icon=false}
-## Remark
-**(Power iteration failure modes)**  Power iteration can fail or converge slowly if $|\lambda_1|\approx|\lambda_2|$, if the starting vector has tiny component in the dominant eigenvector direction, or if the dominant eigenvalue is not unique in magnitude.
+## Theorem: Similarity Preserves Eigenvalues and the Characteristic Polynomial
+If $\bB=\bS^{-1}\bA\bS$, then $\bA$ and $\bB$ have the same characteristic polynomial,
+$$
+\begin{align}
+\det(\bB - z\bI) = \det(\bA - z\bI),
+\end{align}
+$$
+and therefore the same eigenvalues with the same algebraic multiplicities. More precisely, $\bA\bv=\lambda\bv$ if and only if
+$$
+\begin{align}
+\bB(\bS^{-1}\bv)=\lambda(\bS^{-1}\bv).
+\end{align}
+$$
 :::
 
 
 ::: {.callout-tip icon=false collapse=true}
 ## Proof
-Assume $\bA$ is diagonalizable with eigenvectors $\{\bu_1, ..., \bu_n\}$ and eigenvalues $|\lambda_1| > |\lambda_2| \geq ...$. Let $\bx^{(0)} = \sum_{i=1}^n c_i \bu_i$ with $c_1 \neq 0$. Applying $\bA$ $k$ times:
+Nonsingularity of $\bS$ ensures $\bv\neq\bzero \iff \bS^{-1}\bv\neq\bzero$, and $\bB(\bS^{-1}\bv) = \bS^{-1}\bA\bv$, so $\bA\bv=\lambda\bv \iff \bB(\bS^{-1}\bv)=\lambda(\bS^{-1}\bv)$. By determinant multiplicativity (the referenced result),
 $$
 \begin{align}
-\bA^k \bx^{(0)} &= \sum_{i=1}^n c_i \lambda_i^k \bu_i \\
-    &= c_1 \lambda_1^k \left( \bu_1 + \sum_{i=2}^n \frac{c_i}{c_1} \left(\frac{\lambda_i}{\lambda_1}\right)^k \bu_i \right).
+\det(\bB - z\bI) = \det\bigl(\bS^{-1}(\bA - z\bI)\bS\bigr) = \det(\bS^{-1})\det(\bA - z\bI)\det(\bS) = \det(\bA - z\bI).
 \end{align}
 $$
-Since $|\lambda_i/\lambda_1| < 1$ for all $i > 1$, the summation term decays to zero as $k \to \infty$. Thus $\bA^k \bx^{(0)}$ aligns with $\bu_1$. The normalization at each step prevents overflow while preserving this alignment.
+:::
+
+
+::: {.callout-warning icon=false}
+## Exercise
+**Check.**  Let $\bA=\begin{pmatrix}3&0\\0&-1\end{pmatrix}$ and $\bS=\begin{pmatrix}1&2\\1&1\end{pmatrix}$. Compute $\bB=\bS^{-1}\bA\bS$, check directly that $\det(\bB-z\bI)=\det(\bA-z\bI)$, and verify that the columns of $\bS^{-1}$ are eigenvectors of $\bB$.
 :::
 
 
 ::: {.callout-note icon=false}
-## Definition: Inverse Iteration
-Apply power iteration to $(\bA - \sigma\bI)^{-1}$.
-
-- **Use:**  Finds the eigenvalue closest to the shift $\sigma$.
-    
-- **Efficiency:**  Factorize $(\bA - \sigma\bI)$ once, then solve at each step ($O(n^2)$).
-
+## Theorem: Diagonalization Means an Eigenvector Basis
+A matrix $\bA\in\fC^{n\times n}$ is similar to a diagonal matrix $\boldsymbol{\Lambda}=\operatorname{diag}(\lambda_1,...,\lambda_n)$ if and only if it has a basis of eigenvectors $\bv_1,...,\bv_n\in\fC^n$. Forming $\bS=(\bv_1\ \cdots\ \bv_n)$, the relation $\bA\bv_j=\lambda_j\bv_j$ ($j=1,...,n$) is equivalent to
+$$
+\begin{align}
+\bA\bS=\bS\boldsymbol{\Lambda},
+    \qquad
+    \bA=\bS\boldsymbol{\Lambda}\bS^{-1}.
+\end{align}
+$$
 :::
 
 
-::: {.callout-tip icon=false}
-## Remark
-**(Shifted inverse iteration)**  If $\lambda_i$ is an eigenvalue of $\bA$, then $(\lambda_i-\sigma)^{-1}$ is an eigenvalue of $(\bA-\sigma\bI)^{-1}$. The eigenvalue closest to $\sigma$ becomes largest in magnitude after inversion.
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Column $j$ of $\bA\bS$ is $\bA\bv_j$ and column $j$ of $\bS\boldsymbol{\Lambda}$ is $\lambda_j\bv_j$, so $\bA\bS=\bS\boldsymbol{\Lambda} \iff \bA\bv_j=\lambda_j\bv_j$ for $j=1,...,n$. By the referenced result, $\bS$ is nonsingular iff its columns form a basis of $\fC^n$ (hence all $\bv_j\neq\bzero$), under which $\bA\bS=\bS\boldsymbol{\Lambda} \iff \bA=\bS\boldsymbol{\Lambda}\bS^{-1}$.
+:::
+
+
+::: {.callout-warning icon=false}
+## Exercise
+**Check.**  Determine whether $\bA=\begin{pmatrix}1&2\\0&3\end{pmatrix}$ and $\bB=\begin{pmatrix}1&2\\0&1\end{pmatrix}$ are diagonalizable by finding their eigenvectors and checking whether they form a basis of $\fC^2$. For the diagonalizable one, write out $\bS$, $\boldsymbol{\Lambda}$, and $\bS^{-1}$ explicitly.
+:::
+
+
+## Multiplicity and Schur Form
+
+
+::: {.callout-note icon=false}
+## Definition: Algebraic and Geometric Multiplicity
+Let $\bA\in\fC^{n\times n}$ and let $\lambda\in\sigma(\bA)$.
+
+1. The **algebraic multiplicity** $\mu_a(\lambda)$ is the multiplicity of $\lambda$ as a root of the characteristic polynomial $p_{\bA}(z)=\det(\bA - z\bI)$.
+
+1. The **geometric multiplicity** $\mu_g(\lambda) = \dim \mathcal{N}(\bA - \lambda\bI)$ is the dimension of the corresponding eigenspace.
+
+When eigenvalues are listed as $\lambda_1,...,\lambda_n$, repetitions are included according to algebraic multiplicity. When $\mu_g(\lambda) < \mu_a(\lambda)$ for some eigenvalue, $\bA$ is called **defective** and does not possess a complete basis of eigenvectors.
 :::
 
 
 ::: {.callout-note icon=false}
-## Definition: Rayleigh Quotient Iteration (RQI)
-Update the shift $\sigma_k$ to the current Rayleigh quotient $(\bv^{(k)})^T\bA\bv^{(k)}$ at each step.
+## Proposition: Characteristic Polynomial and Multiplicities
+Let $\bA\in\fC^{n\times n}$.
 
-- **Convergence:**  **Cubic** for symmetric matrices (digits triple each step).
+1. A scalar $\lambda\in\fC$ belongs to $\sigma(\bA)$ if and only if $\det(\bA-\lambda\bI)=0$.
+
+1. Every eigenvalue $\lambda\in\sigma(\bA)$ satisfies $1 \leq \mu_g(\lambda) \leq \mu_a(\lambda)$.
 
 :::
 
 
-::: {.callout-note icon=false}
-## Definition: Eigenvalue Method Selection
+::: {.callout-tip icon=false collapse=true}
+## Proof
 
-\begin{tabular}{ll}
-**Goal** & **Typical method** \\ \hline
-Largest eigenvalue of large matrix & Power iteration \\
-Eigenvalue near a shift & Inverse iteration \\
-Fast local refinement, symmetric case & Rayleigh quotient iteration \\
-Full dense spectrum & QR algorithm \\
-Few extreme eigenvalues, symmetric sparse matrix & Lanczos \\
-\end{tabular}
+1. By the referenced result, the referenced result, and the referenced result, $\lambda\in\sigma(\bA) \iff \mathcal{N}(\bA-\lambda\bI)\neq\{\bzero\} \iff \det(\bA-\lambda\bI)=0$.
+
+1. Every $\lambda\in\sigma(\bA)$ has $k=\mu_g(\lambda)=\dim\mathcal{N}(\bA-\lambda\bI)\geq 1$. Extend a basis $\bV_1=(\bv_1\ \cdots\ \bv_k)$ of $\mathcal{N}(\bA-\lambda\bI)$ to a basis $\bS=(\bV_1\ \bV_2)$ of $\fC^n$. Since $\bA\bV_1=\lambda\bV_1$,
+        $$
+    \begin{align}
+    \bS^{-1}\bA\bS = \begin{pmatrix} \lambda\bI_k & \bB \\ \bzero & \bC \end{pmatrix}.
+    \end{align}
+    $$
+        By the referenced result and the referenced result, $\det(\bA-z\bI)=\det(\bS^{-1}\bA\bS-z\bI)=(\lambda-z)^k\det(\bC-z\bI)$, so $\mu_a(\lambda)\geq k=\mu_g(\lambda)$.
 
 :::
 
 
 ::: {.callout-warning icon=false}
 ## Exercise
-
-1. Implement power iteration to find $\lambda_{\max}$ of a tridiagonal matrix.
-    
-1. Use RQI on a random $4 \times 4$ symmetric matrix. Observe the rate of convergence.
-
-:::
-
-
-## Schur Decomposition and the QR Algorithm
-
-
-The Schur decomposition provides the theoretical basis for the QR algorithm, the standard iterative method for computing the eigenvalues and eigenvectors of dense, general matrices.
-
-
-Diagonalization may fail for defective matrices, but Schur decomposition always exists over $\fC$. This is why practical dense eigensolvers target Schur form rather than diagonal form.
-
-
-::: {.callout-note icon=false}
-## Theorem: Schur Decomposition
-Every square $\bA$ satisfies $\bA = \bQ\bT\bQ^*$, where $\bQ$ is unitary and $\bT$ is upper triangular.
-
-- **Schur Vectors:**  Columns of $\bQ$ provide an orthonormal basis for nested invariant subspaces.
-
+**Check.**  **(A defective shear)**  For $\bA=\begin{pmatrix}1&1\\0&1\end{pmatrix}$, find the algebraic and geometric multiplicities of the eigenvalue. Compute $\bA^k$ and explain how its growth is invisible if one records only the eigenvalue $1$.
 :::
 
 
 ::: {.callout-note icon=false}
-## Definition: QR Iteration
-Iteratively compute QR factorizations and swap the factors. The goal is to transform $\bA$ into an upper triangular (Schur) form, where the eigenvalues appear on the diagonal.
+## Definition: Hermitian Inner Product and Unitary Matrices
+For complex vectors $\bx,\by\in\fC^n$ and matrices $\bA\in\fC^{m\times n}$, the **conjugate transpose** (or Hermitian adjoint) is $(\bA^*)_{ij} = \overline{a_{ji}}$. The **Hermitian inner product** on $\fC^n$ is
+$$
+\begin{align}
+\langle \bx, \by \rangle = \bx^*\by = \sum_{i=1}^n \overline{x_i} y_i,
+\end{align}
+$$
+inducing the Euclidean norm $\|\bx\|_2 = \sqrt{\bx^*\bx} = \bigl(\sum_{i=1}^n |x_i|^2\bigr)^{1/2}$. A square matrix $\bQ\in\fC^{n\times n}$ is **unitary** if $\bQ^*\bQ = \bQ\bQ^* = \bI_n$ (equivalently $\bQ^{-1}=\bQ^*$). The Cauchy--Schwarz inequality, induced Euclidean 2-norm, orthogonal invariance (the referenced result), and Gram--Schmidt orthogonalization (the referenced result) all extend directly to $\fC^n$ by replacing $^T$ with $^*$.
+:::
 
-1. $\bA_k = \bQ_k \bR_k$
-    
-1. $\bA_{k+1} = \bR_k \bQ_k = \bQ_k^T \bA_k \bQ_k$
 
-**Convergence:**  $\bA_k$ converges to the Schur form $\bT$.
+::: {.callout-warning icon=false}
+## Exercise
+**Derive.**  Prove that eigenvectors associated with distinct eigenvalues are linearly independent. For an induction, apply $\bA-\lambda_k\bI$ to a proposed dependence among $k$ eigenvectors. Conclude that a matrix with $n$ distinct eigenvalues has an eigenvector basis over $\fC$.
+:::
+
+
+Repeated eigenvalues can prevent diagonalization, as the shear shows. We can still begin a basis with one eigenvector. The entries below the first diagonal position then vanish. Repeating the construction on the remaining block produces a triangular matrix, without requiring the remaining basis vectors to be eigenvectors of the original matrix.
+
+
+::: {.callout-note icon=false}
+## Theorem: Schur Triangularization Decomposition
+Every square matrix $\bA \in \fC^{n \times n}$ is unitarily similar to an upper triangular matrix:
+$$
+\begin{align}
+\bA = \bQ\bT\bQ^*,
+\end{align}
+$$
+where $\bQ \in \fC^{n \times n}$ is unitary ($\bQ^*\bQ = \bI$) and $\bT \in \fC^{n \times n}$ is upper triangular. The diagonal entries of $\bT$ are the eigenvalues of $\bA$ (with algebraic multiplicities).
+:::
+
+
+::: {.callout-tip icon=false}
+## Proof map
+Induct on $n$: extract an eigenpair via the Fundamental Theorem of Algebra, complete to a unitary basis, and triangularize the trailing block.
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Induct on $n$ (for $n=1$, take $\bQ=(1)$ and $\bT=\bA$). Assume the result holds for order $n-1$. By the Fundamental Theorem of Algebra [@hornjohnson2012] and the referenced result, $\bA$ has an eigenvalue $\lambda_1\in\fC$ with unit eigenvector $\bv_1\in\fC^n$. Extending $\bv_1$ via complex Gram--Schmidt (the referenced result) gives a unitary matrix $\bU_1=(\bv_1\ \bW)$ with $\bW\in\fC^{n\times(n-1)}$ satisfying $\bW^*\bv_1=\bzero$ and $\bW^*\bW=\bI_{n-1}$. Using $\bA\bv_1=\lambda_1\bv_1$,
+$$
+\begin{align}
+\bU_1^*\bA\bU_1
+    = \begin{pmatrix} \bv_1^*\bA\bv_1 & \bv_1^*\bA\bW \\ \bW^*\bA\bv_1 & \bW^*\bA\bW \end{pmatrix}
+    = \begin{pmatrix} \lambda_1 & \bw^* \\ \bzero & \bA_1 \end{pmatrix},
+\end{align}
+$$
+where $\bw^*=\bv_1^*\bA\bW$ and $\bA_1=\bW^*\bA\bW\in\fC^{(n-1)\times(n-1)}$.
+
+By the induction hypothesis, $\bQ_1^*\bA_1\bQ_1=\bT_1$ is upper triangular for some unitary $\bQ_1\in\fC^{(n-1)\times(n-1)}$. Setting $\bV=\operatorname{diag}(1,\bQ_1)$ and $\bQ=\bU_1\bV$ yields a unitary matrix ($\bQ^*\bQ=\bV^*\bU_1^*\bU_1\bV=\bI_n$) with
+$$
+\begin{align}
+\bT = \bQ^*\bA\bQ = \bV^*(\bU_1^*\bA\bU_1)\bV = \begin{pmatrix}\lambda_1&\bw^*\bQ_1\\\bzero&\bT_1\end{pmatrix}
+\end{align}
+$$
+upper triangular, so $\bA=\bQ\bT\bQ^*$. By the referenced result, $\det(\bA-z\bI)=\det(\bT-z\bI)=\prod_{i=1}^n(t_{ii}-z)$, so the diagonal entries of $\bT$ are the eigenvalues of $\bA$ with algebraic multiplicities [@hornjohnson2012].
+:::
+
+
+::: {.callout-note icon=false}
+## Definition: Normal Matrices
+A square matrix $\bA\in\fC^{n\times n}$ is **normal** if it commutes with its conjugate transpose:
+$$
+\begin{align}
+\bA^*\bA = \bA\bA^*.
+\end{align}
+$$
+Real symmetric ($\bA^T=\bA$), Hermitian ($\bA^*=\bA$), skew-symmetric ($\bA^T=-\bA$), orthogonal ($\bQ^T\bQ=\bI$), and unitary ($\bQ^*\bQ=\bI$) matrices are all normal.
 :::
 
 
 ::: {.callout-tip icon=false}
 ## Remark
-**(QR iteration performance)** 
-Raw QR iteration requires $O(n^3)$ operations per step. Practical implementations, such as those in standard numerical libraries, typically use:
+**(Normal matrices are unitarily diagonalizable)**
+Schur form (the referenced result) immediately characterizes normal matrices: $\bA=\bQ\bT\bQ^*$ is normal if and only if $\bT$ is normal ($\bT^*\bT=\bT\bT^*$). Comparing the $(1,1)$ diagonal entries of $\bT^*\bT$ and $\bT\bT^*$ yields $|t_{11}|^2 = \sum_{j=1}^n |t_{1j}|^2$, forcing $t_{1j}=0$ for all $j>1$; repeating row by row forces $\bT$ to be diagonal. Conversely, every unitarily diagonalizable matrix $\bA=\bQ\boldsymbol{\Lambda}\bQ^*$ satisfies $\bA^*\bA=\bQ|\boldsymbol{\Lambda}|^2\bQ^*=\bA\bA^*$. Thus a matrix is normal if and only if it possesses an orthonormal basis of eigenvectors over $\fC$ [@hornjohnson2012].
+:::
 
-1. **Hessenberg Reduction:**  Pre-process $\bA$ to upper Hessenberg form in $O(n^3)$ operations.
-    
-1. **Triangularization:**  Subsequent QR steps on a Hessenberg matrix cost only $O(n^2)$.
-    
-1. **Shifts:**  Techniques to accelerate convergence to quadratic or cubic rates.
+
+::: {.callout-tip icon=false}
+## Remark
+**(Real Schur form)**
+If $\bA\in\fR^{n\times n}$ has nonreal eigenvalues, its complex Schur form uses complex arithmetic. To stay in real arithmetic, every real matrix admits a **real Schur decomposition** $\bA = \bQ\bT\bQ^T$ with real orthogonal $\bQ\in\fR^{n\times n}$ and real quasi-upper-triangular $\bT\in\fR^{n\times n}$, whose diagonal consists of $1\times 1$ blocks holding the real eigenvalues and $2\times 2$ blocks holding each complex conjugate eigenvalue pair [@golubvanloan2013]. Practical real eigensolvers (the referenced section) target this real Schur form.
+:::
+
+
+::: {.callout-note icon=false}
+## Theorem: Spectral Theorem for Real Symmetric Matrices
+If $\bA \in \fR^{n \times n}$ is real symmetric ($\bA = \bA^T$), then all eigenvalues of $\bA$ are real, and $\bA$ is orthogonally diagonalizable:
+$$
+\begin{align}
+\bA = \bQ \boldsymbol{\Lambda} \bQ^T = \sum_{i=1}^n \lambda_i \bq_i \bq_i^T,
+\end{align}
+$$
+where $\bQ = (\bq_1\ \cdots\ \bq_n) \in \fR^{n \times n}$ is real orthogonal ($\bQ^T\bQ = \bI$) and $\boldsymbol{\Lambda} = \operatorname{diag}(\lambda_1, ..., \lambda_n)$ is real diagonal.
+:::
+
+
+::: {.callout-tip icon=false}
+## Proof map
+Show eigenvalues are real via $\bv^*\bA\bv$, then induct on $n$ with a real orthogonal basis where symmetry zeros both off-diagonal blocks.
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+If $\bA\bv=\lambda\bv$ with $\lambda\in\fC$ and $\bv\in\fC^n\setminus\{\bzero\}$, then $\bA=\bA^T=\bA^*$ implies
+$$
+\begin{align}
+\lambda\|\bv\|_2^2 = \bv^*\bA\bv = (\bv^*\bA\bv)^* = \bar{\lambda}\|\bv\|_2^2.
+\end{align}
+$$
+Since $\|\bv\|_2^2>0$, $\lambda=\bar{\lambda}\in\fR$.
+
+Induct on $n$ (trivial for $n=1$ with $\bQ=(1)$). For $n>1$, $\bA$ has an eigenpair $(\lambda_1,\bv)$ by the Fundamental Theorem of Algebra (as in the referenced result) and the referenced result, with $\lambda_1\in\fR$ by the above. Writing $\bv=\bx+i\by$ ($\bx,\by\in\fR^n$) gives $\bA\bx=\lambda_1\bx$ and $\bA\by=\lambda_1\by$; normalizing a nonzero one yields a real unit eigenvector $\bq_1\in\fR^n$. Extend $\bq_1$ to a real orthogonal matrix $\bQ_1=(\bq_1\ \bW)$. Using $\bA\bq_1=\lambda_1\bq_1$, $\bW^T\bq_1=\bzero$, and $\bA=\bA^T$,
+$$
+\begin{align}
+\bQ_1^T\bA\bQ_1
+    = \begin{pmatrix} \bq_1^T\bA\bq_1 & (\bW^T\bA\bq_1)^T \\ \bW^T\bA\bq_1 & \bW^T\bA\bW \end{pmatrix}
+    = \begin{pmatrix} \lambda_1 & \bzero^T \\ \bzero & \bA_1 \end{pmatrix},
+\end{align}
+$$
+where $\bA_1=\bW^T\bA\bW$ is real symmetric. By the induction hypothesis, $\bQ_2^T\bA_1\bQ_2=\operatorname{diag}(\lambda_2,...,\lambda_n)$ for some real orthogonal $\bQ_2$. Then $\bQ=\bQ_1\operatorname{diag}(1,\bQ_2)$ is real orthogonal with $\bQ^T\bA\bQ=\boldsymbol{\Lambda}=\operatorname{diag}(\lambda_1,...,\lambda_n)$, giving $\bA=\bQ\boldsymbol{\Lambda}\bQ^T=\sum_{i=1}^n\lambda_i\bq_i\bq_i^T$.
+:::
+
+
+::: {.callout-note icon=false}
+## Definition: Rayleigh Quotient
+Let $\bA\in\fR^{n\times n}$ be symmetric. For any nonzero vector $\bx\in\fR^n\setminus\{\bzero\}$, its **Rayleigh quotient** is the scalar
+$$
+\begin{align}
+R(\bx) = R_{\bA}(\bx) = \frac{\bx^T\bA\bx}{\bx^T\bx}.
+\end{align}
+$$
+In an orthonormal eigenbasis $\bA\bq_i=\lambda_i\bq_i$ (the referenced result), expanding $\bx=\sum_{i=1}^n c_i\bq_i$ gives
+$$
+\begin{align}
+R(\bx) = \frac{\sum_{i=1}^n \lambda_i c_i^2}{\sum_{i=1}^n c_i^2},
+\end{align}
+$$
+a weighted average of the eigenvalues of $\bA$. Consequently $\lambda_{\min}(\bA)\leq R(\bx)\leq \lambda_{\max}(\bA)$ for every nonzero $\bx$, with equality at the corresponding eigenvectors.
+:::
+
+
+::: {.callout-warning icon=false}
+## Exercise
+**Check.**  For $\bA=\operatorname{diag}(1,3,7)$, find the extreme Rayleigh quotients on $\operatorname{span}\{\be_1,\be_2\}$ and on $\operatorname{span}\{\be_2,\be_3\}$. Explain why every plane through the origin intersects $\operatorname{span}\{\be_2,\be_3\}$ in a nonzero vector. Use that fact to bound the largest quotient on any plane from below by $3$.
+:::
+
+
+::: {.callout-note icon=false}
+## Theorem: Courant--Fischer Minimax Theorem
+Let $\bA \in \fR^{n \times n}$ be real symmetric with eigenvalues ordered as $\lambda_1 \leq \lambda_2 \leq ... \leq \lambda_n$. Then for each $k \in \{1, ..., n\}$,
+$$
+\begin{align}
+\lambda_k = \min_{\dim(S) = k} \max_{\bx \in S,\, \bx \neq \bzero} \frac{\bx^T \bA \bx}{\bx^T \bx}
+    =
+    \max_{\dim(S) = n - k + 1} \min_{\bx \in S,\, \bx \neq \bzero} \frac{\bx^T \bA \bx}{\bx^T \bx}.
+\end{align}
+$$
+:::
+
+
+::: {.callout-tip icon=false}
+## Proof map
+Expand $R(\bx)$ in an eigenbasis (the referenced result), intersect any $k$-subspace with $V_{k-1}^\perp$ via the referenced result, and apply to $-\bA$ for the dual form.
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Let $\bA\bq_i=\lambda_i\bq_i$ ($i=1,...,n$) be an orthonormal eigenbasis (the referenced result). For $\bx=\sum_{i=1}^n c_i\bq_i\neq\bzero$, the referenced result gives $R(\bx)=(\sum_{i=1}^n \lambda_i c_i^2)/(\sum_{i=1}^n c_i^2)$; by scale invariance, extrema over $S\setminus\{\bzero\}$ reduce to the compact unit sphere of $S$ and are attained.
+
+On $V_k=\operatorname{span}\{\bq_1,...,\bq_k\}$ (dimension $k$), every nonzero $\bx$ has $c_i=0$ for $i>k$, so $R(\bx)\leq\lambda_k$, with equality at $\bq_k$. Now let $\dim(S)=k$ and $V_{k-1}^\perp=\operatorname{span}\{\bq_k,...,\bq_n\}$ (dimension $n-k+1$). By the referenced result,
+$$
+\begin{align}
+\dim(S\cap V_{k-1}^\perp) = \dim(S)+\dim(V_{k-1}^\perp)-\dim(S+V_{k-1}^\perp) \geq k+(n-k+1)-n = 1.
+\end{align}
+$$
+Any nonzero $\by=\sum_{i=k}^n d_i\bq_i \in S\cap V_{k-1}^\perp$ satisfies $R(\by)=(\sum_{i=k}^n \lambda_i d_i^2)/(\sum_{i=k}^n d_i^2)\geq\lambda_k$, so $\max_{\bx\in S\setminus\{\bzero\}} R(\bx)\geq\lambda_k$, proving the min--max identity.
+
+Applying this identity to $-\bA$ (eigenvalues $-\lambda_n\leq\cdots\leq -\lambda_1$) at index $n-k+1$ gives
+$$
+\begin{align}
+-\lambda_k = \min_{\dim S=n-k+1}\max_{\bx\in S\setminus\{\bzero\}}[-R(\bx)] = -\max_{\dim S=n-k+1}\min_{\bx\in S\setminus\{\bzero\}}R(\bx),
+\end{align}
+$$
+yielding the max--min identity.
+:::
+
+
+::: {.callout-note icon=false}
+## Theorem: Cauchy Interlacing Theorem
+Let $\bA\in\fR^{n\times n}$ be symmetric, and let $\bB\in\fR^{(n-1)\times(n-1)}$ be a principal submatrix. If
+$$
+\begin{align}
+\lambda_1\leq\cdots\leq\lambda_n,
+    \qquad
+    \mu_1\leq\cdots\leq\mu_{n-1}
+\end{align}
+$$
+are the eigenvalues of $\bA$ and $\bB$, respectively, then
+$$
+\begin{align}
+\lambda_k\leq\mu_k\leq\lambda_{k+1},
+    \qquad k=1,...,n-1.
+\end{align}
+$$
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+By a permutation similarity $\bP^T\bA\bP$ (preserving symmetry and eigenvalues by the referenced result), assume $\bB$ is the leading $(n-1)\times(n-1)$ principal submatrix of $\bA$. Identifying $\by\in\fR^{n-1}$ with $\bx=(\by,0)^T$ in $H=\{\bx\in\fR^n:x_n=0\}$ gives $R_{\bA}(\bx)=R_{\bB}(\by)$ and preserves subspace dimensions.
+
+Restricting the feasible subspaces in both forms of Courant--Fischer (the referenced result) from $\fR^n$ to $H$ yields
+$$
+\begin{align}
+\lambda_k = \min_{\substack{S\subset\fR^n\\ \dim S=k}}\max_{\bx\in S\setminus\{\bzero\}}R_{\bA}(\bx)
+    \leq \min_{\substack{S\subset H\\ \dim S=k}}\max_{\bx\in S\setminus\{\bzero\}}R_{\bA}(\bx)
+    = \mu_k
+\end{align}
+$$
+and, using subspace dimension $(n-1)-k+1 = n-(k+1)+1 = n-k$,
+$$
+\begin{align}
+\mu_k = \max_{\substack{S\subset H\\ \dim S=n-k}}\min_{\bx\in S\setminus\{\bzero\}}R_{\bA}(\bx)
+    \leq \max_{\substack{S\subset\fR^n\\ \dim S=n-k}}\min_{\bx\in S\setminus\{\bzero\}}R_{\bA}(\bx)
+    = \lambda_{k+1}.
+\end{align}
+$$
+:::
+
+
+::: {.callout-warning icon=false}
+## Exercise
+**Check.**  **(Cauchy interlacing on a concrete matrix)**  For
+    $$
+\begin{align}
+\bA=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix},
+\end{align}
+$$
+    compute the eigenvalues of $\bA$ and of the leading $2\times2$ principal submatrix. Verify each inequality in the referenced result. Repeat after deleting the middle row and column.
+:::
+
+
+## Sensitivity of Eigenvalues
+
+
+Every eigenvalue algorithm computes the eigenvalues of a matrix that differs from $\bA$ by rounding errors, and every iterative eigensolver stops with an approximate eigenpair whose residual is small but nonzero. We therefore need to know how far eigenvalues move when the matrix is perturbed. For symmetric matrices the answer follows from the referenced result, and eigenvalues move no farther than the norm of the perturbation. For a general diagonalizable matrix the answer also depends on the condition number of the eigenvector basis.
+
+
+::: {.callout-note icon=false}
+## Theorem: Weyl's Perturbation Theorem
+Let $\bA$ and $\bE$ be real symmetric $n\times n$ matrices. Let $\lambda_1\leq\cdots\leq\lambda_n$ be the eigenvalues of $\bA$ and $\mu_1\leq\cdots\leq\mu_n$ the eigenvalues of $\bA+\bE$. Then
+$$
+\begin{align}
+|\mu_k-\lambda_k|\leq\|\bE\|_2,\qquad k=1,...,n.
+\end{align}
+$$
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+For any $\bx\neq\bzero$, Cauchy--Schwarz gives $|R_{\bA+\bE}(\bx)-R_{\bA}(\bx)| = |\bx^T\bE\bx|/\|\bx\|_2^2 \leq \|\bE\|_2$, so
+$$
+\begin{align}
+R_{\bA}(\bx)-\|\bE\|_2 \leq R_{\bA+\bE}(\bx) \leq R_{\bA}(\bx)+\|\bE\|_2.
+\end{align}
+$$
+Taking $\max_{\bx\in S\setminus\{\bzero\}}$ and then $\min_{\dim S=k}$ preserves both inequalities and yields $\lambda_k-\|\bE\|_2 \leq \mu_k \leq \lambda_k+\|\bE\|_2$ by the referenced result [@hornjohnson2012].
+:::
+
+
+::: {.callout-note icon=false}
+## Proposition: Residual Bounds for Symmetric Matrices
+Let $\bA\in\fR^{n\times n}$ be real symmetric, let $\bx\in\fR^n$ be a unit vector, let $\theta\in\fR$, and let $\br=\bA\bx-\theta\bx$.
+
+1. Some eigenvalue $\lambda$ of $\bA$ satisfies $|\lambda-\theta|\leq\|\br\|_2$.
+
+1. Suppose $\bA$ is not a scalar multiple of $\bI$, let $\theta=\bx^T\bA\bx$ be the Rayleigh quotient, let $\lambda$ be an eigenvalue of $\bA$ nearest to $\theta$, and define the gap $\delta = \min_{\lambda_i\neq\lambda}|\lambda_i-\theta| > 0$. Then
+        $$
+    \begin{align}
+    |\lambda-\theta|\leq\frac{\|\br\|_2^2}{\delta}.
+    \end{align}
+    $$
+
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Expand $\bx=\sum_{i=1}^n c_i\bq_i$ in an orthonormal eigenbasis (the referenced result), so $\sum_{i=1}^n c_i^2=1$ and $\br=\sum_{i=1}^n(\lambda_i-\theta)c_i\bq_i$. Then
+$$
+\begin{align}
+\|\br\|_2^2 = \sum_{i=1}^n(\lambda_i-\theta)^2c_i^2 \geq \min_{1\leq i\leq n}(\lambda_i-\theta)^2,
+\end{align}
+$$
+proving Part~1.
+
+For Part~2, $\{\lambda_i\in\sigma(\bA):\lambda_i\neq\lambda\}$ is nonempty (as $\bA$ is not a scalar multiple of $\bI$), and $\delta=\min_{\lambda_i\neq\lambda}|\lambda_i-\theta|>0$ by nearest-eigenvalue choice of $\lambda$. Assume $\lambda\leq\theta$ (else negate $\bA,\theta$) and set $\beta=\theta+\delta$. No $\lambda_i\neq\lambda$ lies in $(\lambda,\theta]$ (else it would beat $\lambda$) or $(\theta,\beta)$ (by definition of $\delta$), so $(\lambda_i-\lambda)(\lambda_i-\beta)\geq 0$ for every $i$. Writing $a_i=\lambda_i-\theta$ and $d=\theta-\lambda$, we have $(\lambda_i-\lambda)(\lambda_i-\beta)=(a_i+d)(a_i-\delta)=a_i^2+(d-\delta)a_i-d\delta$. Summing against $c_i^2$ and using $\sum_i a_i c_i^2 = \bx^T\bA\bx-\theta = 0$ gives
+$$
+\begin{align}
+0 \leq \sum_{i=1}^n(\lambda_i-\lambda)(\lambda_i-\beta)c_i^2 = \|\br\|_2^2 - (\theta-\lambda)\delta.
+\end{align}
+$$
+:::
+
+
+The first bound states that a small residual locates an eigenvalue of a symmetric matrix to within the residual norm. The second bound shows that the Rayleigh quotient is much more accurate than its residual when the eigenvalue is well separated from the rest of the spectrum. An eigenvector residual of $10^{-4}$ and a gap of order one, for example, give an eigenvalue error of order $10^{-8}$.
+
+
+::: {.callout-note icon=false}
+## Theorem: Bauer--Fike Theorem
+Let $\bA=\bX\boldsymbol{\Lambda}\bX^{-1}$ be diagonalizable with eigenvalues $\lambda_1,...,\lambda_n$, and let $\bE\in\fC^{n\times n}$ be any $n\times n$ matrix. Every eigenvalue $\mu$ of $\bA+\bE$ satisfies
+$$
+\begin{align}
+\min_{1\leq i\leq n}|\lambda_i-\mu|\leq\kappa_2(\bX)\|\bE\|_2,
+\end{align}
+$$
+where $\kappa_2(\bX)=\|\bX\|_2\|\bX^{-1}\|_2$ is computed in the Euclidean norm on $\fC^n$.
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Trivial if $\mu\in\sigma(\bA)$; assume $\mu\notin\sigma(\bA)$ and let $(\bA+\bE)\by=\mu\by$ with $\by\neq\bzero$. Setting $\bz=\bX^{-1}\by\neq\bzero$ and left-multiplying by $\bX^{-1}$ gives $(\boldsymbol\Lambda-\mu\bI)\bz=-\bX^{-1}\bE\bX\bz$. Since $\boldsymbol\Lambda-\mu\bI$ is diagonal and invertible,
+$$
+\begin{align}
+\bz = -(\boldsymbol\Lambda-\mu\bI)^{-1}\bX^{-1}\bE\bX\bz
+    \implies 1 \leq \|(\boldsymbol\Lambda-\mu\bI)^{-1}\|_2\,\|\bX^{-1}\|_2\|\bE\|_2\|\bX\|_2 = \frac{\kappa_2(\bX)\|\bE\|_2}{\min_i|\lambda_i-\mu|}
+\end{align}
+$$
+after taking 2-norms and dividing by $\|\bz\|_2>0$ [@hornjohnson2012; @golubvanloan2013].
+:::
+
+
+::: {.callout-note icon=false}
+## Corollary: Residual Bound for Diagonalizable Matrices
+Let $\bA=\bX\boldsymbol{\Lambda}\bX^{-1}$, let $\bx\in\fC^n$ be a unit vector, let $\theta\in\fC$, and let $\br=\bA\bx-\theta\bx$. Then some eigenvalue $\lambda$ of $\bA$ satisfies $|\lambda-\theta|\leq\kappa_2(\bX)\|\br\|_2$.
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Set $\bE=-\br\bx^*$. Since $\bx^*\bx=1$, $(\bA+\bE)\bx=\bA\bx-\br=\theta\bx$, so $\theta\in\sigma(\bA+\bE)$. By Cauchy--Schwarz (the referenced result), $\|\bE\by\|_2=\|\br\|_2|\bx^*\by|\leq\|\br\|_2$ for unit $\by$ with equality at $\by=\bx$, so $\|\bE\|_2=\|\br\|_2$; apply the referenced result.
+:::
+
+
+For a symmetric matrix, the referenced result provides an orthogonal $\bX$ with $\kappa_2(\bX)=1$, and the referenced result reduces to the first part of the referenced result. For a nonnormal matrix, $\kappa_2(\bX)$ can be large, and a small residual then locates an eigenvalue only loosely. Near a defective matrix the eigenvalues can move much farther than the perturbation, as the following example shows.
+
+
+::: {.callout-note icon=false}
+## Example
+**(Eigenvalues of a nearly defective matrix)**
+For $\varepsilon > 0$, the matrix
+$$
+\begin{align}
+\bA_\varepsilon=\begin{pmatrix}0&1\\ \varepsilon&0\end{pmatrix}
+\end{align}
+$$
+differs from the defective matrix $\bA_0$ by a perturbation of norm $\varepsilon$, yet its eigenvalues are $\pm\sqrt{\varepsilon}$. For $\varepsilon=10^{-10}$, a perturbation of size $10^{-10}$ moves the double eigenvalue zero by $10^{-5}$. At every $\varepsilon>0$, $\bA_\varepsilon$ is diagonalizable so the referenced result applies to perturbations of $\bA_\varepsilon$, while its eigenvectors $(1,\pm\sqrt{\varepsilon})^T$ become parallel as $\varepsilon\to 0^+$ and $\kappa_2(\bX)$ blows up like $O(\varepsilon^{-1/2})$.
+:::
+## Further Exercises
+
+
+::: {.callout-warning icon=false}
+## Exercise
+**Derive.**  **(Rayleigh quotient stationary points)**  For a real symmetric matrix $\bA$, consider the Rayleigh quotient $R(\bx) = \frac{\bx^T\bA\bx}{\bx^T\bx}$ on $\fR^n \setminus \{\bzero\}$ (the referenced result).
+
+1. Compute the gradient $\nabla R(\bx)$ directly.
+
+1. Prove that $\nabla R(\bx) = \bzero$ if and only if $\bx$ is an eigenvector of $\bA$.
+
+1. Restrict the Hessian $\nabla^2R(\bq_i)$ to directions orthogonal to $\bq_i$. Show that its eigenvalues on this tangent space are $\frac{2}{\|\bq_i\|_2^2}(\lambda_j-\lambda_i)$ for $j\neq i$, and explain why the radial direction has zero curvature. Use the Hessian to classify each eigenvector as a local minimum, local maximum, or saddle point, and then invoke scale invariance and compactness of the unit sphere to conclude that the smallest and largest eigenvalues are the global extrema of $R$.
 
 :::
 
 
 ::: {.callout-warning icon=false}
 ## Exercise
-
-1. For $\bA = \begin{pmatrix}3&1&0\\0&2&1\\0&0&2\end{pmatrix}$, identify the Schur vectors and eigenvalues by inspection.
-    
-1. Implement 50 steps of basic QR iteration on a random $3 \times 3$ symmetric matrix. Check the off-diagonals.
-
+**Explore.**  **(Similarity is a coordinate change)**  Choose a nonorthogonal basis of $\fR^2$, form its basis matrix $\bS$, and compute $\bS^{-1}\bA\bS$ for a simple diagonal matrix $\bA$. Verify directly that eigenvalues are preserved although lengths and angles generally are not.
 :::

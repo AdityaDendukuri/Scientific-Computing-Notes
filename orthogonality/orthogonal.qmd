@@ -1,288 +1,426 @@
-# Orthogonal Matrices
+# Orthogonal Transformations and the QR Factorization
 
 
-Transformations that preserve lengths and angles. Numerically ideal due to optimal conditioning ($\kappa_2(\bQ) = 1$).
+Changing to an orthonormal basis preserves Euclidean distances. This lets us simplify a matrix without magnifying the errors already present in a vector. We construct such changes of basis by reflections and by subtracting projections.
 
 
-Orthogonal transformations rotate or reflect space without stretching it. Because they preserve lengths, they do not amplify errors in the Euclidean norm. This is why stable numerical linear algebra tries to use orthogonal transformations whenever possible.
-
-
-## Orthogonality and Orthonormal Bases
-
-
-::: {.callout-note icon=false}
-## Definition: Orthogonal Vectors
-$\bx, \by \in \fR^n$ are orthogonal if $\bx^T\by = 0$.
-
-- **Mutually Orthogonal Set:**  $\bv_i^T\bv_j = 0$ for all $i \neq j$.
-
-:::
-
-
-::: {.callout-note icon=false}
-## Definition: Orthonormal Basis
-A set $\{\bq_1, ..., \bq_n\}$ where $\bq_i^T\bq_j = \delta_{ij}$ (unit length and mutually orthogonal).
-
-- **Matrix Form:**  If $\bQ = [\bq_1, ..., \bq_n]$, then $\bQ^T\bQ = \bI$.
-
-:::
-
-
-::: {.callout-tip icon=false}
-## Remark
-**(Efficiency in Orthonormal Bases)** 
-In an orthonormal basis, the coefficients of a vector $\bv = \sum c_i \bq_i$ are given by standard inner products: $c_i = \bq_i^T\bv$. This allows the solution of a linear system, which generally requires $O(n^3)$ operations, to be computed using a sequence of inner products in $O(n^2)$ time.
-:::
-
-
-::: {.callout-warning icon=false}
-## Exercise
-
-1. Verify $\bq_1 = \frac{1}{\sqrt{2}}(1, 1)^T, \bq_2 = \frac{1}{\sqrt{2}}(1, -1)^T$ is an orthonormal basis using the result above.
-    
-1. Express $\bv = (3, -1)^T$ in this basis using the result above.
-    
-1. Prove that any set of $n$ mutually orthogonal nonzero vectors is linearly independent.
-
-:::
-
-
-::: {.callout-note icon=false}
-## Definition: Orthogonal Matrix
-Square matrix $\bQ$ where $\bQ^T = \bQ^{-1}$. Columns (and rows) form an orthonormal basis.
-:::
+The resulting QR factorization records each original column in an orthonormal basis. Its triangular factor records the coefficients of those columns. The same construction will turn least squares into a triangular solve.
 
 
 ::: {.callout-note icon=false}
 ## Example
-**(Rotation and reflection)**  In $\fR^2$,
+Consider the $3\times 2$ matrix
 $$
 \begin{align}
-\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}
-    \quad \text{rotates, while} \quad
-    \begin{pmatrix}1&0\\0&-1\end{pmatrix}
-    \quad \text{reflects.}
+\bA = \begin{pmatrix} 3 & 3 \\ 4 & 4 \\ 0 & 5 \end{pmatrix}.
 \end{align}
 $$
-Both are orthogonal. The determinant distinguishes orientation: rotations have determinant $1$, reflections have determinant $-1$.
+Its first column $\ba_1=(3,4,0)^T$ has length $5$, giving the unit vector $\bq_1=\tfrac{1}{5}(3,4,0)^T$. The second column satisfies $\ba_2 = 5\bq_1 + 5\be_3$, where $\bq_2=\be_3=(0,0,1)^T$ is perpendicular to $\bq_1$. Writing these relations in matrix form yields
+$$
+\begin{align}
+\bA = \begin{pmatrix} 3/5 & 0 \\ 4/5 & 0 \\ 0 & 1 \end{pmatrix}
+    \begin{pmatrix} 5 & 5 \\ 0 & 5 \end{pmatrix}
+    = \bQ_1 \bR_1,
+\end{align}
+$$
+where $\bQ_1^T\bQ_1 = \bI_2$ and $\bR_1$ is upper triangular. In the orthonormal coordinates $(\bq_1,\bq_2)$, solving a system or projecting onto $\mathcal{R}(\bA)$ reduces to simple triangular arithmetic.
 :::
+## Orthogonality, Isometry, and Invariance
+
 
 ::: {.callout-note icon=false}
-## Theorem: Invariance Properties
-For any orthogonal $\bQ$ from the result above and vectors $\bx, \by$:
+## Definition: Orthogonal Matrix
+A square matrix $\bQ \in \fR^{n \times n}$ is termed **orthogonal** if its columns form an orthonormal basis for $\fR^n$. Equivalently,
+$$
+\begin{align}
+\bQ^T\bQ = \bQ\bQ^T = \bI_n \iff \bQ^{-1} = \bQ^T.
+\end{align}
+$$
+For rectangular matrices $\bQ \in \fR^{m \times n}$ with $m \geq n$, we say that $\bQ$ has orthonormal columns if $\bQ^T\bQ = \bI_n$.
+:::
 
-1. **Inner Product Preserving:**  $(\bQ\bx)^T(\bQ\by) = \bx^T\by$.
-    
-1. **Isometry:**  $\|\bQ\bx\|_2 = \|\bx\|_2$.
-    
-1. **Conditioning:**  $\kappa_2(\bQ) = 1$ (Optimally conditioned).
+
+::: {.callout-note icon=false}
+## Theorem: Geometric Invariance Properties of Orthogonal Transformations
+Let $\bQ \in \fR^{m \times n}$ with $m \geq n$ have orthonormal columns ($\bQ^T\bQ = \bI_n$). For all vectors $\bx, \by \in \fR^n$, the transformation $\bx \mapsto \bQ\bx$ satisfies:
+
+1. **Inner Product Preservation:** $\langle \bQ\bx, \bQ\by \rangle = (\bQ\bx)^T(\bQ\by) = \bx^T\by = \langle \bx, \by \rangle$.
+
+1. **Isometry and Unit 2-Norm:** $\|\bQ\bx\|_2 = \|\bx\|_2$ and $\|\bQ\|_2 = 1$.
+
+If in addition $\bQ \in \fR^{n \times n}$ is square orthogonal ($\bQ^{-1} = \bQ^T$), then:
+
+1. **Perfect Conditioning:** $\kappa_2(\bQ) = \|\bQ\|_2 \|\bQ^{-1}\|_2 = 1$.
+
+1. **Determinant:** $\det(\bQ) = \pm 1$, where the sign records whether orientation is preserved or reversed.
 
 :::
 
 
 ::: {.callout-tip icon=false collapse=true}
 ## Proof
-**(1):**  Applying the Reversal Law for transposes and the fact that $\bQ^T\bQ = \bI$:
-$$
-\begin{align}
-(\bQ\bx)^T(\bQ\by) &= \bx^T \bQ^T \bQ \by \\
-    &= \bx^T (\bQ^T \bQ) \by \\
-    &= \bx^T \bI \by = \bx^T \by.
-\end{align}
-$$
 
-**(2):**  Using the result from (1) with $\bx = \by$:
-$$
-\begin{align}
-\|\bQ\bx\|_2^2 &= (\bQ\bx)^T(\bQ\bx) \\
-    &= \bx^T\bx = \|\bx\|_2^2.
-\end{align}
-$$
-Taking the square root gives $\|\bQ\bx\|_2 = \|\bx\|_2$.
+1. Using $\bQ^T\bQ=\bI_n$ (squareness is not needed),
+    $$
+    \begin{align}
+    (\bQ\bx)^T(\bQ\by)=\bx^T(\bQ^T\bQ)\by=\bx^T\by.
+    \end{align}
+    $$
 
-**(3):**  From (2), we see that the induced norm is $\|\bQ\|_2 = 1$. Similarly, $\|\bQ^T\|_2 = 1$ because $\bQ^T$ is also orthogonal. Thus:
+1. Immediate from the referenced result (with $\|\bQ\bx\|_2=\|\bx\|_2$ also from Part~1 at $\by=\bx$).
+
+1. Since $\bQ^{-1}=\bQ^T$ is orthogonal, Part~2 gives $\kappa_2(\bQ)=\|\bQ\|_2\|\bQ^T\|_2=1$.
+
+1. Taking determinants in $\bQ^T\bQ=\bI_n$ yields $1=\det(\bQ^T)\det(\bQ)=(\det\bQ)^2$; since $\det\bQ\in\fR$, $\det\bQ=\pm 1$.
+
+:::
+
+
+## The QR Factorization
+
+
+For two independent columns, begin with $\bq_1=\ba_1/\|\ba_1\|_2$. Subtract the projection of $\ba_2$ onto $\bq_1$ and normalize what remains to obtain $\bq_2$. Thus
 $$
 \begin{align}
-\kappa_2(\bQ) = \|\bQ\|_2 \|\bQ^T\|_2 = 1 \cdot 1 = 1.
+\ba_1=r_{11}\bq_1,\qquad
+ \ba_2=r_{12}\bq_1+r_{22}\bq_2.
 \end{align}
 $$
+Writing these two relations side by side gives a matrix product with an upper triangular factor. Each additional independent column adds one new basis vector in the same way.
+
+
+::: {.callout-note icon=false}
+## Definition: Full and Thin QR Factorizations
+Let $\bA \in \fR^{m \times n}$ with $m \geq n$.
+
+1. The **Full QR Factorization** is given by
+        $$
+    \begin{align}
+    \bA = \bQ\bR = \begin{pmatrix} \bQ_1 & \bQ_2 \end{pmatrix} \begin{pmatrix} \bR_1 \\ \bzero \end{pmatrix},
+    \end{align}
+    $$
+        where $\bQ \in \fR^{m \times m}$ is orthogonal, $\bQ_1 \in \fR^{m \times n}$, $\bQ_2 \in \fR^{m \times (m-n)}$, and $\bR_1 \in \fR^{n \times n}$ is upper triangular.
+
+1. The **Thin (Economy) QR Factorization** retains only the first $n$ columns:
+        $$
+    \begin{align}
+    \bA = \bQ_1 \bR_1,
+    \end{align}
+    $$
+        where $\bQ_1 \in \fR^{m \times n}$ satisfies $\bQ_1^T\bQ_1 = \bI_n$ and $\bR_1 \in \fR^{n \times n}$ is upper triangular.
+
+:::
+
+
+::: {.callout-note icon=false}
+## Proposition: Uniqueness of the Thin QR Factorization
+Let $\bA\in\fR^{m\times n}$ ($m\geq n$) have full column rank. If $\bA = \bQ_1\bR_1 = \widehat{\bQ}_1\widehat{\bR}_1$ are two thin QR factorizations in which $\bR_1$ and $\widehat{\bR}_1$ have strictly positive diagonal entries, then $\bQ_1 = \widehat{\bQ}_1$ and $\bR_1 = \widehat{\bR}_1$.
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Full column rank implies $\bx^T\bA^T\bA\bx = \|\bA\bx\|_2^2 > 0$ for $\bx\neq\bzero$, so $\bA^T\bA$ is SPD. Since $\bQ_1^T\bQ_1 = \widehat{\bQ}_1^T\widehat{\bQ}_1 = \bI_n$,
+$$
+\begin{align}
+\bR_1^T\bR_1 = \bR_1^T\bQ_1^T\bQ_1\bR_1 = \bA^T\bA = \widehat{\bR}_1^T\widehat{\bQ}_1^T\widehat{\bQ}_1\widehat{\bR}_1 = \widehat{\bR}_1^T\widehat{\bR}_1.
+\end{align}
+$$
+Both $\bR_1^T$ and $\widehat{\bR}_1^T$ are lower triangular with positive diagonals, so Cholesky uniqueness (the referenced result) forces $\bR_1 = \widehat{\bR}_1$. Positive diagonals imply $\bR_1$ is nonsingular, whence $\bQ_1 = \bA\bR_1^{-1} = \widehat{\bQ}_1\widehat{\bR}_1\bR_1^{-1} = \widehat{\bQ}_1$.
 :::
 
 
 ::: {.callout-warning icon=false}
 ## Exercise
-
-1. Verify rotation matrix $\bQ = \begin{pmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{pmatrix}$ is orthogonal using the result above.
-    
-1. Use the result above to explain why rotations preserve Euclidean distance.
-    
-1. Prove that the product of two orthogonal matrices is orthogonal.
-    
-1. If $\bQ$ is orthogonal, show $\det(\bQ) = \pm 1$.
-
-:::
-
-
-## QR Decomposition
-
-Factors $\bA$ into an orthogonal $\bQ$ and upper triangular $\bR$. Default choice for least squares and eigenvalue algorithms.
-
-
-QR factorization builds an orthonormal basis for the column space of $\bA$. Once the columns have been replaced by an orthonormal basis, projections and least squares problems become much easier because coefficients are computed by inner products.
-
-
-::: {.callout-note icon=false}
-## Definition: QR Decomposition
-For $\bA \in \fR^{m \times n}$ ($m \geq n$): $\bA = \bQ\bR$. The columns of $\bQ$ form an orthonormal basis for the column space introduced in the result above.
-
-- **Full QR:**  $\bQ \in \fR^{m \times m}, \bR \in \fR^{m \times n}$.
-    
-- **Thin QR:**  $\bQ_1 \in \fR^{m \times n}, \bR_1 \in \fR^{n \times n}$. Columns of $\bQ_1$ span $\mathcal{R}(\bA)$.
-
+**Derive.**  Give an alternative direct proof of the referenced result without appealing to Cholesky uniqueness: from $\bQ_1\bR_1=\widehat{\bQ}_1\widehat{\bR}_1$, show that $\bQ_1^T\widehat{\bQ}_1=\bR_1\widehat{\bR}_1^{-1}$ is both orthogonal and upper triangular, prove that such a matrix with positive diagonal must be $\bI_n$, and deduce $\bR_1=\widehat{\bR}_1$ and $\bQ_1=\widehat{\bQ}_1$.
 :::
 
 
 ::: {.callout-tip icon=false}
 ## Remark
-**(Thin and full QR)**  For least squares with $m\geq n$, the thin QR is usually the useful one:
-$$
-\begin{align}
-\bA=\bQ_1\bR_1,\qquad \bQ_1\in\fR^{m\times n},\quad \bR_1\in\fR^{n\times n}.
-\end{align}
-$$
-The remaining $m-n$ columns in full QR span the orthogonal complement of $\mathcal{R}(\bA)$, but they are often unnecessary to store.
+**(Subspace identification via QR)**
+When $\bA$ has full column rank, the columns of $\bQ_1$ form an orthonormal basis for the column space (range) $\mathcal{R}(\bA)$, while by the referenced result the columns of $\bQ_2$ form an orthonormal basis for the orthogonal complement $\mathcal{R}(\bA)^\perp = \mathcal{N}(\bA^T)$. For overdetermined least-squares problems where $m \gg n$, the thin factorization requires less storage ($O(mn)$ vs $O(m^2)$) and is used in practical implementations.
 :::
+
+
+## Householder Triangularization
+
+
+The standard method for computing the QR factorization of a dense matrix is the Householder reflection technique. At each step, a Householder reflector is constructed to zero out all subdiagonal entries of a column simultaneously [@householder1958].
+
+
+A reflection leaves the component parallel to a mirror unchanged and reverses the perpendicular component. If $\bv$ is normal to the mirror, that perpendicular component of $\by$ is $\bv(\bv^T\by)/(\bv^T\bv)$. Subtracting twice this component gives the formula below.
 
 
 ::: {.callout-note icon=false}
 ## Definition: Householder Reflector
-A reflector $\bH = \bI - 2\frac{\bv\bv^T}{\bv^T\bv}$ reflects $\bx$ across the hyperplane $\bv^\perp$.
-
-- **Zeroing Property:**  For any $\bx$, we can choose $\bv$ such that $\bH\bx = \pm \|\bx\| \be_1$.
-    
-- **Efficiency:**  Never form $\bH$ explicitly. Apply as $\bH\bx = \bx - \bv(2\frac{\bv^T\bx}{\bv^T\bv})$, a rank-1 update costing $O(m)$.
-
-:::
-
-
-::: {.callout-tip icon=false}
-## Remark
-**(Householder QR cost)** 
-For $\bA \in \fR^{m \times n}$ via Householder: $\text{Cost} \approx 2mn^2 - \frac{2}{3}n^3$.
-Square case ($m=n$): $\frac{4}{3}n^3$ (twice the cost of LU).
-:::
-
-
-::: {.callout-tip icon=false}
-## Remark
-**(Householder stability)**  A Householder reflector is orthogonal, so applying it preserves vector norms. QR by Householder is a sequence of orthogonal transformations, which avoids the error amplification caused by subtracting nearly dependent projections in classical Gram-Schmidt.
+Let $\bv \in \fR^m$ be a nonzero vector. The Householder reflector associated with $\bv$ is the matrix
+$$
+\begin{align}
+\bH = \bI - 2 \frac{\bv\bv^T}{\bv^T\bv}.
+\end{align}
+$$
+Geometrically, $\bH$ reflects any vector across the hyperplane orthogonal to $\bv$. Every Householder reflector is symmetric ($\bH^T = \bH$) and orthogonal ($\bH^T\bH = \bH^2 = \bI$).
 :::
 
 
 ::: {.callout-warning icon=false}
 ## Exercise
-
-1. Find $\bv$ so that the reflector in the result above satisfies $\bH(3, 4)^T = (-5, 0)^T$.
-    
-1. Use Householder reflectors to triangularize $\bA = \begin{pmatrix} 1 & 2 \\ 2 & 3 \\ 2 & 4 \end{pmatrix}$ and identify the resulting $\bQ$ and $\bR$ from the result above.
-    
-1. Use the result above to explain the result above.
-    
-1. Compare thin vs.\ full QR shapes in NumPy for a $5 \times 3$ matrix.
-
+**Derive.**  Let $\bP=\bv\bv^T/(\bv^T\bv)$. Show that $\bP^T=\bP$ and $\bP^2=\bP$, and deduce that $(\bI-2\bP)^2=\bI$. Determine the action of the reflector on $\operatorname{span}\{\bv\}$ and its orthogonal complement.
 :::
 
 
-## Gram-Schmidt Process
+::: {.callout-note icon=false}
+## Theorem: Householder Vector Construction
+Let $\bx \in \fR^m$ be a nonzero vector, and define
+$$
+\begin{align}
+\bv = \bx + \operatorname{sign}(x_1) \|\bx\|_2 \be_1,
+\end{align}
+$$
+where $\operatorname{sign}(x_1) = 1$ if $x_1 \geq 0$ and $-1$ if $x_1 < 0$. Then $\bv \neq \bzero$, and the associated Householder reflector $\bH = \bI - 2\bv\bv^T/(\bv^T\bv)$ satisfies
+$$
+\begin{align}
+\bH\bx = -\operatorname{sign}(x_1) \|\bx\|_2 \be_1.
+\end{align}
+$$
+Moreover, the two summands forming $v_1$ have identical signs, avoiding catastrophic cancellation.
+:::
 
 
-Gram-Schmidt constructs an orthonormal basis by taking the columns of $\bA$ one at a time and removing the components already explained by previous basis vectors. It is conceptually simple, but finite precision can destroy orthogonality when the original columns are nearly linearly dependent.
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Orthogonal invariance (the referenced result) requires $|\alpha|=\|\bx\|_2$ for $\bH\bx=\alpha\be_1$. Set $\alpha=-\operatorname{sign}(x_1)\|\bx\|_2$ and $\bv=\bx-\alpha\be_1$. The two terms in $v_1=x_1+\operatorname{sign}(x_1)\|\bx\|_2$ share the same sign, avoiding cancellation [@higham2002; @golubvanloan2013] and ensuring $|v_1|=|x_1|+\|\bx\|_2>0$, so $\bv\neq\bzero$. Using $\alpha^2=\|\bx\|_2^2$,
+$$
+\begin{align}
+\bv^T\bv
+ =(\bx-\alpha\be_1)^T(\bx-\alpha\be_1)
+ =\|\bx\|_2^2-2\alpha x_1+\alpha^2
+ =2(\bx-\alpha\be_1)^T\bx
+ =2\bv^T\bx,
+\end{align}
+$$
+and substituting into $\bH$ yields
+$$
+\begin{align}
+\bH\bx
+ =\bx-2\bv\frac{\bv^T\bx}{\bv^T\bv}
+ =\bx-\bv
+ =\alpha\be_1.
+\end{align}
+$$
+:::
 
 
-::: {.callout-tip icon=false}
-## Remark
-**(Classical and modified Gram-Schmidt)** 
+If a subcolumn $\bx$ to be reduced is already zero (or already has zeros below its first entry), no reflection is needed and we simply take the identity matrix in place of a reflector. Applying the referenced result column by column proves that every matrix with at least as many rows as columns has a QR factorization.
 
-- **Classical (CGS):**  $\bu_k = \bv_k - \sum_{j < k} \text{proj}_{\bu_j}(\bv_k)$. Numerically unstable for ill-conditioned $\bA$ ($\text{Error} \propto \kappa(\bA)^2$).
-    
-- **Modified (MGS):**  Orthogonalize sequentially against partially updated vectors. Better stability ($\text{Error} \propto \kappa(\bA)$).
 
+::: {.callout-note icon=false}
+## Theorem: Existence of QR Factorization via Householder Triangularization
+Every matrix $\bA \in \fR^{m \times n}$ with $m \geq n$ admits a full QR factorization $\bA = \bQ\bR$ (and hence a thin QR factorization $\bA = \bQ_1\bR_1$). Specifically, there exist orthogonal matrices $\bH_1, ..., \bH_p \in \fR^{m \times m}$, where $p = n$ if $m > n$ and $p = n - 1$ if $m = n$, such that
+$$
+\begin{align}
+\bH_p \cdots \bH_1 \bA = \bR
+\end{align}
+$$
+is upper triangular, and $\bQ = \bH_1 \cdots \bH_p$ is orthogonal with $\bA = \bQ\bR$. Furthermore, multiplying $\bR$ on the left and $\bQ$ on the right by a diagonal sign matrix yields a factorization whose upper triangular factor $\bR_1$ has nonnegative diagonal entries (strictly positive if $\bA$ has full column rank).
 :::
 
 
 ::: {.callout-tip icon=false}
-## Remark
-**(Orthogonalization hierarchy)** 
-Householder QR is the most stable ($O(\varepsilon_{\text{mach}})$ loss of orthogonality) and is used by `np.linalg.qr`. MGS is used when $\bQ$ columns are needed one by one (e.g., Arnoldi/GMRES).
+## Proof map
+Induct on columns via block-embedded Householder reflectors (the referenced result), invert the orthogonal product, and adjust diagonal signs.
 :::
 
 
-::: {.callout-tip icon=false}
-## Remark
-**(Orthogonalization method comparison)** 
+::: {.callout-tip icon=false collapse=true}
+## Proof
+Set $\bA^{(0)} = \bA$ and $p = \min(m-1, n)$ ($p=n$ if $m>n$, $p=n-1$ if $m=n$). Inductively assume $\bA^{(k-1)}$ has zeros below the diagonal in columns $1, ..., k-1$, and let $\bx_k \in \fR^{m-k+1}$ be entries $k,...,m$ of column $k$. Set $\widetilde{\bH}_k = \bI_{m-k+1}$ if $\bx_k = \bzero$, and otherwise let $\widetilde{\bH}_k$ be the reflector of the referenced result mapping $\bx_k$ to a multiple of $\be_1$. Define the symmetric orthogonal block matrix
+$$
+\begin{align}
+\bH_k = \begin{pmatrix} \bI_{k-1} & \bzero \\ \bzero & \widetilde{\bH}_k \end{pmatrix} \in \fR^{m \times m}, \qquad \bA^{(k)} = \bH_k \bA^{(k-1)}.
+\end{align}
+$$
+Left multiplication by $\bH_k$ fixes rows $1, ..., k-1$, preserves all zeros in rows $k, ..., m$ of columns $1, ..., k-1$ ($\widetilde{\bH}_k\bzero = \bzero$), and zeros rows $k+1, ..., m$ of column $k$.
 
-- **Classical Gram-Schmidt:**  Best for deriving the idea; weakest numerically.
-    
-- **Modified Gram-Schmidt:**  Better when basis vectors must be generated sequentially.
-    
-- **Householder QR:**  Default dense QR method; most stable for least squares.
+After $p$ steps, $\bR = \bA^{(p)} = \bH_p \cdots \bH_1 \bA$ is upper triangular with rows $n+1, ..., m$ zero. Since $\bH_k^{-1} = \bH_k^T = \bH_k$, $\bQ = \bH_1 \cdots \bH_p$ is orthogonal and $\bQ\bR = (\bH_1 \cdots \bH_p)(\bH_p \cdots \bH_1 \bA) = \bA$, giving full and thin QR [@golubvanloan2013].
 
+For nonnegative diagonals, set $\bD = \operatorname{diag}(d_1, ..., d_m)$ with $d_i = -1$ if $i \leq n$ and $r_{ii} < 0$, and $d_i = 1$ otherwise. Since $\bD^2 = \bI_m$, $\bA = (\bQ\bD)(\bD\bR)$ has upper triangular block $\bD_1\bR_1$ with nonnegative diagonal entries, all strictly positive when $\bA$ has full column rank (as $\bA\bx=\bzero \iff \bR_1\bx=\bzero$ implies $\bR_1$ is nonsingular).
 :::
 
 
 ::: {.callout-warning icon=false}
 ## Exercise
-
-1. Apply hand CGS to columns of $\bA = \begin{pmatrix} 1 & 1 \\ 1 & 2 \\ 0 & 1 \end{pmatrix}$ and compare the resulting basis with the result above.
-    
-1. Construct a nearly singular Vandermonde matrix. Compare loss of orthogonality ($\|\bQ^T\bQ - \bI\|_F$) for CGS, MGS, and Householder.
-    
-1. Explain the experiment using the result above.
-
+**Check.**  Construct the Householder reflector $\bH$ that transforms the vector $\bx = (3, 4)^T$ into $\alpha \be_1 = (-5, 0)^T$. Explicitly write out the $2 \times 2$ matrix $\bH$ and verify that $\bH = \bH^T$ and $\bH^2 = \bI$.
 :::
 
 
-## Orthogonal Projection
+::: {.callout-tip icon=false}
+## Remark
+**(Matrix-free application and complexity)**
+In numerical algorithms, a Householder matrix $\bH$ is usually stored through its defining vector rather than as an explicit $m \times m$ array. To apply $\bH$ to a vector $\by$, we compute
+$$
+\begin{align}
+\bH\by = \by - \left( \frac{2\bv^T\by}{\bv^T\bv} \right) \bv,
+\end{align}
+$$
+which requires only an inner product and a vector update costing $O(m)$ flops. For a matrix $\bA \in \fR^{m \times n}$ with $m \geq n$, computing $\bR$ and the factored Householder vectors requires $2mn^2 - \frac{2}{3}n^3$ flops [@golubvanloan2013]; forming $\bQ_1$ explicitly costs an additional $2mn^2 - \frac{2}{3}n^3$ flops.
+:::
 
 
-Projection is the geometric operation behind least squares. If $\bb$ is not in a subspace $S$, the best approximation from $S$ is the vector in $S$ closest to $\bb$. The error vector must be orthogonal to $S$; otherwise one could move within $S$ and reduce the error.
+## Gram--Schmidt Orthogonalization
+
+
+The Gram--Schmidt process constructs the thin QR factorization column by column by projecting each column of $\bA$ onto the orthogonal complement of the previously computed basis vectors.
+
+
+::: {.callout-note icon=false}
+## Theorem: Classical and Modified Gram--Schmidt Algorithms
+Let $\bA = (\ba_1\ \cdots\ \ba_n) \in \fR^{m \times n}$ ($m \geq n$) have linearly independent columns.
+
+1. **Classical Gram--Schmidt (CGS):** For $k = 1, ..., n$,
+        $$
+    \begin{align}
+    r_{ik} = \bq_i^T \ba_k \quad (i = 1, ..., k-1), \qquad \bv_k = \ba_k - \sum_{i=1}^{k-1} r_{ik} \bq_i, \qquad r_{kk} = \|\bv_k\|_2, \qquad \bq_k = \frac{\bv_k}{r_{kk}}.
+    \end{align}
+    $$
+
+1. **Modified Gram--Schmidt (MGS):** For $k = 1, ..., n$, set $\bv_k^{(1)} = \ba_k$, and for $i = 1, ..., k-1$,
+        $$
+    \begin{align}
+    r_{ik} = \bq_i^T \bv_k^{(i)}, \qquad \bv_k^{(i+1)} = \bv_k^{(i)} - r_{ik} \bq_i,
+    \end{align}
+    $$
+        followed by $r_{kk} = \|\bv_k^{(k)}\|_2$ and $\bq_k = \bv_k^{(k)} / r_{kk}$.
+
+In exact arithmetic, both algorithms execute without division by zero and produce the identical thin QR factorization $\bA = \bQ_1\bR_1$, with $\bQ_1^T\bQ_1 = \bI_n$ and upper triangular $\bR_1$ having strictly positive diagonal entries.
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+For CGS, induct on $k = 1, ..., n$ to show that $\bq_1, ..., \bq_k$ are orthonormal, $\operatorname{span}\{\bq_1,...,\bq_k\} = \operatorname{span}\{\ba_1,...,\ba_k\}$, and $\ba_k = \sum_{i=1}^k r_{ik}\bq_i$ with $r_{kk} > 0$. For $k=1$, linear independence gives $\ba_1\neq\bzero$, so $r_{11}=\|\ba_1\|_2>0$ and $\bq_1=\ba_1/r_{11}$. Given the claim through $k-1$, $\bv_k = \ba_k - \sum_{i=1}^{k-1} r_{ik}\bq_i \neq \bzero$ (otherwise $\ba_k \in \operatorname{span}\{\bq_1,...,\bq_{k-1}\} = \operatorname{span}\{\ba_1,...,\ba_{k-1}\}$), so $r_{kk} = \|\bv_k\|_2 > 0$ and $\|\bq_k\|_2 = 1$. For any $j < k$,
+$$
+\begin{align}
+\bq_j^T \bv_k = \bq_j^T\ba_k - \sum_{i=1}^{k-1} r_{ik} (\bq_j^T\bq_i) = \bq_j^T\ba_k - r_{jk} = 0,
+\end{align}
+$$
+giving $\bq_j^T\bq_k = 0$. Rearranging $\bv_k = r_{kk}\bq_k$ yields $\ba_k = \sum_{i=1}^k r_{ik}\bq_i$, matching spans and assembling to $\bA = \bQ_1\bR_1$ with $\bQ_1^T\bQ_1 = \bI_n$.
+
+For MGS, inductively assume $\bq_1, ..., \bq_{k-1}$ match CGS. Expanding $\bv_k^{(i)} = \ba_k - \sum_{l=1}^{i-1} r_{lk}\bq_l$ and using $\bq_i^T\bq_l = 0$ ($l < i$) yields
+$$
+\begin{align}
+r_{ik}^{\text{MGS}} = \bq_i^T \bv_k^{(i)} = \bq_i^T\ba_k - \sum_{l=1}^{i-1} r_{lk}(\bq_i^T\bq_l) = \bq_i^T\ba_k = r_{ik}^{\text{CGS}} \qquad (1 \leq i < k),
+\end{align}
+$$
+so $\bv_k^{(k)} = \bv_k$ and hence $r_{kk}$ and $\bq_k$ agree with CGS.
+:::
+
+
+::: {.callout-warning icon=false}
+## Exercise
+**Check.**  Compute the thin QR factorization of $\bA = \begin{pmatrix} 1 & 1 \\ 1 & 2 \\ 1 & 3 \end{pmatrix}$ by hand using Modified Gram--Schmidt. Verify $\bQ_1^T\bQ_1 = \bI_2$ and $\bQ_1\bR_1 = \bA$.
+:::
+
+
+::: {.callout-warning icon=false}
+## Exercise
+**Compute.**  Implement CGS, MGS, and Householder QR on the Lauchli matrix
+$$
+\begin{align}
+\bA(\varepsilon) = \begin{pmatrix} 1 & 1 & 1 \\ \varepsilon & 0 & 0 \\ 0 & \varepsilon & 0 \\ 0 & 0 & \varepsilon \end{pmatrix}
+\end{align}
+$$
+for $\varepsilon = 10^{-3}, 10^{-5}, 10^{-7}, 10^{-8}$. Compare the loss of orthogonality $\|\bQ_1^T\bQ_1 - \bI_3\|_2$ across the three methods as $\varepsilon$ decreases, and explain what happens if $r_{kk}=0$ is encountered for linearly dependent columns.
+:::
+
+
+::: {.callout-tip icon=false}
+## Remark
+**(Stability hierarchy among orthogonalization methods)**
+In exact arithmetic, CGS and MGS produce the identical $\bQ_1$ and $\bR_1$ (by the referenced result, since $r_{kk} > 0$). In floating-point arithmetic their organization matters:
+
+1. Classical Gram--Schmidt can lose orthogonality rapidly when the columns are nearly dependent.
+
+1. Modified Gram--Schmidt retains more orthogonality because each projection is taken from the current residual rather than from the original column, though its loss of orthogonality still scales with $\kappa_2(\bA)u$ [@bjorck1996; @higham2002].
+
+1. Householder QR is backward stable and normally produces a computed $\bQ$ that is orthogonal to working precision.
+
+Reorthogonalization can restore working-precision orthogonality to Gram--Schmidt when an explicit basis is required.
+:::
+
+
+## Orthogonal Projectors
+
+
+In the referenced result, we saw that if $\bQ_1 \in \fR^{m \times n}$ has orthonormal columns spanning a subspace $S \subseteq \fR^m$, then $\bP = \bQ_1\bQ_1^T$ projects every vector onto its closest point in $S$. Here we record the basis-free matrix characterization of orthogonal projectors.
 
 
 ::: {.callout-note icon=false}
 ## Definition: Orthogonal Projector
-For a subspace $S$ with orthonormal basis $\bQ$ from the result above: $\bP = \bQ\bQ^T$.
-
-- **Properties:**  $\bP^2 = \bP$ (Idempotent), $\bP^T = \bP$ (Symmetric).
-    
-- **Geometric View:**  $\bP\bx$ is the closest vector in $S$ to $\bx$. Residual $\br = \bx - \bP\bx$ lies in $S^\perp = \mathcal{N}(\bQ^T)$.
-
+Let $S \subseteq \fR^m$ be a subspace. If $S = \{\bzero\}$, the orthogonal projector onto $S$ is $\bP = \bzero$ (with complementary projector $\bP^\perp = \bI_m$). Otherwise, let the columns of $\bQ_1 \in \fR^{m \times n}$ form an orthonormal basis for $S$; the orthogonal projector onto $S$ is the matrix
+$$
+\begin{align}
+\bP = \bQ_1 \bQ_1^T.
+\end{align}
+$$
+Every orthogonal projector is symmetric ($\bP^T = \bP$) and idempotent ($\bP^2 = \bP$). The complementary projector $\bP^\perp = \bI_m - \bP$ projects onto the orthogonal complement $S^\perp$.
 :::
 
 
 ::: {.callout-note icon=false}
-## Theorem: Closest Point Theorem
-Let $S$ be a subspace of $\fR^m$ and let $\bP$ be the orthogonal projector onto $S$ from the result above. For every $\bb\in\fR^m$, $\bP\bb$ is the unique vector in $S$ closest to $\bb$ in the Euclidean norm:
+## Theorem: Symmetric Idempotents are Orthogonal Projectors
+A square matrix $\bP \in \fR^{m \times m}$ is the orthogonal projector onto its range $\mathcal{R}(\bP)$ if and only if
 $$
 \begin{align}
-\|\bb-\bP\bb\|_2 \leq \|\bb-\bs\|_2
-    \qquad \text{for every } \bs\in S.
+\bP^T=\bP,
+    \qquad
+    \bP^2=\bP.
 \end{align}
 $$
-Moreover, the residual $\bb-\bP\bb$ is orthogonal to $S$.
+For such a matrix, every vector $\bx \in \fR^m$ has the orthogonal decomposition
+$$
+\begin{align}
+\bx=\bP\bx+(\bI-\bP)\bx,
+\end{align}
+$$
+with $\bP\bx \in \mathcal{R}(\bP)$ and $(\bI-\bP)\bx \in \mathcal{N}(\bP) = \mathcal{R}(\bP)^\perp$. Moreover, $\bP\bx$ is the unique closest point in $\mathcal{R}(\bP)$ to $\bx$ in the Euclidean norm.
+:::
+
+
+::: {.callout-tip icon=false}
+## Proof map
+Verify $\bP^T=\bP=\bP^2$ directly; conversely, prove $\mathcal{N}(\bP)=\mathcal{R}(\bP)^\perp$, identify $\bP=\bQ_1\bQ_1^T$, and apply the referenced result.
+:::
+
+
+::: {.callout-tip icon=false collapse=true}
+## Proof
+
+1. ($\Rightarrow$) Trivial if $\bP=\bzero$; otherwise $\bP=\bQ_1\bQ_1^T$ with $\bQ_1^T\bQ_1=\bI$, whence
+    $$
+    \begin{align}
+    \bP^T=(\bQ_1\bQ_1^T)^T=\bP, \qquad \bP^2=\bQ_1(\bQ_1^T\bQ_1)\bQ_1^T=\bP.
+    \end{align}
+    $$
+
+1. ($\Leftarrow$) Assume $\bP^T=\bP=\bP^2$. In $\bx=\bP\bx+(\bI-\bP)\bx$, we have $\bP\bx\in\mathcal{R}(\bP)$ and $\bP(\bI-\bP)\bx=(\bP-\bP^2)\bx=\bzero$, so $(\bI-\bP)\bx\in\mathcal{N}(\bP)$. For $\by=\bP\bu\in\mathcal{R}(\bP)$ and $\bz\in\mathcal{N}(\bP)$, $\by^T\bz=\bu^T\bP^T\bz=\bu^T\bP\bz=0$, giving $\mathcal{N}(\bP)\subseteq\mathcal{R}(\bP)^\perp$. Conversely, $\bz\in\mathcal{R}(\bP)^\perp$ implies $\|\bP\bz\|_2^2=(\bP^2\bz)^T\bz=(\bP\bz)^T\bz=0$, so $\bP\bz=\bzero$ and $\mathcal{N}(\bP)=\mathcal{R}(\bP)^\perp$.
+
+    Let $S=\mathcal{R}(\bP)$ (if $S=\{\bzero\}$, $\bP=\bzero$ as required). Choose an orthonormal basis $\bQ_1$ for $S$ (the referenced result or the referenced result). By the referenced result, $\bx=\bQ_1\bQ_1^T\bx+(\bI-\bQ_1\bQ_1^T)\bx$ splits $\bx$ into $S\oplus S^\perp=S\oplus\mathcal{N}(\bP)$. Since $\bP$ fixes $S$ ($\bP(\bP\bu)=\bP\bu$) and annihilates $\mathcal{N}(\bP)$, applying $\bP$ gives $\bP\bx=\bQ_1\bQ_1^T\bx$ for all $\bx$, so $\bP=\bQ_1\bQ_1^T$. Unique closest-point optimality of $\bP\bx$ in $S$ then follows from the referenced result.
+
 :::
 
 
 ::: {.callout-warning icon=false}
 ## Exercise
+**Derive.**  Let $\bQ$ and $\widehat{\bQ}$ have orthonormal columns spanning the same subspace. Prove that $\bQ\bQ^T=\widehat{\bQ}\widehat{\bQ}^T$. Thus projection depends on the subspace, not on the chosen orthonormal basis.
+:::
 
-1. Use the result above to show that $\bP^2=\bP$ and $\bP^T=\bP$.
-    
-1. Show that the residual $\bx-\bP\bx$ is orthogonal to every vector in the target subspace.
-    
-1. Project $\bx = (1, 2, 3)^T$ onto the span of $(1, 1, 1)^T$.
-    
-1. Prove the result above: write any $\bs\in S$ as $\bs=\bP\bb+\bw$ with $\bw\in S$, then use the Pythagorean theorem.
-    
-1. Relate this residual orthogonality to the result above.
 
+## Further Exercises
+
+
+::: {.callout-warning icon=false}
+## Exercise
+**Derive.**  Let $\bA \in \fR^{n \times n}$ be nonsingular and let $\bQ \in \fR^{n \times n}$ be orthogonal. Using the referenced result, prove that $\|\bQ\bA\|_2 = \|\bA\|_2$, $\|(\bQ\bA)^{-1}\|_2 = \|\bA^{-1}\|_2$, and hence $\kappa_2(\bQ\bA) = \kappa_2(\bA)$. What does this imply about applying orthogonal transformations to a linear system $\bA\bx=\bb$ before solving it?
 :::

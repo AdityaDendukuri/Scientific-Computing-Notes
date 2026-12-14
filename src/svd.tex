@@ -1,169 +1,320 @@
-\documentclass[../readings.tex]{subfiles}
+\documentclass[../main.tex]{subfiles}
 
 \begin{document}
 
-\subsection{Singular Value Decomposition}
+\subsection{The Singular Value Decomposition}
 \label{sub:svd-theory}
 
-The Singular Value Decomposition (SVD) is a general matrix factorization that decomposes any $m \times n$ matrix into a product of orthogonal transformations and a diagonal scaling matrix.
+\textBox{%
+An eigenvector compares input and output in the same space. A rectangular matrix may have different input and output dimensions, so we instead seek orthonormal input directions whose images are mutually orthogonal. In those coordinates, the map merely scales each direction and may send some directions to zero.
+}
 
 \textBox{%
-The SVD is the most complete description of what a matrix does geometrically. It finds orthonormal input directions, tells how much each direction is stretched, and gives the corresponding orthonormal output directions.
-}
-
-\subsubsection{The SVD Theorem}
-
-\addThm{Singular Value Decomposition (SVD)}{%
-For $\bA \in \fR^{m \times n}$, there exist orthogonal matrices $\bU \in \fR^{m \times m}, \bV \in \fR^{n \times n}$ and diagonal $\bsigma \in \fR^{m \times n}$ such that:
-\begin{align*}
-    \bA = \bU \bsigma \bV^T.
-\end{align*}
-\begin{itemize}
-    \item \textbf{Singular Values ($\sigma_i$):}\enspace Non-negative, ordered $\sigma_1 \geq \sigma_2 \geq \dots \geq 0$.
-    \item \textbf{Modes:}\enspace $\bA = \sum_{i=1}^r \sigma_i \bu_i \bv_i^T$ (Outer product expansion).
-\end{itemize}
-}
-\label{thm:svd}
-
-\addRemark{%
-\textbf{Geometric Interpretation:}\enspace
-$\bA$ rotates the input space ($\bV^T$), scales along the axes ($\bsigma$), and rotates the result to the output space ($\bU$).
-}
-
-\addThm{SVD Coordinates}{%
-Let $\bA=\bU\bsigma\bV^T$ be the SVD from Thm~\ref{thm:svd}. If $\bx=\bV\by$ and $\bc=\bU^T\bb$, then the equation $\bA\bx=\bb$ becomes
-\begin{align*}
-    \bsigma \by = \bc.
-\end{align*}
-Thus the action of $\bA$ is a set of independent scalar equations $\sigma_i y_i=c_i$ in orthonormal coordinates. Small singular values correspond to directions where solving requires division by small numbers.
-}
-\label{thm:svd-coordinates}
-
-\addExcr{%
-\begin{enumerate}
-    \item Substitute $\bx=\bV\by$ into $\bA\bx=\bb$ and use Thm~\ref{thm:svd} to obtain $\bU\bsigma\by=\bb$.
-    \item Multiply by $\bU^T$ and use orthogonality of $\bU$ to prove Thm~\ref{thm:svd-coordinates}.
-    \item For a square full-rank matrix, use the scalar equations $\sigma_i y_i=c_i$ to derive $\kappa_2(\bA)=\sigma_{\max}/\sigma_{\min}$.
-    \item Explain why a tiny nonzero $\sigma_i$ makes the system numerically close to rank deficient.
-    \item Use the same coordinate picture to explain the pseudoinverse in Def~\ref{def:pseudoinverse}.
-\end{enumerate}
-}
-\label{ex:svd-coordinates}
-
-\addRemark{%
-\textbf{(Full vs.\ thin SVD)}\enspace If $m\geq n$, the full SVD has $\bU\in\fR^{m\times m}$ and $\bsigma\in\fR^{m\times n}$. The thin SVD keeps only the first $n$ left singular vectors:
-\begin{align*}
-    \bA=\bU_1\bsigma_1\bV^T,
-    \qquad
-    \bU_1\in\fR^{m\times n},\quad
-    \bsigma_1\in\fR^{n\times n}.
-\end{align*}
-For most computations, the thin SVD contains all nonzero singular information and avoids storing unnecessary columns.
-}
-
-\addDef{Numerical Rank}{%
-The numerical rank of $\bA$ is the number of singular values considered meaningfully nonzero relative to a tolerance:
-\begin{align*}
-    \sigma_i > \tau.
-\end{align*}
-A common scale-aware choice is $\tau = \varepsilon_{\text{mach}}\max(m,n)\sigma_1$.
-}
-\label{def:numerical-rank}
-
-\addRemark{%
-\textbf{(Conditioning through singular values)}\enspace As shown in Ex~\ref{ex:svd-coordinates}, for a full-rank square matrix,
-\begin{align*}
-    \kappa_2(\bA)=\frac{\sigma_{\max}}{\sigma_{\min}}.
-\end{align*}
-Small singular values mark directions where $\bA$ nearly collapses information. Solving a system must divide by these small values, amplifying noise and rounding error.
-}
-
-\subsubsection{The Four Fundamental Subspaces}
-
-The SVD provides optimal orthonormal bases for the spaces defined by $\bA$ (rank $r$):
-\begin{enumerate}
-    \item \textbf{Column Space ($\mathcal{R}(\bA)$):}\enspace First $r$ columns of $\bU$.
-    \item \textbf{Null Space ($\mathcal{N}(\bA)$):}\enspace Last $n-r$ columns of $\bV$.
-    \item \textbf{Row Space ($\mathcal{R}(\bA^T)$):}\enspace First $r$ columns of $\bV$.
-    \item \textbf{Left Null Space ($\mathcal{N}(\bA^T)$):}\enspace Last $m-r$ columns of $\bU$.
-\end{enumerate}
-
-\addThm{Relationship to Eigendecomposition}{%
-\begin{itemize}
-    \item Right singular vectors ($\bv_i$) are eigenvectors of $\bA^T\bA$.
-    \item Left singular vectors ($\bu_i$) are eigenvectors of $\bA\bA^T$.
-    \item Singular values $\sigma_i = \sqrt{\lambda_i(\bA^T\bA)}$.
-\end{itemize}
-}
-\label{thm:svd-eig-relation}
-
-\addRemark{%
-\textbf{(SVD via normal equations)}\enspace The relation to eigenvalues explains why the SVD exists, but forming $\bA^T\bA$ squares the condition number. Numerical SVD algorithms avoid this loss of accuracy.
-}
-
-\addExcr{%
-\begin{enumerate}
-    \item Use Thm~\ref{thm:svd-eig-relation} to show that $\kappa_2(\bA^T\bA)=\kappa_2(\bA)^2$ for full-rank $\bA$.
-    \item Compare this result with Ex~\ref{ex:normal-equations-conditioning}.
-    \item Explain why this makes $\bA^T\bA$ useful for theory but dangerous as a default computational route.
-\end{enumerate}
-}
-\label{ex:svd-normal-equations-warning}
-
-\subsubsection{Low-Rank Approximation}
-
-\addThm{Eckart-Young-Mirsky Theorem}{%
-The best rank-$k$ approximation ($k < r$) of $\bA$ in spectral and Frobenius norms is the truncated SVD:
-\begin{align*}
-    \bA_k = \sum_{i=1}^k \sigma_i \bu_i \bv_i^T.
-\end{align*}
-\begin{itemize}
-    \item \textbf{Error:}\enspace $\|\bA - \bA_k\|_2 = \sigma_{k+1}$.
-\end{itemize}
-}
-\label{thm:eckart-young}
-
-\addRemark{%
-\textbf{Applications:}\enspace
-Truncated SVD provides the computational basis for Principal Component Analysis (PCA), image compression, and latent semantic analysis.
-}
-
-\addRemark{%
-\textbf{(Singular value decay)}\enspace If the singular values decay rapidly, the matrix is well approximated by a low-rank matrix. If they decay slowly, no low-dimensional linear summary captures the matrix accurately.
+The singular value decomposition makes this construction precise. It will evaluate the matrix norm, expose directions that are poorly determined by a least-squares problem, and identify which components can be discarded in an approximation of smaller rank.
 }
 
 \addExmpl{%
-\textbf{(Image compression)}\enspace A grayscale image can be treated as a matrix of pixel intensities. Keeping only the largest $k$ singular values stores
+Consider the nonsymmetric $2\times 2$ matrix
 \begin{align*}
-    k(m+n+1)
+    \bA = \frac{1}{\sqrt{2}}\begin{pmatrix} 3 & -1 \\ 3 & 1 \end{pmatrix}.
 \end{align*}
-numbers instead of $mn$. The approximation error in spectral norm is exactly the next omitted singular value $\sigma_{k+1}$.
+Applying $\bA$ to the orthonormal input vectors $\bv_1=\be_1$ and $\bv_2=\be_2$ produces $\bA\bv_1 = 3\bu_1$ and $\bA\bv_2 = 1\bu_2$, where $\bu_1 = \frac{1}{\sqrt{2}}(1,1)^T$ and $\bu_2 = \frac{1}{\sqrt{2}}(-1,1)^T$ are orthonormal. Geometrically, $\bA$ maps the unit circle onto an ellipse with semi-axes of lengths $\sigma_1=3$ along $\bu_1$ and $\sigma_2=1$ along $\bu_2$:
+\begin{align*}
+    \bA = \begin{pmatrix} 1/\sqrt{2} & -1/\sqrt{2} \\ 1/\sqrt{2} & 1/\sqrt{2} \end{pmatrix}
+    \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}
+    \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}^T.
+\end{align*}
+Even though $\bA$ is not symmetric and has no real orthogonal eigenbasis, separate orthonormal bases in the domain and codomain reduce its action to pure scaling.
 }
 
-\subsubsection{The Pseudoinverse}
+\subsubsection{The SVD Theorem and Subspace Characterization}
 
-\addDef{Moore-Penrose Pseudoinverse}{%
-$\bA^+ = \bV \bsigma^+ \bU^T$, where $(\bsigma^+)_{ii} = 1/\sigma_i$ if $\sigma_i > 0$, else $0$.
-\begin{itemize}
-    \item \textbf{Minimum-Norm Solution:}\enspace For any system $\bA\bx = \bb$, the vector $\hat{\bx} = \bA^+\bb$ is the shortest vector minimizing $\|\bA\bx - \bb\|_2$.
-\end{itemize}
-}
-\label{def:pseudoinverse}
-
-\addRemark{%
-\textbf{(Why the pseudoinverse is the fallback)}\enspace In SVD coordinates, solving $\bA\bx=\bb$ means dividing by singular values. The pseudoinverse divides only by nonzero singular values and ignores null-space directions. This gives the minimum-norm least squares solution even when $\bA$ is rectangular or rank deficient.
+\textBox{%
+Suppose unit input vectors $\bv_i$ have images $\bA\bv_i=\sigma_i\bu_i$ with orthonormal $\bu_i$ and nonnegative $\sigma_i$. Applying $\bA$ then consists of expanding an input in the $\bv_i$ basis, multiplying its coefficients by $\sigma_i$, and expressing the output in the $\bu_i$ basis. To find such input vectors, observe that
+\begin{align*}
+ (\bA\bv_i)^T(\bA\bv_j)=\bv_i^T(\bA^T\bA)\bv_j.
+\end{align*}
+An orthonormal eigenbasis of the symmetric matrix $\bA^T\bA$ therefore makes the images orthogonal. This observation supplies the proof.
 }
 
-\addRemark{%
-\textbf{(Regularization by truncation)}\enspace If small singular values are dominated by noise, dividing by them can make the solution explode. Truncated SVD sets small singular values to zero before applying the pseudoinverse. This trades bias for stability.
+\addThm{The Singular Value Decomposition Theorem}{%
+Let $\bA \in \fR^{m \times n}$ with $m \geq n$. There exist orthogonal matrices $\bU \in \fR^{m \times m}$ and $\bV \in \fR^{n \times n}$, and a rectangular diagonal matrix $\bsigma \in \fR^{m \times n}$, such that
+\begin{align*}
+    \bA = \bU \bsigma \bV^T,
+\end{align*}
+where the diagonal entries of $\bsigma = \operatorname{diag}(\sigma_1, \sigma_2, \dots, \sigma_n)$ are real, non-negative, and sorted in non-increasing order:
+\begin{align*}
+    \sigma_1\geq\cdots\geq\sigma_n\geq0,\qquad
+    \sigma_i>0\ (1\leq i\leq r),\qquad
+    \sigma_i=0\ (r<i\leq n).
+\end{align*}
+The number of strictly positive singular values $r = \operatorname{rank}(\bA)$ equals the rank of $\bA$. In dyadic outer-product form,
+\begin{align*}
+    \bA = \sum_{i=1}^r \sigma_i \bu_i \bv_i^T.
+\end{align*}
+}
+\label{thm:svd}
+
+\proofMap{%
+Diagonalize $\bA^T\bA$ via Thm~\ref{thm:spectral-symmetric}, define $\bu_i=\bA\bv_i/\sigma_i$ for $i\leq r$, extend to an orthonormal basis of $\fR^m$, and verify $\bU^T\bA\bV=\bsigma$.
+}
+
+\addPrf{%
+The Gram matrix $\bA^T\bA\in\fR^{n\times n}$ is symmetric and positive semidefinite ($\bx^T\bA^T\bA\bx=\|\bA\bx\|_2^2\geq 0$). By Thm~\ref{thm:spectral-symmetric}, $\bA^T\bA$ has an orthonormal eigenbasis $\bv_1,\dots,\bv_n$ with eigenvalues $\lambda_1\geq\cdots\geq\lambda_n\geq 0$ ($\lambda_i=\|\bA\bv_i\|_2^2$). Set $\sigma_i=\sqrt{\lambda_i}$ and let $r$ be the number of strictly positive $\sigma_i$ (so $\sigma_i>0$ for $1\leq i\leq r$ and $\sigma_i=0$ for $r<i\leq n$).
+
+For $1\leq i\leq r$, define $\bu_i=\bA\bv_i/\sigma_i\in\fR^m$. These vectors are orthonormal:
+\begin{align*}
+    \bu_i^T\bu_j = \frac{1}{\sigma_i\sigma_j}\bv_i^T(\bA^T\bA\bv_j) = \frac{\sigma_j^2}{\sigma_i\sigma_j}\delta_{ij} = \delta_{ij}.
+\end{align*}
+Extend $\{\bu_1,\dots,\bu_r\}$ by Gram--Schmidt (Thm~\ref{thm:gram-schmidt-algorithms}) to an orthonormal basis $\{\bu_1,\dots,\bu_m\}$ of $\fR^m$, and set $\bU=(\bu_1\ \cdots\ \bu_m)$, $\bV=(\bv_1\ \cdots\ \bv_n)$.
+
+For $j\leq r$, $\bA\bv_j=\sigma_j\bu_j$ gives $(\bU^T\bA\bV)_{ij}=\bu_i^T\bA\bv_j=\sigma_j\delta_{ij}$; for $j>r$, $\|\bA\bv_j\|_2^2=\lambda_j=0$ implies $\bA\bv_j=\bzero$ and $(\bU^T\bA\bV)_{ij}=0$. Hence $\bU^T\bA\bV=\bsigma$, so $\bA=\bU\bsigma\bV^T=\sum_{i=1}^r\sigma_i\bu_i\bv_i^T$. Since $\bA$ maps the basis $\{\bv_1,\dots,\bv_n\}$ onto $\{\sigma_1\bu_1,\dots,\sigma_r\bu_r,\bzero,\dots,\bzero\}$, $\operatorname{rank}(\bA)=r$.
+}
+
+\textBox{%
+If $m<n$, apply the theorem to $\bA^T$ and transpose the factorization. The left and right factors exchange roles, and the rectangular diagonal factor is transposed. Thus the decomposition exists for every rectangular matrix. When $r=0$, the outer-product sum is empty and $\bA=\bzero$.
 }
 
 \addExcr{%
+\exCheck Construct an SVD of $\begin{pmatrix}3&0\\0&1\\0&0\end{pmatrix}$. Describe the image of the unit circle, then identify the range and the null space of the transpose. Repeat after replacing the entry $1$ by zero. Which input direction has become invisible?
+}
+
+\addThm{Compact SVD and the Four Fundamental Subspaces}{%
+Let $\bA \in \fR^{m \times n}$ have rank $r \leq \min(m, n)$ and full SVD $\bA = \bU\bsigma\bV^T$. When $r \geq 1$, the \textbf{compact (rank-$r$) SVD} is
+\begin{align*}
+    \bA = \bU_1 \bsigma_1 \bV_1^T,
+\end{align*}
+where $\bU_1 \in \fR^{m \times r}$ and $\bV_1 \in \fR^{n \times r}$ have orthonormal columns and $\bsigma_1 = \operatorname{diag}(\sigma_1, \dots, \sigma_r) \in \fR^{r \times r}$ has strictly positive entries. (For $m \geq n$, the \textbf{thin SVD} instead retains the first $n$ columns of $\bU$ and all $n$ columns of $\bV$; it coincides with the compact SVD when $\bA$ has full column rank $r = n$. For $r = 0$, $\bA = \bzero$ and empty spans below denote $\{\bzero\}$.) The singular vectors furnish orthonormal bases for the four fundamental subspaces (Def~\ref{def:four-fundamental-subspaces}):
 \begin{enumerate}
-    \item Compute the SVD of $\bA = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$ by hand and verify the coordinate equation in Thm~\ref{thm:svd-coordinates}.
-    \item \textbf{Compression:}\enspace Load a $512 \times 512$ image. Plot the relative error $\|\bA - \bA_k\|_F / \|\bA\|_F$ vs.\ $k$. At what $k$ is the image recognizable?
-    \item Use the pseudoinverse to find the least squares solution to a rank-deficient $3 \times 3$ system. Explain each zero singular value using Def~\ref{def:numerical-rank}.
+    \item \textbf{Column space (range):}\enspace $\mathcal{R}(\bA) = \operatorname{span}\{\bu_1, \dots, \bu_r\} \subset \fR^m$.
+    \item \textbf{Left null space:}\enspace $\mathcal{N}(\bA^T) = \operatorname{span}\{\bu_{r+1}, \dots, \bu_m\} \subset \fR^m$.
+    \item \textbf{Row space:}\enspace $\mathcal{R}(\bA^T) = \operatorname{span}\{\bv_1, \dots, \bv_r\} \subset \fR^n$.
+    \item \textbf{Null space (kernel):}\enspace $\mathcal{N}(\bA) = \operatorname{span}\{\bv_{r+1}, \dots, \bv_n\} \subset \fR^n$.
 \end{enumerate}
 }
+\label{thm:svd-four-subspaces}
+
+\addPrf{%
+Trivial if $r=0$ ($\bA=\bzero$); assume $r\geq 1$. Expanding any $\bx=\sum_{i=1}^n c_i\bv_i$ ($c_i=\bv_i^T\bx$) yields
+\begin{align*}
+    \bA\bx = \sum_{i=1}^r \sigma_i c_i \bu_i,
+    \qquad
+    \|\bA\bx\|_2^2 = \sum_{i=1}^r \sigma_i^2 c_i^2.
+\end{align*}
+Since $\bu_i=\bA(\bv_i/\sigma_i)$ for $1\leq i\leq r$, $\mathcal{R}(\bA)=\operatorname{span}\{\bu_1,\dots,\bu_r\}$. Because $\sigma_i>0$ ($i\leq r$), $\bA\bx=\bzero \iff c_1=\dots=c_r=0$, giving $\mathcal{N}(\bA)=\operatorname{span}\{\bv_{r+1},\dots,\bv_n\}$. Applying the same argument to $\bA^T=\sum_{i=1}^r \sigma_i\bv_i\bu_i^T$ yields $\mathcal{R}(\bA^T)$ and $\mathcal{N}(\bA^T)$.
+}
+
+\subsubsection{Norms and Condition Numbers}
+
+\textBox{%
+The induced Euclidean norm of Def~\ref{def:matrix-two-norm} is the largest amplification of a unit vector, and the condition number of Def~\ref{def:condition-number-geometric} compares the largest and the smallest amplification. Both were defined as optimization problems over the unit sphere. Because orthogonal matrices preserve Euclidean length, the SVD reduces these problems to a diagonal matrix, where they can be solved by inspection.
+}
+
+\addThm{Norms and Condition Numbers from the SVD}{%
+Let $\bA\in\fR^{m\times n}$ with $m\geq n$ have singular values $\sigma_1\geq\cdots\geq\sigma_n\geq0$. Then
+\begin{align*}
+    \|\bA\|_2=\sigma_1,
+    \qquad
+    \min_{\|\bx\|_2=1}\|\bA\bx\|_2=\sigma_n,
+    \qquad
+    \|\bA\|_F=\Big(\sum_{i=1}^n\sigma_i^2\Big)^{1/2}.
+\end{align*}
+If $\bA$ has full column rank, we define $\kappa_2(\bA)=\sigma_1/\sigma_n$. The condition number satisfies
+\begin{align*}
+    \kappa_2(\bA^T\bA)=\kappa_2(\bA)^2.
+\end{align*}
+If $\bA$ is square and nonsingular, then $\|\bA^{-1}\|_2=1/\sigma_n$, so $\kappa_2(\bA)=\|\bA\|_2\|\bA^{-1}\|_2$ agrees with Def~\ref{def:condition-number-geometric}.
+}
+\label{thm:svd-norms}
+
+\addPrf{%
+For any unit $\bx\in\fR^n$, $\by=\bV^T\bx$ is a unit vector ($\sum_{i=1}^n y_i^2=1$) by Thm~\ref{thm:orthogonal-invariance}, and
+\begin{align*}
+    \sigma_n^2 \leq \|\bA\bx\|_2^2 = \|\bU\bsigma\by\|_2^2 = \sum_{i=1}^n \sigma_i^2 y_i^2 \leq \sigma_1^2,
+\end{align*}
+with equality at $\bx=\bv_1$ (upper) and $\bx=\bv_n$ (lower), giving $\|\bA\|_2=\sigma_1$ and $\min_{\|\bx\|_2=1}\|\bA\bx\|_2=\sigma_n$.
+
+By cyclic invariance of trace,
+\begin{align*}
+    \|\bA\|_F^2 = \operatorname{tr}(\bA^T\bA) = \operatorname{tr}(\bV\bsigma^T\bsigma\bV^T) = \operatorname{tr}(\bsigma^T\bsigma\bV^T\bV) = \sum_{i=1}^n \sigma_i^2.
+\end{align*}
+Because $\bA^T\bA=\bV(\bsigma^T\bsigma)\bV^T$ is an SVD with singular values $\sigma_1^2\geq\cdots\geq\sigma_n^2$, full column rank ($\sigma_n>0$) gives $\kappa_2(\bA^T\bA)=\sigma_1^2/\sigma_n^2=\kappa_2(\bA)^2$. If $\bA$ is square and nonsingular, letting $\bJ$ be the orthogonal reversal permutation ($\bJ^T=\bJ$, $\bJ^2=\bI_n$) gives the SVD $\bA^{-1}=(\bV\bJ)(\bJ\bsigma^{-1}\bJ)(\bU\bJ)^T$ with singular values $1/\sigma_n\geq\cdots\geq 1/\sigma_1$, so $\|\bA^{-1}\|_2=1/\sigma_n$ and $\|\bA\|_2\|\bA^{-1}\|_2=\sigma_1/\sigma_n$.
+}
+
+\addCor{Symmetric Positive Definite Matrices}{%
+If $\bA$ is symmetric positive definite, its singular values are its eigenvalues, and $\kappa_2(\bA)=\lambda_{\max}(\bA)/\lambda_{\min}(\bA)$. If $\bA=\bL\bL^T$ is the Cholesky factorization of Thm~\ref{thm:cholesky}, then $\kappa_2(\bL)=\sqrt{\kappa_2(\bA)}$.
+}
+\label{cor:svd-spd}
+
+\addPrf{%
+By Thm~\ref{thm:spectral-symmetric}, $\bA=\bQ\boldsymbol\Lambda\bQ^T$ with positive decreasing diagonal $\boldsymbol\Lambda$, which is already an SVD, so $\sigma_i(\bA)=\lambda_i(\bA)$. For $\bA=\bL\bL^T$, $(\bL^T)^T\bL^T=\bA$ implies $\sigma_i(\bL)=\sigma_i(\bL^T)=\sqrt{\lambda_i(\bA)}$, whence
+\begin{align*}
+    \kappa_2(\bL) = \frac{\sqrt{\lambda_{\max}(\bA)}}{\sqrt{\lambda_{\min}(\bA)}} = \sqrt{\kappa_2(\bA)}.
+\end{align*}
+}
+
+\textBox{%
+The identity $\kappa_2(\bA^T\bA)=\kappa_2(\bA)^2$ explains the preference for QR in Section~\ref{sub:least-squares}. When the normal equations are formed and solved by a backward stable method, the forward error can be as large as a modest multiple of $\kappa_2(\bA)^2u$, where $u$ is the unit roundoff. Householder QR works with $\bA$ directly, and when the least-squares residual is small its forward error is a modest multiple of $\kappa_2(\bA)u$ \citep{higham2002}. For $\kappa_2(\bA)=10^6$ in double precision, these two estimates are of order $10^{-4}$ and $10^{-10}$.
+}
+
+\subsubsection{Low-Rank Matrix Approximation}
+
+\addThm{Eckart--Young--Mirsky Low-Rank Approximation Theorem}{%
+Let $\bA \in \fR^{m \times n}$ have rank $r$ and singular value decomposition $\bA = \sum_{i=1}^r \sigma_i \bu_i \bv_i^T$. For any integer $0 \leq k < r$, let the rank-$k$ truncated SVD be
+\begin{align*}
+    \bA_k = \sum_{i=1}^k \sigma_i \bu_i \bv_i^T \qquad (\text{with }\bA_0 = \bzero).
+\end{align*}
+Then $\bA_k$ is a best rank-$k$ approximation to $\bA$ in both the spectral norm and the Frobenius norm:
+\begin{align*}
+    \min_{\operatorname{rank}(\bB) \leq k} \|\bA - \bB\|_2 &= \|\bA - \bA_k\|_2 = \sigma_{k+1}, \\
+    \min_{\operatorname{rank}(\bB) \leq k} \|\bA - \bB\|_F &= \|\bA - \bA_k\|_F = \sqrt{\sum_{j=k+1}^r \sigma_j^2}.
+\end{align*}
+}
+\label{thm:eckart-young}
+
+\proofMap{%
+Bound $\|\bA-\bB\|_2$ by intersecting $\mathcal{N}(\bB)$ with $\operatorname{span}\{\bv_1,\dots,\bv_{k+1}\}$ (Prop~\ref{prop:grassmann-dimension}), and $\|\bA-\bB\|_F$ by projecting onto an $(n-k)$-subspace of $\mathcal{N}(\bB)$.
+}
+
+\addPrf{%
+Set $\sigma_i=0$ for $r<i\leq n$ (covering both $m\geq n$ and $m<n$). Since $\bA-\bA_k=\sum_{i=k+1}^r\sigma_i\bu_i\bv_i^T$, orthogonal invariance (Thm~\ref{thm:orthogonal-invariance}, Thm~\ref{thm:svd-norms}) gives $\|\bA-\bA_k\|_2=\sigma_{k+1}$ and $\|\bA-\bA_k\|_F=(\sum_{j=k+1}^r\sigma_j^2)^{1/2}$.
+
+Let $\operatorname{rank}(\bB)\leq k$, so $\dim\mathcal{N}(\bB)\geq n-k$ (Thm~\ref{thm:rank-nullity}). For $W_{k+1}=\operatorname{span}\{\bv_1,\dots,\bv_{k+1}\}$, Prop~\ref{prop:grassmann-dimension} yields
+\begin{align*}
+    \dim(\mathcal{N}(\bB)\cap W_{k+1}) = \dim\mathcal{N}(\bB)+\dim W_{k+1}-\dim(\mathcal{N}(\bB)+W_{k+1}) \geq (n-k)+(k+1)-n = 1.
+\end{align*}
+Picking a unit vector $\bw=\sum_{j=1}^{k+1}c_j\bv_j\in\mathcal{N}(\bB)\cap W_{k+1}$ ($\bB\bw=\bzero$, $\sum c_j^2=1$) gives
+\begin{align*}
+    \|\bA-\bB\|_2^2 \geq \|(\bA-\bB)\bw\|_2^2 = \|\bA\bw\|_2^2 = \sum_{j=1}^{k+1}c_j^2\sigma_j^2 \geq \sigma_{k+1}^2.
+\end{align*}
+
+For the Frobenius norm, choose an $(n-k)$-dimensional subspace $S\subseteq\mathcal{N}(\bB)$ with orthonormal basis $\bQ_S\in\fR^{n\times(n-k)}$ and orthogonal projector $\bP=\bQ_S\bQ_S^T$. Row-wise Pythagoras on $\bM=\bM\bP+\bM(\bI-\bP)$ for $\bM=\bA-\bB$ (using $\bB\bP=\bzero$) and $\bA^T\bA=\sum_{i=1}^n\sigma_i^2\bv_i\bv_i^T$ yield
+\begin{align*}
+    \|\bA-\bB\|_F^2 \geq \|(\bA-\bB)\bP\|_F^2 = \|\bA\bP\|_F^2 = \operatorname{tr}(\bP^T\bA^T\bA\bP) = \sum_{i=1}^n\sigma_i^2\|\bP\bv_i\|_2^2.
+\end{align*}
+Set $d_i=\|\bP\bv_i\|_2^2=\bv_i^T\bP\bv_i\in[0,1]$. Then $\sum_{i=1}^n d_i=\operatorname{tr}(\bV^T\bP\bV)=\operatorname{tr}(\bQ_S^T\bQ_S)=n-k$, so $\sum_{i=1}^k d_i=\sum_{i=k+1}^n(1-d_i)=t\geq 0$. With $s_i=\sigma_i^2$ non-increasing,
+\begin{align*}
+    \sum_{i=1}^n s_i d_i - \sum_{i=k+1}^n s_i = \sum_{i=1}^k s_i d_i - \sum_{i=k+1}^n s_i(1-d_i) \geq s_{k+1}t - s_{k+1}t = 0,
+\end{align*}
+giving $\|\bA-\bB\|_F^2\geq\sum_{i=k+1}^r\sigma_i^2=\|\bA-\bA_k\|_F^2$ \citep{golubvanloan2013}.
+}
+
+\addExcr{%
+\exCheck \textbf{(Low-rank error accounting)}\enspace For a diagonal matrix $\bA=\operatorname{diag}(9,4,1)$, compute the best rank-one and rank-two approximations. Verify both the spectral- and Frobenius-norm errors predicted by Thm~\ref{thm:eckart-young}.
+}
+
+\addRemark{%
+\textbf{(Numerical rank and noise filtering)}\enspace
+In measured or discretized data, singular values rarely vanish exactly. Given a tolerance $\tau>0$, define the numerical rank by
+\begin{align*}
+    r_\tau = \#\{i:\sigma_i>\tau\}.
+\end{align*}
+A common floating-point default is $\tau=\varepsilon_{\text{mach}}\max(m,n)\sigma_1$, but a scientifically meaningful threshold should reflect the noise and discretization scales. Truncation removes components below the chosen threshold. Calling those components noise requires a model of the data.
+}
+
+\subsubsection{Least Squares and Regularization}
+
+\textBox{%
+The least-squares theory of Section~\ref{sub:least-squares} characterized every minimizer and the minimum-norm minimizer, but it computed a solution only when $\bA$ has full column rank. The SVD computes all minimizers in every case. It also shows which components of the solution are sensitive to errors in $\bb$, and how truncation and Tikhonov regularization modify those components.
+}
+
+\addDef{Moore--Penrose Pseudoinverse}{%
+Let $\bA \in \fR^{m \times n}$ have rank $r$ and compact SVD $\bA = \bU_1 \bsigma_1 \bV_1^T$. The \textbf{Moore--Penrose pseudoinverse} of $\bA$ is
+\begin{align*}
+    \bA^\dagger = \bV_1 \bsigma_1^{-1} \bU_1^T = \sum_{i=1}^r \frac{1}{\sigma_i} \bv_i \bu_i^T \in \fR^{n \times m}
+\end{align*}
+(with $\bA^\dagger = \bzero$ when $r = 0$).
+}
+\label{def:pseudoinverse}
+
+\addExcr{%
+\exDerive \textbf{(Verification of the four Moore--Penrose conditions)}\enspace Using the compact SVD $\bA = \bU_1 \bsigma_1 \bV_1^T$ and $\bA^\dagger = \bV_1 \bsigma_1^{-1} \bU_1^T$, prove algebraically:
+    \begin{enumerate}
+        \item $\bA\bA^\dagger\bA = \bA$.
+        \item $\bA^\dagger\bA\bA^\dagger = \bA^\dagger$.
+        \item $(\bA\bA^\dagger)^T = \bA\bA^\dagger$ (orthogonal projector onto $\mathcal{R}(\bA)$).
+        \item $(\bA^\dagger\bA)^T = \bA^\dagger\bA$ (orthogonal projector onto $\mathcal{R}(\bA^T)$).
+    \end{enumerate}
+}
+
+\addThm{Least Squares by the SVD}{%
+Let $\bA=\bU\bsigma\bV^T$ have rank $r$. A vector $\bx$ minimizes $\|\bA\bx-\bb\|_2$ if and only if
+\begin{align*}
+    \bv_i^T\bx=\frac{\bu_i^T\bb}{\sigma_i},\qquad i=1,\dots,r.
+\end{align*}
+The minimum residual norm is $\big(\sum_{i=r+1}^m(\bu_i^T\bb)^2\big)^{1/2}$, and the unique minimizer of smallest Euclidean norm is
+\begin{align*}
+    \bA^\dagger\bb=\sum_{i=1}^r\frac{\bu_i^T\bb}{\sigma_i}\,\bv_i.
+\end{align*}
+}
+\label{thm:svd-least-squares}
+
+\addPrf{%
+In orthogonal coordinates $\by=\bV^T\bx$ and $\bc=\bU^T\bb$, Thm~\ref{thm:orthogonal-invariance} gives
+\begin{align*}
+    \|\bA\bx-\bb\|_2^2 = \|\bU^T(\bU\bsigma\bV^T\bx-\bb)\|_2^2 = \|\bsigma\by-\bc\|_2^2 = \sum_{i=1}^r(\sigma_i y_i - c_i)^2 + \sum_{i=r+1}^m c_i^2
+\end{align*}
+(with empty sums $0$ when $r=0$). The minimum occurs iff $y_i=c_i/\sigma_i$ ($1\leq i\leq r$), attaining residual norm $(\sum_{i=r+1}^m c_i^2)^{1/2}$ with $y_{r+1},\dots,y_n$ free. Among minimizers, $\|\bx\|_2^2=\|\by\|_2^2=\sum_{i=1}^r(c_i/\sigma_i)^2+\sum_{i=r+1}^n y_i^2$ is minimized uniquely at $y_{r+1}=\dots=y_n=0$, giving $\bx_{\min}=\sum_{i=1}^r(\bu_i^T\bb/\sigma_i)\bv_i=\bA^\dagger\bb$.
+}
+
+\textBox{%
+The coefficient $\bu_i^T\bb/\sigma_i$ shows how errors in the data enter the solution. If $\bb$ is replaced by $\bb+\be$, the component of the minimum-norm solution along $\bv_i$ changes by $\bu_i^T\be/\sigma_i$. Directions with small singular values amplify the noise by $1/\sigma_i$, which is the mechanism behind the ill-conditioning measured by $\kappa_2(\bA)$. Regularization reduces this amplification by modifying the coefficients for small $\sigma_i$.
+}
+
+\addThm{Filter Factors for Truncation and Tikhonov Regularization}{%
+Let $\bA$ have rank $r$ and SVD $\bA=\sum_{i=1}^r\sigma_i\bu_i\bv_i^T$. For any $0\leq k\leq r$, the minimum-norm least-squares solution for the truncated matrix $\bA_k$ of Thm~\ref{thm:eckart-young} is
+\begin{align*}
+    \bx_k=\bA_k^\dagger\bb=\sum_{i=1}^k\frac{\bu_i^T\bb}{\sigma_i}\,\bv_i.
+\end{align*}
+For $\lambda>0$, the Tikhonov solution of Def~\ref{def:ridge-regression} is
+\begin{align*}
+    \bx_\lambda=\sum_{i=1}^r\frac{\sigma_i^2}{\sigma_i^2+\lambda}\,\frac{\bu_i^T\bb}{\sigma_i}\,\bv_i.
+\end{align*}
+}
+\label{thm:filter-factors}
+
+\addPrf{%
+Retaining only the first $k$ positive singular triplets in Thm~\ref{thm:svd-least-squares} gives $\bx_k$. For Tikhonov regularization, setting $\by=\bV^T\bx$ and $\bc=\bU^T\bb$ and left-multiplying $(\bA^T\bA+\lambda\bI_n)\bx=\bA^T\bb$ by $\bV^T$ yields the diagonal system $(\bsigma^T\bsigma+\lambda\bI_n)\by=\bsigma^T\bc$. Thus $y_i=\frac{\sigma_i c_i}{\sigma_i^2+\lambda}=\frac{\sigma_i^2}{\sigma_i^2+\lambda}\frac{c_i}{\sigma_i}$ for $1\leq i\leq r$, and $\lambda y_i=0\implies y_i=0$ for $i>r$ ($\lambda>0$); multiplying by $\bV$ gives $\bx_\lambda$.
+}
+
+\textBox{%
+Both regularized solutions multiply the unregularized coefficient $\bu_i^T\bb/\sigma_i$ by a filter factor. Truncation uses the factor one for $i\leq k$ and zero for $i>k$, so it removes the weak directions entirely. Tikhonov regularization uses $\sigma_i^2/(\sigma_i^2+\lambda)$, which is close to one when $\sigma_i^2\gg\lambda$ and close to $\sigma_i^2/\lambda$ when $\sigma_i^2\ll\lambda$. The amplification $1/\sigma_i$ is therefore replaced by at most $1/(2\sqrt{\lambda})$, and the transition between kept and damped directions occurs near $\sigma_i=\sqrt{\lambda}$. The choice between the two methods, and the choice of $k$ or $\lambda$, depends on the noise level in $\bb$ and on the assumption about the solution discussed after Def~\ref{def:ridge-regression}.
+}
+
+\addRemark{%
+\textbf{(Computing the SVD)}\enspace
+The proof of Thm~\ref{thm:svd} constructs the SVD from the eigendecomposition of $\bA^T\bA$, but practical codes do not compute it that way. A backward stable eigensolver applied to $\bA^T\bA$ computes its eigenvalues with absolute errors of order $u\sigma_1^2$, so singular values below about $\sqrt{u}\,\sigma_1$ lose all relative accuracy. Golub and Kahan instead reduce $\bA$ to an upper bidiagonal matrix $\bB=\bU_0^T\bA\bV_0$ by applying Householder reflections alternately from the left and from the right \citep{golubkahan1965}. A shifted QR iteration applied implicitly to $\bB$ then computes the singular values, and standard dense libraries follow this two-phase approach. For a large sparse matrix, the bidiagonal matrix can instead be built one column at a time by a recurrence that uses only products with $\bA$ and $\bA^T$. The recurrence is closely related to the Lanczos iteration of Section~\ref{sub:lanczos-theory} applied to $\bA^T\bA$.
+}
+
+\subsubsection{Further Exercises}
+
+\addExcr{%
+\exCheck \textbf{(Hand computation of full and compact SVD)}\enspace For $\bA = \begin{pmatrix} 3 & 3 \\ 4 & 4 \end{pmatrix}$:
+    \begin{enumerate}
+        \item Compute $\bA^T\bA$ and find its eigenvalues $\lambda_1, \lambda_2$ and orthonormal eigenvectors $\bv_1, \bv_2$.
+        \item Compute $\sigma_1, \sigma_2$ and the left singular vector $\bu_1 = \frac{1}{\sigma_1}\bA\bv_1$.
+        \item Complete $\{\bu_1\}$ to an orthonormal basis of $\fR^2$ to find $\bu_2$.
+        \item Write down the full and compact SVD $\bA = \bU\bsigma\bV^T$ and verify that $\bU\bsigma\bV^T = \bA$.
+    \end{enumerate}
+}
+
+\addExcr{%
+\exCompute \textbf{(Truncation versus Tikhonov regularization)}\enspace Let $\bA=\operatorname{diag}(1,10^{-2},10^{-4})$, let $\bx_*=(1,1,1)^T$, and let $\bb=\bA\bx_*+10^{-3}(1,-1,1)^T$.
+    \begin{enumerate}
+        \item Compute the least-squares solution $\bA^{-1}\bb$ and its error $\|\bA^{-1}\bb-\bx_*\|_2$. Identify the component responsible for the error using the coefficients $\bu_i^T\bb/\sigma_i$.
+        \item Compute the truncated solutions $\bx_1,\bx_2,\bx_3$ of Thm~\ref{thm:filter-factors} and their errors.
+        \item Compute the Tikhonov solutions for $\lambda=10^{-2},10^{-4},10^{-6}$. For each $\lambda$, list the three filter factors and explain which components are kept and which are damped.
+    \end{enumerate}
+}
+
+\addExcr{%
+\exCompute \textbf{(SVD image compression and energy decay)}\enspace In Python, load a grayscale image as a matrix $\bA \in \fR^{m \times n}$.
+    \begin{enumerate}
+        \item Compute the full SVD using \texttt{scipy.linalg.svd}.
+        \item Plot the singular value spectrum $\sigma_i$ on a semilog scale and the cumulative energy ratio $E(k) = \frac{\sum_{i=1}^k \sigma_i^2}{\sum_{i=1}^r \sigma_i^2}$ as a function of $k$.
+        \item Reconstruct the image at ranks $k \in \{5, 20, 50\}$. Compare memory storage against the original image.
+    \end{enumerate}
+}
+\label{ex:svd-exercises}
 
 \end{document}
