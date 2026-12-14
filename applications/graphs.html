@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>30&nbsp; Spectral Graph Theory, Diffusion Maps, and Graph Laplacians – Scientific Computing</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../applications/matrix-exponential.html" rel="next">
+<link href="../applications/pca.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-577463272d9a2f798806ac7e74aeb0cb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-cd403c8d8403115a0e15a665dac54fd1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-577463272d9a2f798806ac7e74aeb0cb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+window.MathJax = {
+  tex: {
+    macros: {
+      fR: ["\\mathbb{R}"],
+      fC: ["\\mathbb{C}"],
+      fZ: ["\\mathbb{Z}"],
+      bx: ["\\boldsymbol{x}"],
+      by: ["\\boldsymbol{y}"],
+      bz: ["\\boldsymbol{z}"],
+      bv: ["\\boldsymbol{v}"],
+      bw: ["\\boldsymbol{w}"],
+      bu: ["\\boldsymbol{u}"],
+      ba: ["\\boldsymbol{a}"],
+      bb: ["\\boldsymbol{b}"],
+      bc: ["\\boldsymbol{c}"],
+      bd: ["\\boldsymbol{d}"],
+      be: ["\\boldsymbol{e}"],
+      bg: ["\\boldsymbol{g}"],
+      bp: ["\\boldsymbol{p}"],
+      bq: ["\\boldsymbol{q}"],
+      br: ["\\boldsymbol{r}"],
+      bs: ["\\boldsymbol{s}"],
+      bA: ["\\mathbf{A}"],
+      bB: ["\\mathbf{B}"],
+      bC: ["\\mathbf{C}"],
+      bD: ["\\mathbf{D}"],
+      bE: ["\\mathbf{E}"],
+      bF: ["\\mathbf{F}"],
+      bG: ["\\mathbf{G}"],
+      bH: ["\\mathbf{H}"],
+      bI: ["\\mathbf{I}"],
+      bJ: ["\\mathbf{J}"],
+      bK: ["\\mathbf{K}"],
+      bL: ["\\mathbf{L}"],
+      bM: ["\\mathbf{M}"],
+      bP: ["\\mathbf{P}"],
+      bQ: ["\\mathbf{Q}"],
+      bR: ["\\mathbf{R}"],
+      bS: ["\\mathbf{S}"],
+      bT: ["\\mathbf{T}"],
+      bU: ["\\mathbf{U}"],
+      bV: ["\\mathbf{V}"],
+      bW: ["\\mathbf{W}"],
+      bX: ["\\mathbf{X}"],
+      bY: ["\\mathbf{Y}"],
+      bZ: ["\\mathbf{Z}"],
+      bsigma: ["\\mathbf{\\Sigma}"],
+      bzero: ["\\mathbf{0}"],
+      bnu: ["\\boldsymbol{\\nu}"],
+      blambda: ["\\boldsymbol{\\lambda}"],
+      bmu: ["\\boldsymbol{\\mu}"],
+      calA: ["\\mathcal{A}"],
+      calK: ["\\mathcal{K}"],
+      calM: ["\\mathcal{M}"],
+      calF: ["\\mathcal{F}"],
+      calP: ["\\mathcal{P}"],
+      btheta: ["\\boldsymbol{\\theta}"],
+      argmin: ["\\operatorname{arg\\,min}"],
+      argmax: ["\\operatorname{arg\\,max}"],
+      printmatsq: ["\\begin{pmatrix} #1_{11} & \\cdots & #1_{1n} \\\\ \\vdots & \\ddots & \\vdots \\\\ #1_{n1} & \\cdots & #1_{nn} \\end{pmatrix}", 1],
+      printmat:   ["\\begin{pmatrix} #1_{11} & \\cdots & #1_{1n} \\\\ \\vdots & \\ddots & \\vdots \\\\ #1_{m1} & \\cdots & #1_{mn} \\end{pmatrix}", 1],
+      printrowvec: ["\\begin{pmatrix} #1_1 & \\cdots & #1_n \\end{pmatrix}", 1],
+      printcolvec: ["\\begin{pmatrix} #1_1 \\\\ \\vdots \\\\ #1_n \\end{pmatrix}", 1],
+      printmatrow: ["\\begin{pmatrix} \\cdots & \\boldsymbol{#1}_1 & \\cdots \\\\ & \\vdots & \\\\ \\cdots & \\boldsymbol{#1}_n & \\cdots \\end{pmatrix}", 1],
+      printmatcol: ["\\begin{pmatrix} \\vdots & & \\vdots \\\\ \\boldsymbol{#1}_1 & \\cdots & \\boldsymbol{#1}_n \\\\ \\vdots & & \\vdots \\end{pmatrix}", 1]
+    }
+  }
+};
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../applications/pca.html">Applications and Research Bridges</a></li><li class="breadcrumb-item"><a href="../applications/graphs.html"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Spectral Graph Theory, Diffusion Maps, and Graph Laplacians</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Scientific Computing</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/AdityaDendukuri/cs111-scientific-computing-notes" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Fundamentals</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fundamentals/vectors-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Vectors, Coordinates, and Linear Maps</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fundamentals/norms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Inner Products, Geometry, and Norms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../orthogonality/norms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Matrix Norms and Condition Numbers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fundamentals/floating-point.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Floating Point Arithmetic</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fundamentals/complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Cost Models and Sparse Storage</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Direct Methods for Linear Systems</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../direct-methods/linear-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Linearity and Fundamental Subspaces</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../orthogonality/stability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Conditioning and Numerical Stability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../direct-methods/lu.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">LU Factorization</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../direct-methods/spd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Symmetric Positive Definite Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../direct-methods/structured-solvers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Factorization Updates</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Orthogonality and Least Squares</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../orthogonality/orthogonal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Orthogonal Transformations and the QR Factorization</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../orthogonality/least-squares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Linear Least Squares</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Eigenvalues and the SVD</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../eigenvalues/eigenvalues.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Eigenvalues, Invariant Subspaces, and Their Sensitivity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../eigenvalues/eigen-algorithms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Vector Iterations and the QR Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../eigenvalues/svd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">The Singular Value Decomposition</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../eigenvalues/arnoldi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Krylov Subspaces and the Arnoldi Process</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../eigenvalues/lanczos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">The Lanczos Algorithm</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Interpolation and Integration</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../numerical-analysis/interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Polynomial and Spline Interpolation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../numerical-analysis/quadrature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Numerical Quadrature</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../applications/fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Fourier Analysis</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Sparse Systems and Iterative Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../applications/operators.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Linear Operators and the Poisson Equation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../iterative/iterative.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Iterative Methods for Linear Systems</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../iterative/jacobi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Jacobi, Gauss–Seidel, and SOR Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../iterative/conjugate-gradient.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">The Conjugate Gradient Method</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../iterative/gmres.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">The Generalized Minimal Residual (GMRES) Method</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../iterative/multigrid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Multigrid Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../iterative/randomized.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Randomized Methods in Linear Algebra</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">ODEs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../odes/ode-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Numerical Methods for Ordinary Differential Equations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Applications and Research Bridges</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../applications/pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Principal Component Analysis (PCA)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../applications/graphs.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Spectral Graph Theory, Diffusion Maps, and Graph Laplacians</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../applications/matrix-exponential.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Matrix Exponentials and Krylov Subspace Actions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../applications/markov.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Markov Chains, Continuous Generators, and the CME</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../applications/koopman.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Koopman Theory, EDMD, and Continuous Generators</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendix: Notation and Software</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fundamentals/math-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Mathematical Notation and Proof Techniques</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fundamentals/numpy-primer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">Python and NumPy Primer</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#graph-matrices-and-the-laplacian" id="toc-graph-matrices-and-the-laplacian" class="nav-link active" data-scroll-target="#graph-matrices-and-the-laplacian"><span class="header-section-number">30.1</span> Graph Matrices and the Laplacian</a></li>
+  <li><a href="#spectral-clustering" id="toc-spectral-clustering" class="nav-link" data-scroll-target="#spectral-clustering"><span class="header-section-number">30.2</span> Spectral Clustering</a></li>
+  <li><a href="#diffusion-maps-and-nonlinear-manifolds" id="toc-diffusion-maps-and-nonlinear-manifolds" class="nav-link" data-scroll-target="#diffusion-maps-and-nonlinear-manifolds"><span class="header-section-number">30.3</span> Diffusion Maps and Nonlinear Manifolds</a></li>
+  <li><a href="#permutation-invariance-and-graph-spectra" id="toc-permutation-invariance-and-graph-spectra" class="nav-link" data-scroll-target="#permutation-invariance-and-graph-spectra"><span class="header-section-number">30.4</span> Permutation Invariance and Graph Spectra</a></li>
+  <li><a href="#affinity-scaling-and-bandwidth-selection" id="toc-affinity-scaling-and-bandwidth-selection" class="nav-link" data-scroll-target="#affinity-scaling-and-bandwidth-selection"><span class="header-section-number">30.5</span> Affinity Scaling and Bandwidth Selection</a></li>
+  <li><a href="#further-exercises" id="toc-further-exercises" class="nav-link" data-scroll-target="#further-exercises"><span class="header-section-number">30.6</span> Further Exercises</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/AdityaDendukuri/cs111-scientific-computing-notes/edit/main/applications/graphs.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AdityaDendukuri/cs111-scientific-computing-notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../applications/pca.html">Applications and Research Bridges</a></li><li class="breadcrumb-item"><a href="../applications/graphs.html"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Spectral Graph Theory, Diffusion Maps, and Graph Laplacians</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Spectral Graph Theory, Diffusion Maps, and Graph Laplacians</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>A graph records which pairs of vertices interact and how strongly. A scalar value at each vertex can describe a temperature, a signal, or a quantity attached to an observation. The graph Laplacian compares each value with those of its neighbors, and its quadratic form sums squared differences across edges.</p>
+<p>This single algebraic structure unifies four tools used across data analysis and physical modeling: algebraic connectivity and spectral clustering from the Laplacian’s lowest eigenvectors, nonlinear manifold coordinates from a normalized random walk (diffusion maps), permutation- and isometry-invariant spectral fingerprints for particle configurations, and log-slope diagnostics for choosing the Gaussian affinity bandwidth.</p>
+<section id="graph-matrices-and-the-laplacian" class="level2" data-number="30.1">
+<h2 data-number="30.1" class="anchored" data-anchor-id="graph-matrices-and-the-laplacian"><span class="header-section-number">30.1</span> Graph Matrices and the Laplacian</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition: Adjacency and Degree Matrices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For a weighted undirected graph <span class="math inline">\(G=(V,E)\)</span> with vertex set <span class="math inline">\(V=\{1,...,n\}\)</span> (<span class="math inline">\(n\geq2\)</span>), take the edge set <span class="math inline">\(E\)</span> to consist of unordered pairs <span class="math inline">\(\{i,j\}\)</span> (<span class="math inline">\(i\neq j\)</span>) carrying strictly positive weights <span class="math inline">\(w_{ij}=w_{ji}&gt;0\)</span>:</p>
+<ul>
+<li><p><strong>Adjacency <span class="math inline">\(\bA\)</span>:</strong> <span class="math inline">\(A_{ij} = w_{ij} &gt; 0\)</span> if <span class="math inline">\(\{i,j\} \in E\)</span>, and <span class="math inline">\(A_{ij} = 0\)</span> otherwise (in particular, <span class="math inline">\(A_{ii} = 0\)</span>).</p></li>
+<li><p><strong>Degree <span class="math inline">\(\bD\)</span>:</strong> Diagonal matrix with entries <span class="math inline">\(D_{ii} = d_i = \sum_{j=1}^n A_{ij}\)</span>.</p></li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition: Unnormalized Graph Laplacian
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Using <span class="math inline">\(\bA\)</span> and <span class="math inline">\(\bD\)</span> from the referenced result, the unnormalized graph Laplacian is <span class="math display">\[
+\begin{align}
+\bL = \bD - \bA.
+\end{align}
+\]</span> For any signal <span class="math inline">\(\bx \in \fR^n\)</span> on the vertices, <span class="math inline">\(\bL\)</span> acts as a discrete Laplace operator: <span class="math display">\[
+\begin{align}
+(\bL \bx)_i = \sum_{j:\,\{i,j\}\in E} w_{ij} (x_i - x_j).
+\end{align}
+\]</span> The associated quadratic form satisfies <span class="math display">\[
+\begin{align}
+\bx^T \bL \bx = \frac{1}{2} \sum_{i,j=1}^n A_{ij} (x_i - x_j)^2 = \sum_{\{i,j\} \in E} w_{ij} (x_i - x_j)^2.
+\end{align}
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For the path <span class="math inline">\(1\)</span>–<span class="math inline">\(2\)</span>–<span class="math inline">\(3\)</span> with unit edge weights (<span class="math inline">\(E = \{\{1,2\},\{2,3\}\}\)</span>), the middle vertex has degree two and the endpoints have degree one. By the referenced result, its Laplacian is <span class="math display">\[
+\begin{align}
+\bL=\begin{pmatrix}1&amp;-1&amp;0\\-1&amp;2&amp;-1\\0&amp;-1&amp;1\end{pmatrix}.
+\end{align}
+\]</span> For values <span class="math inline">\(\bx=(a,b,c)^T\)</span>, its quadratic form is <span class="math inline">\((a-b)^2+(b-c)^2\)</span>. A constant signal has zero energy. A jump across either edge has positive energy.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> Derive this quadratic form by multiplying out <span class="math inline">\(\bx^T\bL\bx\)</span>. Replace the weight of edge <span class="math inline">\(\{2,3\}\)</span> by <span class="math inline">\(\varepsilon&gt;0\)</span> and repeat. Evaluate the form on <span class="math inline">\((1,1,-2)^T\)</span>. How does the energy change as the second edge becomes weak?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Proposition: Laplacian Positive Semidefinite
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For an undirected graph with positive edge weights (the referenced result), the Laplacian <span class="math inline">\(\bL\)</span> of the referenced result is symmetric positive semidefinite, and <span class="math inline">\(\bL\mathbf{1}=\bzero\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Since <span class="math inline">\(\bA = \bA^T\)</span> and <span class="math inline">\(\bD\)</span> is diagonal, <span class="math inline">\(\bL = \bD - \bA = \bL^T\)</span>. By the referenced result and the referenced result, splitting <span class="math inline">\(\sum_i d_i x_i^2 = \sum_{i,j} A_{ij}x_i^2\)</span> into halves and swapping indices in one half (using <span class="math inline">\(A_{ij} = A_{ji}\)</span>) gives <span class="math display">\[
+\begin{align}
+\bx^T \bL \bx
+    = \frac{1}{2}\sum_{i,j=1}^n A_{ij}(x_i^2 + x_j^2 - 2x_i x_j)
+    = \frac{1}{2}\sum_{i,j=1}^n A_{ij}(x_i - x_j)^2
+    = \sum_{\{i,j\}\in E} w_{ij}(x_i - x_j)^2 \geq 0,
+\end{align}
+\]</span> as <span class="math inline">\(w_{ij} &gt; 0\)</span> and each unordered edge appears twice in the double sum. Thus <span class="math inline">\(\bL\)</span> is positive semidefinite. Finally, <span class="math inline">\((\bL\mathbf{1})_i = d_i - \sum_{j=1}^n A_{ij} = 0\)</span> for every <span class="math inline">\(i\)</span>, so <span class="math inline">\(\bL\mathbf{1} = \bzero\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem: Spectral Properties of the Graph Laplacian
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let the eigenvalues of the graph Laplacian <span class="math inline">\(\bL\)</span> (the referenced result) be ordered as <span class="math inline">\(0 = \lambda_1 \leq \lambda_2 \leq ... \leq \lambda_n\)</span>.</p>
+<ol type="1">
+<li><p><span class="math inline">\(\lambda_1 = 0\)</span> with eigenvector <span class="math inline">\(\bv_1 = \mathbf{1}\)</span>.</p></li>
+<li><p>The multiplicity of eigenvalue <span class="math inline">\(0\)</span> equals the number of connected components of <span class="math inline">\(G\)</span>.</p></li>
+<li><p>The second smallest eigenvalue <span class="math inline">\(\lambda_2\)</span> is the algebraic connectivity (Fiedler value). It satisfies <span class="math inline">\(\lambda_2 &gt; 0\)</span> if and only if <span class="math inline">\(G\)</span> is connected.</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>By the referenced result, <span class="math inline">\(\bL\)</span> is real symmetric positive semidefinite with <span class="math inline">\(\mathbf{1} \in \ker(\bL)\)</span>, so its eigenvalues are real and nonnegative with <span class="math inline">\(\lambda_1 = 0\)</span>, and algebraic and geometric multiplicities coincide.</p>
+<p>If <span class="math inline">\(\bx \in \ker(\bL)\)</span>, then <span class="math display">\[
+\begin{align}
+0 = \bx^T\bL\bx = \sum_{\{i,j\}\in E} w_{ij}(x_i - x_j)^2.
+\end{align}
+\]</span> Since every <span class="math inline">\(w_{ij} &gt; 0\)</span>, <span class="math inline">\(x_i = x_j\)</span> across every edge, so <span class="math inline">\(\bx\)</span> is constant on each connected component. Conversely, any vector constant on each component satisfies <span class="math inline">\((\bL\bx)_i = 0\)</span> for all <span class="math inline">\(i\)</span> and lies in <span class="math inline">\(\ker(\bL)\)</span>. The component indicator vectors have disjoint nonempty supports and span all such vectors, so they form a basis of <span class="math inline">\(\ker(\bL)\)</span>. Hence the multiplicity of <span class="math inline">\(0\)</span> equals the number of connected components, and <span class="math inline">\(\lambda_2 &gt; 0\)</span> iff <span class="math inline">\(\dim\ker(\bL) = 1\)</span>, i.e., iff <span class="math inline">\(G\)</span> is connected.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> <strong>(Path graph Laplacian spectrum)</strong> For a three-node unweighted path graph <span class="math inline">\(1\)</span>–<span class="math inline">\(2\)</span>–<span class="math inline">\(3\)</span>, write down <span class="math inline">\(\bA\)</span> and <span class="math inline">\(\bL\)</span>. Compute the eigenvalues and eigenvectors of <span class="math inline">\(\bL\)</span> by hand. Verify that <span class="math inline">\(\lambda_1 = 0\)</span> with <span class="math inline">\(\bv_1 = (1, 1, 1)^T\)</span>, and compute the algebraic connectivity <span class="math inline">\(\lambda_2\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Corollary: Rayleigh Characterization of Algebraic Connectivity
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For a connected undirected graph, <span class="math display">\[
+\begin{align}
+\lambda_2
+    =\min_{\bx\perp\mathbf{1},\,\bx\neq\bzero}
+    \frac{\bx^T\bL\bx}{\bx^T\bx}
+    =\min_{\bx\perp\mathbf{1},\,\bx\neq\bzero}
+    \frac{\sum_{\{i,j\}\in E}w_{ij}(x_i-x_j)^2}{\sum_{i=1}^n x_i^2}.
+\end{align}
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Since <span class="math inline">\(G\)</span> is connected, the referenced result gives <span class="math inline">\(\ker(\bL) = \operatorname{span}\{\mathbf{1}\}\)</span>. Complete <span class="math inline">\(\bq_1 = \mathbf{1}/\sqrt{n}\)</span> to an orthonormal eigenbasis <span class="math inline">\(\bq_1,...,\bq_n\)</span> of <span class="math inline">\(\bL\)</span> with <span class="math inline">\(0 = \lambda_1 &lt; \lambda_2 \leq \cdots \leq \lambda_n\)</span>. Any nonzero <span class="math inline">\(\bx \perp \mathbf{1}\)</span> expands as <span class="math inline">\(\bx = \sum_{i=2}^n c_i\bq_i\)</span>, so <span class="math display">\[
+\begin{align}
+\frac{\bx^T\bL\bx}{\bx^T\bx}
+    = \frac{\sum_{i=2}^n \lambda_i c_i^2}{\sum_{i=2}^n c_i^2}
+    \geq \lambda_2,
+\end{align}
+\]</span> with equality at <span class="math inline">\(\bx = \bq_2 \perp \mathbf{1}\)</span>. Substituting <span class="math inline">\(\bx^T\bL\bx = \sum_{\{i,j\}\in E} w_{ij}(x_i - x_j)^2\)</span> (the referenced result) yields the second identity.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Derive.</strong> <strong>(Rayleigh quotient for algebraic connectivity)</strong> For the path graph in the preceding exercise, minimize the quotient in the referenced result over vectors of the form <span class="math inline">\((a,b,-a-b)^T\)</span>. Verify that the minimum equals the computed value of <span class="math inline">\(\lambda_2\)</span>. Then evaluate the numerator on a two-level vector that is constant on each side of a proposed cut and explain how weak cross-cut weights lower its energy.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition: Normalized Laplacians
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Assume every vertex has positive degree (<span class="math inline">\(d_i &gt; 0\)</span> for all <span class="math inline">\(i\)</span>). Normalized Laplacians account for heterogeneous vertex degrees:</p>
+<ul>
+<li><p><strong>Symmetric Normalized Laplacian:</strong> <span class="math inline">\(\bL_{\text{sym}} = \bD^{-1/2} \bL \bD^{-1/2} = \bI - \bD^{-1/2} \bA \bD^{-1/2}\)</span>. Its spectrum lies in <span class="math inline">\([0, 2]\)</span>.</p></li>
+<li><p><strong>Random Walk Laplacian:</strong> <span class="math inline">\(\bL_{\text{rw}} = \bD^{-1} \bL = \bI - \bD^{-1} \bA\)</span>. It is similar to <span class="math inline">\(\bL_{\text{sym}}\)</span> (since <span class="math inline">\(\bL_{\text{rw}} = \bD^{-1/2}\bL_{\text{sym}}\bD^{1/2}\)</span>) and shares its eigenvalues.</p></li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Derive.</strong> Write <span class="math inline">\(\by=\bD^{-1/2}\bx\)</span> and use <span class="math inline">\((y_i-y_j)^2\leq2y_i^2+2y_j^2\)</span> to prove <span class="math inline">\(0\leq\bx^T\bL_{\text{sym}}\bx\leq2\|\bx\|_2^2\)</span>. Deduce the spectral interval <span class="math inline">\([0,2]\)</span>, and verify the similarity between the two normalized Laplacians in the referenced result. What convention must be added if isolated vertices (<span class="math inline">\(d_i=0\)</span>) are allowed?</p>
+</div>
+</div>
+</section>
+<section id="spectral-clustering" class="level2" data-number="30.2">
+<h2 data-number="30.2" class="anchored" data-anchor-id="spectral-clustering"><span class="header-section-number">30.2</span> Spectral Clustering</h2>
+<p>A cut divides the vertices into nonempty disjoint sets <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> (<span class="math inline">\(A \cup B = V\)</span>). Let <span class="math inline">\(\operatorname{cut}(A,B)=\sum_{i\in A,\,j\in B}A_{ij}\)</span> and <span class="math inline">\(\operatorname{vol}(A)=\sum_{i\in A}d_i\)</span>. The normalized cut divides the cross-edge weight by the volume on each side and adds the two ratios: <span class="math display">\[
+\begin{align}
+\operatorname{Ncut}(A,B)
+=\operatorname{cut}(A,B)
+\left(\frac1{\operatorname{vol}(A)}+\frac1{\operatorname{vol}(B)}\right).
+\end{align}
+\]</span> The denominators discourage cutting off a set with tiny total degree. The discrete problem selects vertex sets <span class="math inline">\(A,B\)</span>. A continuous relaxation permits real-valued vertex assignments and yields a lower bound on the optimal discrete normalized cut. Assume positive degrees and a connected graph below.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem: Spectral Relaxation of 2-Way Normalized Cut
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(G\)</span> be a connected undirected graph with positive vertex degrees, and let <span class="math inline">\(\bL_{\text{rw}} = \bD^{-1}\bL\)</span> and <span class="math inline">\(\bL_{\text{sym}} = \bD^{-1/2}\bL\bD^{-1/2}\)</span> be its normalized Laplacians (the referenced result). Then for every partition <span class="math inline">\((A,B)\)</span> of <span class="math inline">\(V\)</span>, <span class="math display">\[
+\begin{align}
+\operatorname{Ncut}(A,B)
+    \;\geq\;
+    \min_{\bx \perp \bD\mathbf{1},\, \bx \neq \bzero} \frac{\bx^T \bL \bx}{\bx^T \bD \bx}
+    \;=\;
+    \lambda_2(\bL_{\text{rw}}) = \lambda_2(\bL_{\text{sym}}).
+\end{align}
+\]</span> The continuous minimum is attained by a Fiedler eigenvector <span class="math inline">\(\bv_2\)</span> of the generalized eigenvalue problem <span class="math inline">\(\bL \bv = \lambda \bD \bv\)</span> (an eigenvalue problem weighted by the symmetric positive definite matrix <span class="math inline">\(\bD\)</span>), equivalently satisfying <span class="math inline">\(\bL_{\text{rw}}\bv_2 = \lambda_2(\bL_{\text{rw}})\bv_2\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Given a partition <span class="math inline">\((A,B)\)</span> with <span class="math inline">\(v_A = \operatorname{vol}(A)\)</span> and <span class="math inline">\(v_B = \operatorname{vol}(B)\)</span>, set <span class="math inline">\(x_i = 1/v_A\)</span> for <span class="math inline">\(i \in A\)</span> and <span class="math inline">\(x_i = -1/v_B\)</span> for <span class="math inline">\(i \in B\)</span>. Then <span class="math inline">\(\bx^T\bD\mathbf{1} = v_A/v_A - v_B/v_B = 0\)</span>, while <span class="math display">\[
+\begin{align}
+\bx^T\bL\bx = \operatorname{cut}(A,B)\left(\frac{1}{v_A}+\frac{1}{v_B}\right)^2, \qquad
+    \bx^T\bD\bx = \frac{v_A}{v_A^2} + \frac{v_B}{v_B^2} = \frac{1}{v_A}+\frac{1}{v_B},
+\end{align}
+\]</span> so <span class="math inline">\(\bx^T\bL\bx / (\bx^T\bD\bx) = \operatorname{Ncut}(A,B)\)</span>. Relaxing to all nonzero <span class="math inline">\(\bx \perp \bD\mathbf{1}\)</span> gives the lower bound.</p>
+<p>Since every <span class="math inline">\(d_i &gt; 0\)</span>, <span class="math inline">\(\bz = \bD^{1/2}\bx\)</span> is invertible, maps <span class="math inline">\(\bx \perp \bD\mathbf{1}\)</span> to <span class="math inline">\(\bz \perp \bD^{1/2}\mathbf{1}\)</span>, and transforms the quotient to <span class="math inline">\(\bz^T\bL_{\text{sym}}\bz / (\bz^T\bz)\)</span>. By the referenced result, connectedness gives <span class="math inline">\(\ker(\bL) = \operatorname{span}\{\mathbf{1}\}\)</span>, so <span class="math inline">\(\bL_{\text{sym}}\)</span> is symmetric positive semidefinite with simple eigenvalue <span class="math inline">\(0\)</span> and eigenvector <span class="math inline">\(\bD^{1/2}\mathbf{1}\)</span>. By the referenced result, the minimum equals <span class="math inline">\(\lambda_2(\bL_{\text{sym}})\)</span> and is attained at an eigenvector <span class="math inline">\(\bz_2\)</span>; setting <span class="math inline">\(\bv_2 = \bD^{-1/2}\bz_2\)</span> yields <span class="math inline">\(\bL\bv_2 = \lambda_2\bD\bv_2\)</span>, i.e., <span class="math inline">\(\bL_{\text{rw}}\bv_2 = \lambda_2\bv_2\)</span>, with <span class="math inline">\(\lambda_2 = \lambda_2(\bL_{\text{rw}}) = \lambda_2(\bL_{\text{sym}})\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>(Multi-way spectral clustering and NP-hardness)</strong> Minimizing the discrete normalized cut over all vertex partitions is NP-hard <span class="citation" data-cites="shimalik2000">(<a href="../references.html#ref-shimalik2000" role="doc-biblioref">Shi and Malik 2000</a>)</span>. For a two-way partition, rounding the relaxed eigenvector <span class="math inline">\(\bv_2\)</span> of the referenced result (for instance by thresholding at <span class="math inline">\(0\)</span> or searching over sweep cuts ordered by <span class="math inline">\(\bv_2\)</span>) converts the continuous solution into a discrete cut. To partition a graph into <span class="math inline">\(k \geq 2\)</span> clusters, spectral clustering embeds each vertex <span class="math inline">\(i\)</span> into <span class="math inline">\(\fR^k\)</span> using row <span class="math inline">\(i\)</span> of the matrix whose columns are the first <span class="math inline">\(k\)</span> eigenvectors of <span class="math inline">\(\bL_{\text{rw}}\)</span> (or into <span class="math inline">\(\fR^{k-1}\)</span> using the <span class="math inline">\(k-1\)</span> nontrivial eigenvectors <span class="math inline">\(\bv_2,...,\bv_k\)</span>), and then partitions those embedded points using <span class="math inline">\(k\)</span>-means—a heuristic that assigns points to <span class="math inline">\(k\)</span> groups to minimize within-cluster squared Euclidean distance.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Compute.</strong> Consider a four-vertex graph formed by two strong edges <span class="math inline">\(\{1,2\}\)</span> and <span class="math inline">\(\{3,4\}\)</span> of weight <span class="math inline">\(1\)</span> joined by a weak bridge <span class="math inline">\(\{2,3\}\)</span> of weight <span class="math inline">\(\varepsilon = 0.1\)</span>.</p>
+<ol type="1">
+<li><p>Enumerate all partitions <span class="math inline">\((A,B)\)</span> of <span class="math inline">\(\{1,2,3,4\}\)</span> and find the exact minimum <span class="math inline">\(\operatorname{Ncut}(A,B)\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(\lambda_2(\bL_{\text{rw}})\)</span> and the Fiedler eigenvector <span class="math inline">\(\bv_2\)</span> of the referenced result. Verify the lower bound <span class="math inline">\(\lambda_2(\bL_{\text{rw}}) \leq \min_{A,B}\operatorname{Ncut}(A,B)\)</span> and check whether thresholding <span class="math inline">\(\bv_2\)</span> at zero recovers the optimal discrete cut.</p></li>
+<li><p>Repeat for <span class="math inline">\(\varepsilon = 1\)</span> (a uniform path) and explain why rounding <span class="math inline">\(\bv_2\)</span> back into a discrete cut is a separate step from solving the relaxation.</p></li>
+</ol>
+</div>
+</div>
+</section>
+<section id="diffusion-maps-and-nonlinear-manifolds" class="level2" data-number="30.3">
+<h2 data-number="30.3" class="anchored" data-anchor-id="diffusion-maps-and-nonlinear-manifolds"><span class="header-section-number">30.3</span> Diffusion Maps and Nonlinear Manifolds</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>(From graphs to manifolds)</strong> When data points <span class="math inline">\(\bx_1, ..., \bx_N \in \fR^D\)</span> lie on a low-dimensional manifold—a smooth curved surface of intrinsic dimension <span class="math inline">\(d \ll D\)</span> embedded in ambient space <span class="math inline">\(\fR^D\)</span>—ambient Euclidean distances can obscure intrinsic connectivity or create shortcuts across the curved surface. Diffusion maps define a random walk on a weighted graph built from the point cloud; under suitable sampling and small-bandwidth limits, the walk approximates diffusion generated by the Laplace–Beltrami operator, the intrinsic generalization of the Laplacian to a curved manifold <span class="citation" data-cites="coifmanlafon2006">(<a href="../references.html#ref-coifmanlafon2006" role="doc-biblioref">Coifman and Lafon 2006</a>)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition: Diffusion Operator and Random Walk
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Given a point cloud <span class="math inline">\(\{\bx_i\}_{i=1}^N \subset \fR^D\)</span> (<span class="math inline">\(N \geq 2\)</span>), construct a pairwise affinity matrix <span class="math inline">\(\bK \in \fR^{N \times N}\)</span> using a Gaussian kernel with bandwidth <span class="math inline">\(\delta &gt; 0\)</span>: <span class="math display">\[
+\begin{align}
+K_{ij} = \exp\left(-\frac{\|\bx_i - \bx_j\|_2^2}{2\delta^2}\right).
+\end{align}
+\]</span> Let <span class="math inline">\(d_i = \sum_{j=1}^N K_{ij}\)</span> denote the row sums, and define <span class="math inline">\(\bD = \operatorname{diag}(d_1, ..., d_N)\)</span>. The <strong>row-stochastic</strong> diffusion matrix is <span class="math display">\[
+\begin{align}
+\bM = \bD^{-1} \bK.
+\end{align}
+\]</span> The entry <span class="math inline">\(M_{ij} = K_{ij}/d_i\)</span> defines the transition probability from point <span class="math inline">\(\bx_i\)</span> to point <span class="math inline">\(\bx_j\)</span> in a single diffusion step.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>(Row-stochastic versus column-stochastic convention)</strong> In the referenced result, <span class="math inline">\(\bM = \bD^{-1}\bK\)</span> is <em>row-stochastic</em>: each row sums to <span class="math inline">\(1\)</span>, <span class="math inline">\(M_{ij} = \Pr(i \to j)\)</span>, and <span class="math inline">\(\bM\)</span> acts on vertex functions (column vectors) from the left while propagating row distributions from the right. By contrast, the referenced section uses the <em>column-stochastic</em> convention <span class="math inline">\(\bP = \bM^T\)</span>, where column <span class="math inline">\(j\)</span> sums to <span class="math inline">\(1\)</span> and <span class="math inline">\(P_{ij} = \Pr(j \to i)\)</span>. Keep track of the transpose when comparing formulas between the two sections.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem: Spectral Decomposition of the Diffusion Operator
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(\bM = \bD^{-1}\bK\)</span> be the diffusion matrix of the referenced result on <span class="math inline">\(N \geq 2\)</span> points. Then <span class="math inline">\(\bM\)</span> is similar to the real symmetric positive semidefinite matrix <span class="math display">\[
+\begin{align}
+\bS = \bD^{-1/2} \bK \bD^{-1/2} = \bD^{1/2} \bM \bD^{-1/2}.
+\end{align}
+\]</span> Let <span class="math inline">\(\bS = \bV \boldsymbol{\Lambda} \bV^T\)</span> be an eigendecomposition of <span class="math inline">\(\bS\)</span> with orthonormal eigenvectors <span class="math inline">\(\bV = [\bv_0, \bv_1, ..., \bv_{N-1}]\)</span> and eigenvalues <span class="math display">\[
+\begin{align}
+1 = \lambda_0 &gt; \lambda_1 \geq \lambda_2 \geq ... \geq \lambda_{N-1} \geq 0,
+\end{align}
+\]</span> choosing the positive sign <span class="math inline">\(\bv_0 = \bD^{1/2}\mathbf{1}/\sqrt{\sum_{i=1}^N d_i}\)</span>. Then <span class="math inline">\(\bM\)</span> has real eigenvalues <span class="math inline">\(\lambda_k\)</span> with right eigenvectors <span class="math inline">\(\boldsymbol{\psi}_k = \bD^{-1/2}\bv_k\)</span> and left eigenvectors <span class="math inline">\(\boldsymbol{\phi}_k = \bD^{1/2}\bv_k\)</span>, satisfying <span class="math inline">\(\bM \boldsymbol{\psi}_k = \lambda_k \boldsymbol{\psi}_k\)</span>, <span class="math inline">\(\boldsymbol{\phi}_k^T \bM = \lambda_k \boldsymbol{\phi}_k^T\)</span>, <span class="math inline">\(\boldsymbol{\phi}_j^T \boldsymbol{\psi}_k = \delta_{jk}\)</span>, and <span class="math inline">\(\boldsymbol{\psi}_0 = \mathbf{1}/\sqrt{\sum_{i=1}^N d_i}\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof map
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Symmetrize <span class="math inline">\(\bM\)</span> via <span class="math inline">\(\bD^{1/2}\)</span>, prove <span class="math inline">\(\bK \succeq 0\)</span> by power-series expansion, bound <span class="math inline">\(\lambda_k\)</span> via maximum-entry analysis, and transform eigenvectors back.%</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Since every <span class="math inline">\(K_{ij}&gt;0\)</span>, all <span class="math inline">\(d_i&gt;0\)</span>, so <span class="math inline">\(\bD^{\pm 1/2}\)</span> exist; <span class="math inline">\(\bK=\bK^T\)</span> makes <span class="math inline">\(\bS=\bD^{-1/2}\bK\bD^{-1/2}=\bD^{1/2}\bM\bD^{-1/2}\)</span> symmetric and similar to <span class="math inline">\(\bM\)</span>.</p>
+<p>Write <span class="math inline">\(K_{ij}=a_i a_j\exp(\bx_i^T\bx_j/\delta^2)\)</span> with <span class="math inline">\(a_i=\exp(-\|\bx_i\|_2^2/(2\delta^2))\)</span>. For every <span class="math inline">\(l\geq 0\)</span> and <span class="math inline">\(\bc\in\fR^N\)</span>, <span class="math display">\[
+\begin{align}
+\sum_{i,j=1}^N c_i c_j (\bx_i^T\bx_j)^l
+    = \sum_{s_1,...,s_l=1}^D \left(\sum_{i=1}^N c_i x_{i,s_1}\cdots x_{i,s_l}\right)^2 \geq 0.
+\end{align}
+\]</span> Weighting by <span class="math inline">\(1/(l!\delta^{2l})\)</span>, summing over <span class="math inline">\(l\geq 0\)</span>, and replacing <span class="math inline">\(c_i\)</span> by <span class="math inline">\(a_i c_i\)</span> gives <span class="math inline">\(\bc^T\bK\bc\geq 0\)</span>; hence <span class="math inline">\(\bK\)</span> and <span class="math inline">\(\bS\)</span> are positive semidefinite, and <span class="math inline">\(\bS\)</span> has an orthonormal eigenbasis <span class="math inline">\(\bv_0,...,\bv_{N-1}\)</span> with eigenvalues <span class="math inline">\(\lambda_k\geq 0\)</span>.</p>
+<p>Row-stochasticity gives <span class="math inline">\(\bM\mathbf{1}=\mathbf{1}\)</span>. For any eigenpair <span class="math inline">\((\lambda,\boldsymbol{\psi})\)</span> of <span class="math inline">\(\bM\)</span>, taking <span class="math inline">\(|\psi_i|=\max_j|\psi_j|&gt;0\)</span> yields <span class="math inline">\(|\lambda||\psi_i|\leq\sum_j M_{ij}|\psi_j|\leq|\psi_i|\)</span>, so <span class="math inline">\(|\lambda|\leq 1\)</span>. If <span class="math inline">\(\bM\boldsymbol{\psi}=\boldsymbol{\psi}\)</span> (<span class="math inline">\(\boldsymbol{\psi}\in\fR^N\)</span>), a maximal entry <span class="math inline">\(\psi_i=\sum_j M_{ij}\psi_j\)</span> is a strictly positive convex combination of all entries, forcing constant <span class="math inline">\(\boldsymbol{\psi}\)</span>; similarity to <span class="math inline">\(\bS\)</span> makes <span class="math inline">\(\lambda_0=1\)</span> algebraically simple, giving <span class="math inline">\(1=\lambda_0&gt;\lambda_1\geq...\geq\lambda_{N-1}\geq 0\)</span>.</p>
+<p>From <span class="math inline">\(\bM=\bD^{-1/2}\bS\bD^{1/2}\)</span>, <span class="math inline">\(\boldsymbol{\psi}_k=\bD^{-1/2}\bv_k\)</span> and <span class="math inline">\(\boldsymbol{\phi}_k=\bD^{1/2}\bv_k\)</span> satisfy <span class="math display">\[
+\begin{align}
+\bM\boldsymbol{\psi}_k = \bD^{-1/2}\bS\bv_k = \lambda_k\boldsymbol{\psi}_k, \qquad
+    \boldsymbol{\phi}_k^T\bM = \bv_k^T\bS\bD^{1/2} = \lambda_k\boldsymbol{\phi}_k^T,
+\end{align}
+\]</span> with <span class="math inline">\(\boldsymbol{\phi}_j^T\boldsymbol{\psi}_k=\bv_j^T\bv_k=\delta_{jk}\)</span>. Since <span class="math inline">\(\bS(\bD^{1/2}\mathbf{1})=\bD^{1/2}\mathbf{1}\)</span> with norm <span class="math inline">\(\sqrt{\sum_{i=1}^N d_i}\)</span>, choosing <span class="math inline">\(\bv_0=\bD^{1/2}\mathbf{1}/\sqrt{\sum_{i=1}^N d_i}\)</span> gives <span class="math inline">\(\boldsymbol{\psi}_0=\mathbf{1}/\sqrt{\sum_{i=1}^N d_i}\)</span> <span class="citation" data-cites="coifmanlafon2006">(<a href="../references.html#ref-coifmanlafon2006" role="doc-biblioref">Coifman and Lafon 2006</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition: Diffusion Distance and Diffusion Map Coordinates
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(\bM^t\)</span> be the <span class="math inline">\(t\)</span>-step diffusion operator (<span class="math inline">\(t \geq 1\)</span>), and write <span class="math inline">\(\bM^t(i,:)^T \in \fR^N\)</span> for its <span class="math inline">\(i\)</span>th row (the <span class="math inline">\(t\)</span>-step transition distribution starting from <span class="math inline">\(\bx_i\)</span>). Define the inverse-degree weighted norm <span class="math inline">\(\|\br\|_{\bD^{-1}}^2 = \sum_{l=1}^N r_l^2 / d_l\)</span>. The <strong>diffusion distance</strong> at time <span class="math inline">\(t\)</span> between <span class="math inline">\(\bx_i\)</span> and <span class="math inline">\(\bx_j\)</span> is <span class="math display">\[
+\begin{align}
+D_t(\bx_i, \bx_j)^2
+    =
+    \|\bM^t(i, :) - \bM^t(j, :)\|_{\bD^{-1}}^2.
+\end{align}
+\]</span> (Using the inverse stationary probabilities <span class="math inline">\(\pi_l = d_l / \sum_r d_r\)</span> multiplies <span class="math inline">\(D_t^2\)</span> by the constant <span class="math inline">\(\sum_r d_r\)</span>.) For <span class="math inline">\(1 \leq m \leq N-1\)</span>, the <span class="math inline">\(m\)</span>-dimensional <strong>diffusion map embedding</strong> of <span class="math inline">\(\bx_i\)</span> is <span class="math display">\[
+\begin{align}
+\Psi_t(\bx_i) = \begin{pmatrix} \lambda_1^t \psi_1(i) \\ \lambda_2^t \psi_2(i) \\ \vdots \\ \lambda_m^t \psi_m(i) \end{pmatrix} \in \fR^m,
+\end{align}
+\]</span> using the eigenvalues and right eigenvectors of the referenced result.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem: Spectral Identity for Diffusion Distance
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Under the spectral decomposition of the referenced result, the diffusion distance of the referenced result satisfies <span class="math display">\[
+\begin{align}
+D_t(\bx_i, \bx_j)^2
+    =
+    \sum_{k=1}^{N-1} \lambda_k^{2t} \big(\psi_k(i) - \psi_k(j)\big)^2.
+\end{align}
+\]</span> In particular, Euclidean distance in the diffusion map coordinates <span class="math inline">\(\Psi_t(\bx_i) \in \fR^m\)</span> (<span class="math inline">\(1 \leq m \leq N-1\)</span>) equals the truncated diffusion distance, <span class="math display">\[
+\begin{align}
+\|\Psi_t(\bx_i) - \Psi_t(\bx_j)\|_2^2
+    = \sum_{k=1}^{m} \lambda_k^{2t} \big(\psi_k(i) - \psi_k(j)\big)^2
+    \leq D_t(\bx_i, \bx_j)^2,
+\end{align}
+\]</span> with exact equality when <span class="math inline">\(m = N-1\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>By the referenced result, <span class="math inline">\(\bS^t = \sum_{k=0}^{N-1}\lambda_k^t \bv_k\bv_k^T\)</span>, so <span class="math display">\[
+\begin{align}
+\bM^t = \bD^{-1/2}\bS^t\bD^{1/2}
+    = \sum_{k=0}^{N-1} \lambda_k^t (\bD^{-1/2}\bv_k)(\bD^{1/2}\bv_k)^T
+    = \sum_{k=0}^{N-1} \lambda_k^t \boldsymbol{\psi}_k \boldsymbol{\phi}_k^T.
+\end{align}
+\]</span> Hence <span class="math inline">\(\bM^t(i,:)^T = \sum_{k=0}^{N-1}\lambda_k^t \psi_k(i)\boldsymbol{\phi}_k\)</span>. Since <span class="math inline">\(\boldsymbol{\psi}_0\)</span> is constant, the <span class="math inline">\(k = 0\)</span> term cancels in <span class="math inline">\(\bM^t(i,:)^T - \bM^t(j,:)^T = \sum_{k=1}^{N-1}\lambda_k^t\big(\psi_k(i)-\psi_k(j)\big)\boldsymbol{\phi}_k\)</span>. Because <span class="math inline">\(\boldsymbol{\phi}_k^T\bD^{-1}\boldsymbol{\phi}_l = \bv_k^T\bv_l = \delta_{kl}\)</span>, taking the squared <span class="math inline">\(\bD^{-1}\)</span>-norm gives <span class="math inline">\(D_t(\bx_i,\bx_j)^2 = \sum_{k=1}^{N-1}\lambda_k^{2t}\big(\psi_k(i)-\psi_k(j)\big)^2\)</span>, whose leading <span class="math inline">\(m\)</span> terms equal <span class="math inline">\(\|\Psi_t(\bx_i) - \Psi_t(\bx_j)\|_2^2\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>(Diffusion time as a geometric low-pass filter)</strong> By the referenced result, the factor <span class="math inline">\(\lambda_k^{2t}\)</span> in the diffusion distance acts as an exponential low-pass filter on manifold coordinates. Because <span class="math inline">\(0 \leq \lambda_k &lt; 1\)</span> for all <span class="math inline">\(k \geq 1\)</span>, increasing <span class="math inline">\(t\)</span> rapidly suppresses high-frequency modes associated with small eigenvalues, leaving only the dominant macroscopic geometric coordinates.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>(Density normalization)</strong> The random walk of the referenced result depends on how densely the points sample the manifold as well as on its geometry. Coifman and Lafon separate the two effects by renormalizing the kernel before forming the random walk <span class="citation" data-cites="coifmanlafon2006">(<a href="../references.html#ref-coifmanlafon2006" role="doc-biblioref">Coifman and Lafon 2006</a>)</span>. For a parameter <span class="math inline">\(\alpha\in[0,1]\)</span>, they replace <span class="math inline">\(K_{ij}\)</span> by <span class="math inline">\(K_{ij}/(d_i^\alpha d_j^\alpha)\)</span> and then compute new row sums and the row-stochastic matrix as before. In the limit of many points and small bandwidth, <span class="math inline">\(\alpha=0\)</span> gives the classical normalized graph Laplacian, whose limit depends on the sampling density; <span class="math inline">\(\alpha=1/2\)</span> gives the generator of a Fokker–Planck diffusion; and <span class="math inline">\(\alpha=1\)</span> recovers the Laplace–Beltrami operator independently of the sampling density. The renormalized kernel remains symmetric positive semidefinite, so the referenced result and the referenced result apply with the new row sums.</p>
+</div>
+</div>
+</section>
+<section id="permutation-invariance-and-graph-spectra" class="level2" data-number="30.4">
+<h2 data-number="30.4" class="anchored" data-anchor-id="permutation-invariance-and-graph-spectra"><span class="header-section-number">30.4</span> Permutation Invariance and Graph Spectra</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>(Comparing configurations of identical particles)</strong> In molecular systems and particle clusters with <span class="math inline">\(N\)</span> identical atoms, the state is specified by atomic positions in <span class="math inline">\(\fR^{3N}\)</span>. Comparing coordinate vectors requires deciding which atom in one configuration corresponds to which in the other, as well as accounting for rotations, reflections, and translations. An exhaustive assignment search has <span class="math inline">\(N!\)</span> candidates and becomes expensive quickly. Distance-based graph quantities avoid choosing a coordinate alignment, although a graph spectrum does not uniquely identify every configuration.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem: Permutation and Isometry Invariance of Graph Spectra
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(\br_1,...,\br_N \in \fR^3\)</span> be atomic positions, and let <span class="math inline">\(\boldsymbol{\Delta} \in \fR^{N \times N}\)</span> be the pairwise interatomic distance matrix with entries <span class="math inline">\(\Delta_{ij} = \|\br_i - \br_j\|_2\)</span>. For any atom permutation <span class="math inline">\(\sigma \in S_N\)</span>, define the permutation matrix <span class="math inline">\(\bP_\sigma\)</span> by <span class="math inline">\((\bP_\sigma)_{kl} = \delta_{k,\sigma(l)}\)</span>, so that relabeling atom <span class="math inline">\(i\)</span> to <span class="math inline">\(\sigma(i)\)</span> transforms the distance matrix to <span class="math display">\[
+\begin{align}
+\boldsymbol{\Delta}_\sigma = \bP_\sigma \boldsymbol{\Delta} \bP_\sigma^T.
+\end{align}
+\]</span> Let <span class="math inline">\(\bL = \bD - \bW\)</span> be the graph Laplacian (the referenced result) with degree matrix <span class="math inline">\(\bD\)</span> and edge weights <span class="math inline">\(W_{ij} = f(\Delta_{ij}) \geq 0\)</span> for <span class="math inline">\(i \neq j\)</span> and <span class="math inline">\(W_{ii} = 0\)</span>. Then the permuted Laplacian is <span class="math display">\[
+\begin{align}
+\bL_\sigma = \bP_\sigma \bL \bP_\sigma^T.
+\end{align}
+\]</span> Because <span class="math inline">\(\bP_\sigma\)</span> is orthogonal, <span class="math inline">\(\bL_\sigma\)</span> is orthogonally similar to <span class="math inline">\(\bL\)</span>. Therefore, the sorted eigenvalue spectrum <span class="math display">\[
+\begin{align}
+\operatorname{spec}(\bL) = (\lambda_1, \lambda_2, ..., \lambda_N)
+\end{align}
+\]</span> is invariant under all atomic permutations <span class="math inline">\(\sigma \in S_N\)</span> and all rigid Euclidean isometries <span class="math inline">\(\mathrm{E}(3)\)</span> (rotations, reflections, and translations).</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-32" class="callout-32-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Under any isometry <span class="math inline">\(\br_i \mapsto \bR\br_i + \boldsymbol{t}\)</span> in <span class="math inline">\(\mathrm{E}(3)\)</span> (<span class="math inline">\(\bR^T\bR = \bI\)</span>, covering rotations and reflections), translations cancel and <span class="math display">\[
+\begin{align}
+\|\bR(\br_i - \br_j)\|_2^2 = (\br_i - \br_j)^T \bR^T \bR (\br_i - \br_j) = \|\br_i - \br_j\|_2^2,
+\end{align}
+\]</span> so <span class="math inline">\(\boldsymbol{\Delta}\)</span>, <span class="math inline">\(\bW\)</span>, and <span class="math inline">\(\bL\)</span> are <span class="math inline">\(\mathrm{E}(3)\)</span>-invariant.</p>
+<p>For <span class="math inline">\(\sigma \in S_N\)</span>, <span class="math inline">\((\bP_\sigma \bW \bP_\sigma^T)_{\sigma(i),\sigma(j)} = \sum_{l,m}\delta_{\sigma(i),\sigma(l)} W_{lm} \delta_{\sigma(j),\sigma(m)} = W_{ij} = (\bW_\sigma)_{\sigma(i),\sigma(j)}\)</span>, so <span class="math inline">\(\bW_\sigma = \bP_\sigma \bW \bP_\sigma^T\)</span>. Likewise, <span class="math inline">\((\bD_\sigma)_{\sigma(i),\sigma(i)} = \sum_k (\bW_\sigma)_{\sigma(i),k} = \sum_j W_{ij} = D_{ii}\)</span> gives <span class="math inline">\(\bD_\sigma = \bP_\sigma \bD \bP_\sigma^T\)</span>, whence <span class="math inline">\(\bL_\sigma = \bD_\sigma - \bW_\sigma = \bP_\sigma \bL \bP_\sigma^T\)</span>. Since <span class="math inline">\(\bP_\sigma^T = \bP_\sigma^{-1}\)</span>, <span class="math display">\[
+\begin{align}
+\det(\bL_\sigma - \lambda \bI)
+    = \det(\bP_\sigma)\det(\bL - \lambda \bI)\det(\bP_\sigma^T)
+    = \det(\bL - \lambda \bI),
+\end{align}
+\]</span> preserving the sorted spectrum with multiplicities (invariance only; non-isometric graphs may still be cospectral).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="affinity-scaling-and-bandwidth-selection" class="level2" data-number="30.5">
+<h2 data-number="30.5" class="anchored" data-anchor-id="affinity-scaling-and-bandwidth-selection"><span class="header-section-number">30.5</span> Affinity Scaling and Bandwidth Selection</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>(Sigmoidal behavior of the affinity sum)</strong> The Gaussian affinity kernel <span class="math inline">\(K_{ij} = \exp(-\|\bx_i - \bx_j\|_2^2 / (2\delta^2))\)</span> of the referenced result requires selecting the bandwidth parameter <span class="math inline">\(\delta\)</span>. If <span class="math inline">\(\delta\)</span> is too small, points are isolated and <span class="math inline">\(K_{ij} \approx 0\)</span> for <span class="math inline">\(i \neq j\)</span>. If <span class="math inline">\(\delta\)</span> is too large, points are fully connected and <span class="math inline">\(K_{ij} \approx 1\)</span>.</p>
+<p>Following Coifman et al.~<span class="citation" data-cites="coifman2008">(<a href="../references.html#ref-coifman2008" role="doc-biblioref">Coifman et al. 2008</a>)</span>, define the total affinity sum <span class="math display">\[
+\begin{align}
+S(\delta) = \sum_{i=1}^N \sum_{j=1}^N \exp\left(-\frac{\|\bx_i - \bx_j\|_2^2}{2\delta^2}\right).
+\end{align}
+\]</span> For distinct data points, <span class="math inline">\(\ln S(\delta)\)</span> transitions between two limiting plateaus; under adequate sampling of a smooth <span class="math inline">\(d\)</span>-dimensional manifold, an intermediate range may exhibit power-law scaling:</p>
+<ol type="1">
+<li><p>As <span class="math inline">\(\delta \to 0\)</span>, <span class="math inline">\(K_{ij} \to 0\)</span> for <span class="math inline">\(i \neq j\)</span>, so <span class="math inline">\(S(\delta) \to N\)</span> and <span class="math inline">\(\ln S(\delta) \to \ln N\)</span>.</p></li>
+<li><p>As <span class="math inline">\(\delta \to \infty\)</span>, <span class="math inline">\(K_{ij} \to 1\)</span> for all <span class="math inline">\(i,j\)</span>, so <span class="math inline">\(S(\delta) \to N^2\)</span> and <span class="math inline">\(\ln S(\delta) \to 2\ln N\)</span>.</p></li>
+<li><p>In an intermediate range where the continuum integral dominates the diagonal terms, <span class="math inline">\(S(\delta)\)</span> scales approximately as <span class="math inline">\(\delta^d\)</span>, where <span class="math inline">\(d\)</span> is the intrinsic manifold dimension, so the log-slope <span class="math inline">\(\frac{d\ln S(\delta)}{d\ln \delta} \approx d\)</span> estimates dimension.</p></li>
+</ol>
+<p>An intermediate scaling regime is a useful diagnostic for choosing <span class="math inline">\(\delta\)</span>, but does not guarantee recovery of manifold geometry. Sampling density, finite sample size, and graph connectivity must also be checked.</p>
+</div>
+</div>
+</section>
+<section id="further-exercises" class="level2" data-number="30.6">
+<h2 data-number="30.6" class="anchored" data-anchor-id="further-exercises"><span class="header-section-number">30.6</span> Further Exercises</h2>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> <strong>(Permutation invariance of graph spectra)</strong> Consider four identical atoms in <span class="math inline">\(\fR^3\)</span> at <span class="math inline">\(\br_1=(0,0,0)^T\)</span>, <span class="math inline">\(\br_2=(1,0,0)^T\)</span>, <span class="math inline">\(\br_3=(0,1,0)^T\)</span>, and <span class="math inline">\(\br_4=(0,0,2)^T\)</span>, with edge weights <span class="math inline">\(W_{ij} = \exp(-\Delta_{ij}^2/2)\)</span> for <span class="math inline">\(i \neq j\)</span> and <span class="math inline">\(W_{ii}=0\)</span>.</p>
+<ol type="1">
+<li><p>Explain why a direct comparison of coordinate vectors in <span class="math inline">\(\fR^{12}\)</span> must test <span class="math inline">\(4!=24\)</span> atom relabelings (in addition to rigid motions in <span class="math inline">\(\mathrm{E}(3)\)</span>).</p></li>
+<li><p>Compute the pairwise distance matrix <span class="math inline">\(\boldsymbol{\Delta}\)</span> and graph Laplacian <span class="math inline">\(\bL\)</span>. For the permutation <span class="math inline">\(\sigma = (1\ 3\ 4\ 2)\)</span> (sending <span class="math inline">\(1\mapsto 3\mapsto 4\mapsto 2\mapsto 1\)</span>), write down <span class="math inline">\(\bP_\sigma\)</span> and <span class="math inline">\(\bL_\sigma\)</span> explicitly, verify <span class="math inline">\(\bL_\sigma = \bP_\sigma \bL \bP_\sigma^T\)</span> (the referenced result), and confirm numerically that <span class="math inline">\(\operatorname{spec}(\bL_\sigma) = \operatorname{spec}(\bL)\)</span>.</p></li>
+<li><p>Reflect the cluster across the <span class="math inline">\(xy\)</span>-plane (<span class="math inline">\(\br_i \mapsto \operatorname{diag}(1,1,-1)\br_i\)</span>) and verify that <span class="math inline">\(\boldsymbol{\Delta}\)</span> and <span class="math inline">\(\operatorname{spec}(\bL)\)</span> are unchanged. Why does this show that <span class="math inline">\(\operatorname{spec}(\bL)\)</span> cannot distinguish chiral enantiomers?</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> <strong>(Diffusion time as a geometric low-pass filter)</strong> Let a diffusion operator on a data manifold have leading nontrivial eigenvalues <span class="math inline">\(\lambda_1 = 0.98\)</span> and <span class="math inline">\(\lambda_2 = 0.80\)</span>.</p>
+<ol type="1">
+<li><p>Compute the ratio of modal contributions <span class="math inline">\((\lambda_2 / \lambda_1)^{2t}\)</span> in the referenced result for diffusion times <span class="math inline">\(t = 1\)</span>, <span class="math inline">\(t = 5\)</span>, and <span class="math inline">\(t = 20\)</span>.</p></li>
+<li><p>Explain why increasing <span class="math inline">\(t\)</span> contracts local high-frequency fluctuations while preserving macroscopic manifold geometry.</p></li>
+<li><p>What happens to the diffusion distance <span class="math inline">\(D_t(\bx_i, \bx_j)\)</span> as <span class="math inline">\(t \to \infty\)</span>?</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Compute.</strong> <strong>(Sigmoidal bandwidth selection)</strong> Let <span class="math inline">\(N = 100\)</span> data points be sampled uniformly from a circle of radius <span class="math inline">\(R = 1\)</span> in <span class="math inline">\(\fR^2\)</span>.</p>
+<ol type="1">
+<li><p>Write down the formula for the affinity sum <span class="math inline">\(S(\delta) = \sum_{i,j} \exp(-\|\bx_i - \bx_j\|_2^2 / (2\delta^2))\)</span>.</p></li>
+<li><p>Evaluate the asymptotic limits of <span class="math inline">\(\ln S(\delta)\)</span> as <span class="math inline">\(\delta \to 0\)</span> and <span class="math inline">\(\delta \to \infty\)</span>.</p></li>
+<li><p>For <span class="math inline">\(\delta\in[0.1,0.5]\)</span>, estimate the slope <span class="math inline">\(d\ln S(\delta)/d\ln\delta\)</span> numerically. Identify where it is near <span class="math inline">\(d=1\)</span> and where diagonal contributions or the curvature of the circle affect it. Repeat for two sample sizes and explain why a finite interval of exact scaling is not guaranteed.</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chung develops spectral graph theory from the graph-Laplacian side <span class="citation" data-cites="chung1997">(<a href="../references.html#ref-chung1997" role="doc-biblioref">Chung 1997</a>)</span>, and Shi and Malik introduce the normalized-cut relaxation for segmentation <span class="citation" data-cites="shimalik2000">(<a href="../references.html#ref-shimalik2000" role="doc-biblioref">Shi and Malik 2000</a>)</span>. Belkin and Niyogi introduce Laplacian eigenmaps, while Coifman and Lafon develop diffusion maps and the density normalization described above, and Coifman et al.&nbsp;analyze the affinity-sum bandwidth diagnostic <span class="citation" data-cites="belkinniyogi2003 coifmanlafon2006 coifman2008">(<a href="../references.html#ref-belkinniyogi2003" role="doc-biblioref">Belkin and Niyogi 2003</a>; <a href="../references.html#ref-coifmanlafon2006" role="doc-biblioref">Coifman and Lafon 2006</a>; <a href="../references.html#ref-coifman2008" role="doc-biblioref">Coifman et al. 2008</a>)</span>.</p>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-belkinniyogi2003" class="csl-entry" role="listitem">
+Belkin, Mikhail, and Partha Niyogi. 2003. <span>“Laplacian Eigenmaps for Dimensionality Reduction and Data Representation.”</span> <em>Neural Computation</em> 15 (6): 1373–96. <a href="https://doi.org/10.1162/089976603321780317">https://doi.org/10.1162/089976603321780317</a>.
+</div>
+<div id="ref-chung1997" class="csl-entry" role="listitem">
+Chung, Fan R. K. 1997. <em>Spectral Graph Theory</em>. Vol. 92. CBMS Regional Conference Series in Mathematics. American Mathematical Society.
+</div>
+<div id="ref-coifmanlafon2006" class="csl-entry" role="listitem">
+Coifman, Ronald R., and Stéphane Lafon. 2006. <span>“Diffusion Maps.”</span> <em>Applied and Computational Harmonic Analysis</em> 21 (1): 5–30. <a href="https://doi.org/10.1016/j.acha.2006.04.006">https://doi.org/10.1016/j.acha.2006.04.006</a>.
+</div>
+<div id="ref-coifman2008" class="csl-entry" role="listitem">
+Coifman, Ronald R., Yoel Shkolnisky, Fred J. Sigworth, and Amit Singer. 2008. <span>“Graph <span>Laplacian</span> Tomography from Unknown Random Projections.”</span> <em>IEEE Transactions on Image Processing</em> 17 (10): 1891–99. <a href="https://doi.org/10.1109/TIP.2008.2002305">https://doi.org/10.1109/TIP.2008.2002305</a>.
+</div>
+<div id="ref-shimalik2000" class="csl-entry" role="listitem">
+Shi, Jianbo, and Jitendra Malik. 2000. <span>“Normalized Cuts and Image Segmentation.”</span> <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em> 22 (8): 888–905. <a href="https://doi.org/10.1109/34.868688">https://doi.org/10.1109/34.868688</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../applications/pca.html" class="pagination-link" aria-label="Principal Component Analysis (PCA)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Principal Component Analysis (PCA)</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../applications/matrix-exponential.html" class="pagination-link" aria-label="Matrix Exponentials and Krylov Subspace Actions">
+        <span class="nav-page-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Matrix Exponentials and Krylov Subspace Actions</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AdityaDendukuri/cs111-scientific-computing-notes/edit/main/applications/graphs.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AdityaDendukuri/cs111-scientific-computing-notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><a href="https://github.com/AdityaDendukuri/cs111-scientific-computing-notes/raw/main/main.pdf" title="Download PDF" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;
+          background:rgba(255,255,255,0.85);border:1px solid #ccc;
+          border-radius:50%;width:2.4rem;height:2.4rem;
+          display:flex;align-items:center;justify-content:center;
+          box-shadow:0 2px 6px rgba(0,0,0,.15);
+          text-decoration:none;color:#555;font-size:1rem;
+          backdrop-filter:blur(4px);">
+  <i class="bi bi-file-earmark-pdf"></i>
+</a>
+
+
+
+
+</body></html>
