@@ -1,0 +1,18 @@
+# quarto render --profile siam-pdf     (whole book, from index.md)
+notes-format: siam
+
+project:
+  output-dir: _pdf-siam
+  render: [index.md]
+
+csl: style/siam/siam.csl
+
+format:
+  pdf:
+    output-file: scientific-computing
+    template: style/siam/template.tex
+    pdf-engine: pdflatex
+    keep-tex: true
+    filters:
+      - path: style/environments.lua
+        at: pre-ast

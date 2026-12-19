@@ -1,0 +1,22 @@
+# Shared by every format. Pick one with --profile; cornell is the default.
+project:
+  type: website
+
+profile:
+  default: cornell
+
+website:
+  title: "Scientific Computing"
+
+bibliography: references.bib
+
+format:
+  html:
+    filters:
+      - path: style/environments.lua
+        at: pre-ast
+      - style/macros.lua
+      - style/math-punct.lua
+    html-math-method:
+      method: katex
+      url: "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/"

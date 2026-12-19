@@ -1,18 +1,20 @@
-.PHONY: pdf html all clean
+.PHONY: all html pdf siam siam-pdf clean
 .DEFAULT_GOAL := all
 
-# Build the PDF (latexmk from main.tex)
-pdf:
-	latexmk -pdf main.tex
+all: html pdf
 
-# Convert LaTeX sources to Quarto .qmd, then render HTML book
 html:
-	python3 scripts/tex2qmd.py --all
-	quarto render
+	quarto render book
 
-# Build both
-all: pdf html
+pdf:
+	quarto render book --profile cornell-pdf --to pdf
+	cp book/_pdf/scientific-computing.pdf main.pdf
+
+siam:
+	quarto render book --profile siam
+
+siam-pdf:
+	quarto render book --profile siam-pdf --to pdf
 
 clean:
-	latexmk -C main.tex
-	rm -rf _site
+	rm -rf book/_site book/_site-siam book/_pdf book/_pdf-siam book/.quarto

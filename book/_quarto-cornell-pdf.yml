@@ -1,0 +1,17 @@
+# quarto render --profile cornell-pdf     (whole book, from index.md)
+notes-format: cornell
+
+project:
+  output-dir: _pdf
+  render: [index.md]
+
+format:
+  pdf:
+    output-file: scientific-computing
+    template: style/cornell/template.tex
+    pdf-engine: pdflatex
+    cite-method: natbib
+    keep-tex: true
+    filters:
+      - path: style/environments.lua
+        at: pre-ast

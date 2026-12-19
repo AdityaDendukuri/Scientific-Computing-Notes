@@ -1,0 +1,117 @@
+/* Plain black-and-white pages after SIAM's siamart class. */
+
+@font-face { font-family: LM; src: url(../fonts/lmroman10-regular.otf); }
+@font-face { font-family: LM; src: url(../fonts/lmroman10-italic.otf); font-style: italic; }
+@font-face { font-family: LM; src: url(../fonts/lmroman10-bold.otf); font-weight: bold; }
+@font-face { font-family: LM; src: url(../fonts/lmroman10-bolditalic.otf); font-weight: bold; font-style: italic; }
+@font-face { font-family: LMCaps; src: url(../fonts/lmromancaps10-regular.otf); }
+@font-face { font-family: LMMono; src: url(../fonts/lmmono10-regular.otf); }
+
+:root { --indent: 1.8em; --small: 0.82em; }
+
+body {
+  max-width: 37em;             /* 5.125in of 10pt type */
+  margin: 2.5em auto 5em;
+  padding: 0 1em;
+  font: 18px/1.28 LM, "Latin Modern Roman", serif;
+  color: #000;
+  background: #fff;
+  text-align: justify;
+  hyphens: auto;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Title block */
+.running-head { margin: 0 0 2.5em; text-align: center; font: var(--small) LMCaps, serif; }
+h1.title { margin: 0 0 .5em; font-size: 1.1em; text-align: center; text-transform: uppercase; hyphens: none; }
+h1.title .katex { text-transform: none; }
+.author, .date { margin: .3em 0; text-indent: 0; text-align: center; font-size: var(--small); }
+.author { font-family: LMCaps, serif; }
+#title-block-header { margin-bottom: 1.6em; }
+.abstract { margin-top: 1.4em; font-size: var(--small); text-indent: 2em; }
+.abstract p { display: inline; }
+.abstract-title { display: inline; font-weight: bold; margin-right: .5em; }
+.abstract-title::after { content: "."; }
+
+/* Paragraphs: indented, no gaps; text resuming after a display is flush */
+p { margin: 0; }
+p + p { text-indent: var(--indent); }
+p:has(> .math.display:last-child, > [id^="eq-"]:last-child) + p { text-indent: 0; }
+
+/* Headings run into the paragraph that follows: "1. Introduction. Text" */
+h1:not(.title), h2, h3, h4, h5, h6 { display: inline; margin: 0 .5em 0 0; font-size: 1em; }
+h4, h5, h6 { font-weight: normal; font-style: italic; }
+:is(h1:not(.title), h2, h3, h4, h5, h6)::before { content: ""; display: inline-block; width: var(--indent); height: 1.6em; }
+:is(h1:not(.title), h2, h3, h4, h5, h6)::after { content: "."; }
+.header-section-number::after { content: ". "; }
+:is(h1:not(.title), h2, h3, h4, h5, h6) + p { display: inline; }
+/* ...but the next heading still starts its own line */
+:is(h1:not(.title), h2, h3, h4, h5, h6) + p:has(+ :is(h1:not(.title), h2, h3, h4, h5, h6))::after { content: ""; display: block; }
+:is(h1:not(.title), h2, h3, h4, h5, h6):not(:has(+ p)) { display: block; }
+
+/* Math: numbers on the left */
+.katex { font-size: 1em; }
+.math.display { display: block; text-indent: 0; }
+.katex-display { margin: .7em 0; overflow-x: auto; overflow-y: hidden; }
+.katex-display > .katex > .katex-html > .katex-tag { left: 0; right: auto; }
+a.quarto-xref[href*="#eq-"]::before { content: "("; }
+a.quarto-xref[href*="#eq-"]::after { content: ")"; }
+
+/* Theorem-like environments; see environments.lua */
+.env { display: flow-root; margin: .6em 0; }
+.env > p:first-child, .env + p { text-indent: var(--indent); }
+.env-plain { font-style: italic; }
+.env-plain em { font-style: normal; }
+.env-plain .env-label { font: 1em LMCaps, serif; }
+.env-remark .env-label { font-style: italic; }
+.env-name, .env-dot { font-style: normal; }
+.env-dot { margin-right: .3em; }
+.qed { float: right; font-style: normal; }
+p:has(> .qed:only-child) { text-indent: 0; }
+
+/* Lists */
+ul, ol { margin: .4em 0; padding-left: 3.6em; }   /* 0.5in, as in siamart */
+:is(ul, ol) :is(ul, ol) { margin: 0; padding-left: 2.2em; }
+
+/* Figures and tables */
+figure { margin: 1.2em 0; text-align: center; }
+img { max-width: 100%; height: auto; }
+figcaption { margin: .5em 0; font-size: var(--small); font-style: italic; text-align: center; }
+table { margin: 1em auto; border-collapse: collapse; font-size: var(--small); border-top: 1px solid; border-bottom: 1px solid; }
+th, td { padding: .2em .9em; text-align: left; }
+thead th { border-bottom: 1px solid; font-weight: normal; }
+
+/* Code */
+code, pre { font-family: LMMono, monospace; font-size: .95em; hyphens: none; }
+pre { margin: .8em 0; padding-left: var(--indent); font-size: .85em; line-height: 1.25; text-align: left; overflow-x: auto; }
+pre code { font-size: 1em; }
+
+/* References */
+h1#references { display: none; }   /* the heading is added here instead */
+#refs { font-size: var(--small); }
+#refs::before { content: "References"; display: block; margin: 1.8em 0 .6em; text-align: center; font-family: LMCaps, serif; }
+.csl-entry { display: flex; margin-bottom: .2em; }
+#refs .csl-left-margin { flex: 0 0 2.2em; min-width: 0; }
+#refs .csl-right-inline { margin: 0; padding: 0; }
+sup { font-size: .7em; line-height: 0; }
+.footnote-back { display: none; }
+.footnotes { margin-top: 2em; font-size: var(--small); }
+.footnotes hr { width: 5em; margin: 0 0 .5em; border: 0; border-top: 1px solid; }
+
+/* Reference page */
+.macro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: .35em 1.2em; margin: .6em 0; text-align: left; }
+.macro-grid > div { display: flex; align-items: center; }
+.macro-grid code { flex: 0 0 8em; }
+.macro-grid.wide code { flex-basis: 16em; }
+.macro-grid.wide { grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); }
+.macro-grid code { font-size: .8em; }
+
+/* Note list */
+body:has(.quarto-listing) .running-head { display: none; }
+.quarto-listing table { width: 100%; margin: 0; border: 0; font-size: 1em; }
+.quarto-listing thead, .listing-no-matching { display: none; }
+.quarto-listing td { padding: .2em 1.2em .2em 0; vertical-align: top; }
+.quarto-listing td:first-child { white-space: nowrap; width: 1%; }
+
+@media print { .running-head { display: none; } body { margin: 0 auto; } }

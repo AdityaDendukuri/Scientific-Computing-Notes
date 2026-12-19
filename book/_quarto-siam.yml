@@ -1,0 +1,30 @@
+# quarto render --profile siam
+notes-format: siam
+
+project:
+  output-dir: _site-siam
+
+website:
+  search: false
+
+csl: style/siam/siam.csl
+
+# SIAM numbering: Theorem 2.1, Fig. 2.1, (2.1)
+crossref:
+  chapters: true
+  fig-title: "Fig."
+  fig-prefix: "Figure"
+  eq-prefix: ""
+  title-delim: "\\."
+
+# Plain static pages styled after siamart; see style/siam/siam.css
+format:
+  html:
+    minimal: true
+    theme: none
+    css: style/siam/siam.css
+    include-before-body: style/head.html
+    highlight-style: none
+    number-sections: true
+    number-depth: 3
+    toc: false

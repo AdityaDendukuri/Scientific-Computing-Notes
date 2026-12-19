@@ -1,0 +1,16 @@
+\usepackage{listings}
+\usepackage{textcomp}
+\usepackage{graphicx}
+\lstdefinelanguage{Julia}{sensitive=true,morecomment=[l]\#,morestring=[b]",
+  morekeywords={function,end,struct,for,in,if,else,elseif,while,return,continue,break,using,do,true,false,const}}
+\lstdefinestyle{bookcode}{language=Julia,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{ucsb_blue},commentstyle=\color{gray},
+  stringstyle=\color{uca_purple},showstringspaces=false,upquote=true,
+  breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,rulecolor=\color{gray!30},xleftmargin=0pt}
+\newcommand{\codeFigure}[2]{%
+  \begin{center}\includegraphics[width=.92\linewidth]{#1.pdf}\par
+  {\small #2}\end{center}}
+\newcommand{\glossaryEntry}[2]{%
+  \par\smallskip\noindent\hyperref[#2]{\textbf{#1}}\enspace
+  (definition on page~\pageref{#2}).}

@@ -1,0 +1,95 @@
+% Whole-book PDF with the look of siam.css: 10pt Latin Modern on SIAM's text block.
+\documentclass[10pt,leqno]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,textcomp,upquote}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,caption,calc,xcolor}
+\usepackage[letterpaper,textwidth=5.125in,textheight=8.25in,centering]{geometry}
+\usepackage{titlesec,titletoc,fancyhdr,enumitem,listings}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+% Headings: centered capitals for chapters, run-in below that
+\titleformat{\section}{\centering\bfseries}{\thesection.}{.5em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{0pt}{2.5ex}
+\newcommand{\sectionbreak}{\clearpage}
+\titleformat{\subsection}[runin]{\bfseries}{\hspace*{\parindent}\thesubsection.}{.5em}{}[.]
+\titleformat{\subsubsection}[runin]{\bfseries}{\hspace*{\parindent}\thesubsubsection.}{.5em}{}[.]
+\titlespacing*{\subsection}{0pt}{1.5ex plus .5ex}{.8em}
+\titlespacing*{\subsubsection}{0pt}{1.2ex plus .5ex}{.8em}
+\newcounter{bookpart}
+\newcommand{\bookpart}[1]{\clearpage\refstepcounter{bookpart}\phantomsection
+  \addcontentsline{toc}{part}{#1}\markright{#1}\vspace*{1.6in}%
+  {\centering\textsc{Part \arabic{bookpart}}\par\vspace{1ex}\textbf{\MakeUppercase{#1}}\par}\vspace{3ex}}
+\titlecontents{part}[0pt]{\addvspace{1.6ex}}{}{\scshape}{}
+\titlecontents{section}[3.6em]{}{\contentslabel{1.8em}}{\hspace*{-1.8em}}{\titlerule*[.6em]{.}\contentspage}
+\setcounter{tocdepth}{1}
+
+% Running head
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancyhead[C]{\footnotesize\scshape\nouppercase\rightmark}
+\fancyhead[R]{\footnotesize\thepage}
+
+% Environments: same names, counters and looks as style/environments.lua and siam.css
+\newtheoremstyle{statement}{.6em}{.6em}{\itshape}{\parindent}{\scshape}{.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont(#3)}}}
+\newtheoremstyle{comment}{.6em}{.6em}{\normalfont}{\parindent}{\itshape}{.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont(#3)}}}
+\theoremstyle{statement}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}[section]
+\theoremstyle{comment}
+\newtheorem{remark}{Remark}[section]
+\newtheorem{exercise}{Exercise}[section]
+\newtheorem{trail}[exercise]{Trail}
+\newtheorem*{example}{Example}
+\newtheorem*{solution}{Solution}
+\newtheorem*{proofmap}{Proof map}
+\newtheorem*{route}{Route}
+\newtheorem*{reading}{Further reading}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont\topsep.6em\relax
+  \trivlist\item[\hskip\labelsep\hspace*{\parindent}\itshape#1\@addpunct{.}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\makeatother
+\numberwithin{equation}{section}
+
+\makeatletter\@beginparpenalty=10000\makeatother   % keep a list with the line above it
+\let\plainunderscore\_\renewcommand{\_}{\plainunderscore\allowbreak}  % let long code names break
+\setlist{topsep=.4em,itemsep=0pt,parsep=0pt,partopsep=0pt}
+\providecommand{\tightlist}{}
+\captionsetup{font={footnotesize,it},labelformat=empty}
+\newcommand{\codeFigure}[2]{\begin{figure}[htbp]\centering\includegraphics[width=.92\linewidth]{#1.pdf}\caption{#2}\end{figure}}
+\newcommand{\glossaryEntry}[2]{\noindent\hyperref[#2]{#1}\dotfill\pageref{#2}\par}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,upquote=true,breaklines=true,
+  showstringspaces=false,xleftmargin=\parindent,aboveskip=.8em,belowskip=.8em}
+
+% Numbered references from siam.csl
+\newcommand{\citeproctext}{}
+\newcommand{\citeproc}[2]{\hyperlink{#1}{#2}}
+\newlength{\csllabelwidth}\setlength{\csllabelwidth}{2.4em}
+\newenvironment{CSLReferences}[2]{\footnotesize\setlength{\parindent}{0pt}%
+  \renewcommand{\bibitem}[2][]{\par\addvspace{.3em}\hypertarget{##2}{}}}{\par}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth-\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLBlock}[1]{#1}
+\newcommand{\CSLIndent}[1]{#1}
+
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+$preamble$
+\title{\large\bfseries\MakeUppercase{$title$}}
+\author{\normalsize\scshape Aditya Dendukuri}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+{\makeatletter\@starttoc{toc}\makeatother}
+$body$
+\end{document}

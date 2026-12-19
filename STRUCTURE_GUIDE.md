@@ -1,6 +1,6 @@
 # Structural Authoring Guide
 
-The TeX files in `src/` are the canonical source. The notes should read as a
+The markdown files in `book/` are the canonical source. The notes should read as a
 step-by-step mathematical build, not as isolated facts.
 
 ## Expository Lineage

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US">
+  <!-- Follows siamplain.bst: numeric, sorted by author -->
+  <info>
+    <title>SIAM (siamplain)</title>
+    <id>siam-plain-local</id>
+    <updated>2026-12-19T00:00:00+00:00</updated>
+  </info>
+  <macro name="authors">
+    <names variable="author">
+      <name and="text" initialize-with=". " delimiter-precedes-last="contextual" font-variant="small-caps"/>
+      <substitute><names variable="editor"/></substitute>
+    </names>
+  </macro>
+  <macro name="year"><date variable="issued"><date-part name="year"/></date></macro>
+  <macro name="pages">
+    <group delimiter=" "><label variable="page" form="short"/><text variable="page"/></group>
+  </macro>
+  <macro name="link">
+    <choose>
+      <if variable="DOI"><text variable="DOI" prefix="https://doi.org/"/></if>
+      <else><text variable="URL"/></else>
+    </choose>
+  </macro>
+  <citation collapse="citation-number">
+    <sort><key variable="citation-number"/></sort>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <group delimiter=", ">
+        <text variable="citation-number"/>
+        <group delimiter=" "><label variable="locator" form="short"/><text variable="locator"/></group>
+      </group>
+    </layout>
+  </citation>
+  <bibliography second-field-align="flush" entry-spacing="0">
+    <sort><key macro="authors"/><key variable="issued"/><key variable="title"/></sort>
+    <layout suffix=".">
+      <text variable="citation-number" prefix="[" suffix="]"/>
+      <group delimiter=", ">
+        <text macro="authors"/>
+        <text variable="title" font-style="italic"/>
+        <choose>
+          <if type="article-journal">
+            <text variable="container-title"/>
+            <group delimiter=" ">
+              <text variable="volume"/>
+              <text macro="year" prefix="(" suffix=")"/>
+            </group>
+            <text macro="pages"/>
+          </if>
+          <else-if type="paper-conference chapter" match="any">
+            <text variable="container-title" prefix="in "/>
+            <text variable="publisher"/>
+            <text macro="year"/>
+            <text macro="pages"/>
+          </else-if>
+          <else>
+            <text variable="genre"/>
+            <text variable="number"/>
+            <text variable="publisher"/>
+            <text variable="publisher-place"/>
+            <text macro="year"/>
+          </else>
+        </choose>
+        <text macro="link"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>
