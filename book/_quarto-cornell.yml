@@ -5,18 +5,124 @@ project:
   output-dir: _site
 
 website:
-  search: false
+  search: true
+  page-navigation: true
+  repo-url: https://github.com/AdityaDendukuri/Scientific-Computing-Notes
+  repo-subdir: book
+  repo-actions: [edit, issue]
+  sidebar:
+    - style: floating
+      tools:
+        - icon: github
+          href: https://github.com/AdityaDendukuri/Scientific-Computing-Notes
+          text: Source on GitHub
+      contents:
+        - text: "Download PDF"
+          icon: file-earmark-pdf
+          href: https://github.com/AdityaDendukuri/Scientific-Computing-Notes/raw/main/main.pdf
+        - text: "Preface"
+          href: preface.md
+        - section: "Fundamentals"
+          contents:
+            - text: "1.1 Vectors, Coordinates, and Linear Maps"
+              href: vectors-and-matrices.md
+            - text: "1.2 Inner Products, Geometry, and Norms"
+              href: inner-products-and-norms.md
+            - text: "1.3 Matrix Norms and Condition Numbers"
+              href: matrix-norms.md
+            - text: "1.4 Floating Point Arithmetic"
+              href: floating-point.md
+            - text: "1.5 Quantifying Approximation Error"
+              href: error-analysis.md
+            - text: "1.6 Cost Models and Sparse Storage"
+              href: complexity.md
+            - text: "1.7 From Formulas to Efficient Code"
+              href: performance.md
+        - section: "Direct Methods for Linear Systems"
+          contents:
+            - text: "2.1 Linearity and Fundamental Subspaces"
+              href: linear-systems.md
+            - text: "2.2 Conditioning and Numerical Stability"
+              href: stability.md
+            - text: "2.3 LU Factorization"
+              href: lu.md
+            - text: "2.4 Symmetric Positive Definite Matrices"
+              href: positive-definite.md
+            - text: "2.5 Factorization Updates"
+              href: structured-solvers.md
+        - section: "Orthogonality and Least Squares"
+          contents:
+            - text: "3.1 Orthogonal Transformations and the QR Factorization"
+              href: orthogonal.md
+            - text: "3.2 Linear Least Squares"
+              href: least-squares.md
+        - section: "Eigenvalues and the SVD"
+          contents:
+            - text: "4.1 Eigenvalues, Invariant Subspaces, and Their Sensitivity"
+              href: eigenvalues.md
+            - text: "4.2 Vector Iterations and the QR Algorithm"
+              href: eigen-algorithms.md
+            - text: "4.3 The Singular Value Decomposition"
+              href: svd.md
+            - text: "4.4 Krylov Subspaces and the Arnoldi Process"
+              href: arnoldi.md
+            - text: "4.5 The Lanczos Algorithm"
+              href: lanczos.md
+        - section: "Interpolation and Integration"
+          contents:
+            - text: "5.1 Polynomial and Spline Interpolation"
+              href: interpolation.md
+            - text: "5.2 Numerical Quadrature"
+              href: quadrature.md
+            - text: "5.3 Fourier Analysis"
+              href: fourier.md
+        - section: "Sparse Systems and Iterative Methods"
+          contents:
+            - text: "6.1 Linear Operators and the Poisson Equation"
+              href: operators.md
+            - text: "6.2 Iterative Methods for Linear Systems"
+              href: iterative.md
+            - text: "6.3 Jacobi, Gauss–Seidel, and SOR Methods"
+              href: jacobi.md
+            - text: "6.4 The Conjugate Gradient Method"
+              href: conjugate-gradient.md
+            - text: "6.5 The Generalized Minimal Residual (GMRES) Method"
+              href: gmres.md
+            - text: "6.6 Multigrid Methods"
+              href: multigrid.md
+            - text: "6.7 Randomized Methods in Linear Algebra"
+              href: randomized.md
+        - section: "Ordinary Differential Equations"
+          contents:
+            - text: "7.1 Numerical Methods for Ordinary Differential Equations"
+              href: ode-methods.md
+        - section: "Applications"
+          contents:
+            - text: "8.1 Principal Component Analysis (PCA)"
+              href: pca.md
+            - text: "8.2 Spectral Graph Theory, Diffusion Maps, and Graph Laplacians"
+              href: graphs.md
+            - text: "8.3 Matrix Exponentials and Krylov Subspace Actions"
+              href: matrix-exponential.md
+            - text: "8.4 Markov Chains, Continuous Generators, and the CME"
+              href: markov.md
+            - text: "8.5 Koopman Theory, EDMD, and Continuous Generators"
+              href: koopman.md
+        - section: "Appendix: Notation"
+          contents:
+            - text: "9.1 Mathematical Notation and Proof Techniques"
+              href: math-notation.md
+            - text: "9.2 Mathematical and Computational Glossary"
+              href: concept-glossary.md
 
-crossref:
-  eq-prefix: ""
-
-# Plain static pages with margin labels; see style/cornell/cornell.css
 format:
   html:
-    minimal: true
-    theme: none
-    css: style/cornell/cornell.css
-    include-before-body: style/head.html
-    highlight-style: none
+    theme:
+      light: [flatly, style/cornell/colors.scss]
+      dark: darkly
+    css: style/cornell/web.css
+    highlight-style: github
+    code-copy: true
+    toc: true
+    toc-depth: 3
     number-sections: false
-    toc: false

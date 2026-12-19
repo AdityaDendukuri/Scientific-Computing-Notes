@@ -1,17 +1,18 @@
--- Cornell look: colored labels in the left margin, text on the right.
--- The web colors are in cornell.css, the PDF ones in notes-api.tex.
+-- Cornell look: colored callouts on the web, margin labels in the PDF.
 -- The PDF is built from a book's index.md: each listed chapter is set in place.
 local latex = FORMAT:match("latex") ~= nil
 local M = { numbering = "part", title_sep = "" }
 
--- PDF macro (notes-api.tex), short name used in labels and references
+-- callout type, PDF macro (notes-api.tex), short name used in references
 local looks = {
-  definition = { "addDef", "Def" }, theorem = { "addThm", "Thm" }, lemma = { "addLem", "Lem" },
-  corollary = { "addCor", "Cor" }, proposition = { "addProp", "Prop" }, conjecture = { "addConj", "Conj" },
-  claim = { "addClaim", "Claim" }, assumption = { "addAsm", "Asm" }, trail = { "addTrail", "Trail" },
-  exercise = { "addExcr", "Ex" }, remark = { "addRemark", "Remark" }, example = { "addExmpl" },
-  proof = { "addPrf" }, solution = { "addSol" }, proofmap = { "proofMap" },
-  reading = { "addReading" }, route = { "routeBox" },
+  definition = { "note", "addDef", "Def" }, theorem = { "note", "addThm", "Thm" },
+  lemma = { "note", "addLem", "Lem" }, corollary = { "note", "addCor", "Cor" },
+  proposition = { "note", "addProp", "Prop" }, conjecture = { "note", "addConj", "Conj" },
+  claim = { "note", "addClaim", "Claim" }, assumption = { "note", "addAsm", "Asm" },
+  trail = { "important", "addTrail", "Trail" }, example = { "note", "addExmpl" },
+  exercise = { "warning", "addExcr", "Ex" }, remark = { "tip", "addRemark", "Remark" },
+  proof = { "tip", "addPrf" }, solution = { "tip", "addSol" }, proofmap = { "tip", "proofMap" },
+  reading = { "note", "addReading" }, route = { "note", "routeBox" },
 }
 local titled = { definition = 1, theorem = 1, lemma = 1, corollary = 1, proposition = 1,
   conjecture = 1, claim = 1, assumption = 1, trail = 1 }
@@ -20,26 +21,24 @@ local function raw(s) return pandoc.RawInline("latex", s) end
 local function text_like(b) return b and (b.t == "Para" or b.t == "Plain") end
 
 local function web_env(e)
-  local kind, b = e.env.kind, e.blocks
-  local word = kind == "reading" and "Read" or looks[kind][2] or e.env.label
-  local label = pandoc.Inlines({ pandoc.Str(word .. (e.number and "\u{a0}" .. e.number or "")) })
-  -- Raw, so that Quarto's own theorem handling does not pick the id up.
-  if e.id ~= "" then label:insert(1, pandoc.RawInline("html", '<span id="' .. e.id .. '"></span>')) end
-  if e.of then label:insert(pandoc.Span({}, { class = "env-of", of = e.of })) end
-
-  local lead = pandoc.Inlines({})
-  local function add(x) lead:insert(pandoc.Span({ pandoc.Strong(x) }, { class = "env-lead" })); lead:insert(pandoc.Space()) end
-  if kind == "reading" then add("Further reading.") end
-  if e.role then add(e.role .. ".") end
-  if e.name then add(pandoc.Inlines({ pandoc.Str("(") }) .. e.name .. { pandoc.Str(")") }) end
-  if text_like(b[1]) then b[1] = pandoc.Para(lead .. b[1].content)
-  elseif #lead > 0 then b:insert(1, pandoc.Para(lead)) end
-  b:insert(1, pandoc.Div({ pandoc.Plain(label) }, { class = "env-label" }))
-  return pandoc.Div(b, { class = "env env-" .. kind })
+  local h = pandoc.Inlines({ pandoc.Str(e.env.label .. (e.number and "\u{a0}" .. e.number or "")) })
+  if e.of then h:insert(pandoc.Span({}, { class = "env-of", of = e.of })) end
+  if e.name then h:extend({ pandoc.Str(":"), pandoc.Space() }); h:extend(e.name) end
+  if e.role then
+    local lead = pandoc.Inlines({ pandoc.Strong(e.role .. "."), pandoc.Space() })
+    if text_like(e.blocks[1]) then e.blocks[1].content = lead .. e.blocks[1].content
+    else e.blocks:insert(1, pandoc.Para(lead)) end
+  end
+  e.blocks:insert(1, pandoc.Header(2, h))
+  local at = { class = "callout-" .. looks[e.env.kind][1], icon = "false" }
+  if e.env.qed then at.collapse = "true" end
+  local out = pandoc.Blocks({ pandoc.Div(e.blocks, at) })
+  if e.id ~= "" then out:insert(1, pandoc.RawBlock("html", '<span id="' .. e.id .. '"></span>')) end
+  return out
 end
 
 local function pdf_env(e)
-  local b, h = e.blocks, pandoc.Inlines({ raw("\\" .. looks[e.env.kind][1] .. "{") })
+  local b, h = e.blocks, pandoc.Inlines({ raw("\\" .. looks[e.env.kind][2] .. "{") })
   if titled[e.env.kind] then h:extend(e.name or {}); h:insert(raw("}{")) end
   if e.role then h:insert(raw("\\ex" .. e.role .. " ")) end
   if e.name and not titled[e.env.kind] then
@@ -54,7 +53,7 @@ end
 M.env = latex and pdf_env or web_env
 
 function M.ref(id, r, bare, file)
-  local word = looks[r.env.kind][2] or r.env.label
+  local word = looks[r.env.kind][3] or r.env.label
   if latex then return raw((bare and "" or word .. "~") .. "\\ref{" .. id .. "}") end
   return pandoc.Link(not r.number and word or bare and r.number or word .. "\u{a0}" .. r.number, file .. "#" .. id, "", { class = "quarto-xref" })
 end
