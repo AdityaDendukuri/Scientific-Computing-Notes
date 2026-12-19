@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2.3 LU Factorization – Scientific Computing</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./positive-definite.html" rel="next">
+<link href="./stability.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fd63d5fa3416aec78c1f5c42c3b92bf4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-cde38269d7e6924453a24df2ba2befc2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-fd63d5fa3416aec78c1f5c42c3b92bf4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="style/cornell/web.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./linear-systems.html">Direct Methods for Linear Systems</a></li><li class="breadcrumb-item"><a href="./lu.html">2.3 LU Factorization</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Scientific Computing</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes" title="Source on GitHub" class="quarto-navigation-tool px-1" aria-label="Source on GitHub"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/raw/main/main.pdf" class="sidebar-item-text sidebar-link"><i class="bi bi-file-earmark-pdf" role="img">
+</i> 
+ <span class="menu-text">Download PDF</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Fundamentals</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./vectors-and-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.1 Vectors, Coordinates, and Linear Maps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./inner-products-and-norms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.2 Inner Products, Geometry, and Norms</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix-norms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.3 Matrix Norms and Condition Numbers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./floating-point.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.4 Floating Point Arithmetic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./error-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.5 Quantifying Approximation Error</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.6 Cost Models and Sparse Storage</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./performance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.7 From Formulas to Efficient Code</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Direct Methods for Linear Systems</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./linear-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Linearity and Fundamental Subspaces</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./stability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2 Conditioning and Numerical Stability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lu.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2.3 LU Factorization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./positive-definite.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.4 Symmetric Positive Definite Matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./structured-solvers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.5 Factorization Updates</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Orthogonality and Least Squares</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./orthogonal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3.1 Orthogonal Transformations and the QR Factorization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./least-squares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3.2 Linear Least Squares</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Eigenvalues and the SVD</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./eigenvalues.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.1 Eigenvalues, Invariant Subspaces, and Their Sensitivity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./eigen-algorithms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.2 Vector Iterations and the QR Algorithm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./svd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.3 The Singular Value Decomposition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./arnoldi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.4 Krylov Subspaces and the Arnoldi Process</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lanczos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.5 The Lanczos Algorithm</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Interpolation and Integration</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.1 Polynomial and Spline Interpolation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./quadrature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.2 Numerical Quadrature</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.3 Fourier Analysis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Sparse Systems and Iterative Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./operators.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.1 Linear Operators and the Poisson Equation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./iterative.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.2 Iterative Methods for Linear Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./jacobi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.3 Jacobi, Gauss–Seidel, and SOR Methods</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conjugate-gradient.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.4 The Conjugate Gradient Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gmres.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.5 The Generalized Minimal Residual (GMRES) Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multigrid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.6 Multigrid Methods</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./randomized.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.7 Randomized Methods in Linear Algebra</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Ordinary Differential Equations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ode-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7.1 Numerical Methods for Ordinary Differential Equations</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.1 Principal Component Analysis (PCA)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.2 Spectral Graph Theory, Diffusion Maps, and Graph Laplacians</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix-exponential.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.3 Matrix Exponentials and Krylov Subspace Actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./markov.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.4 Markov Chains, Continuous Generators, and the CME</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./koopman.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.5 Koopman Theory, EDMD, and Continuous Generators</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendix: Notation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./math-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9.1 Mathematical Notation and Proof Techniques</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./concept-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9.2 Mathematical and Computational Glossary</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#gaussian-elimination" id="toc-gaussian-elimination" class="nav-link active" data-scroll-target="#gaussian-elimination"><span class="header-section-number">2.3.1</span> Gaussian Elimination</a></li>
+  <li><a href="#triangular-solves-and-computational-complexity" id="toc-triangular-solves-and-computational-complexity" class="nav-link" data-scroll-target="#triangular-solves-and-computational-complexity"><span class="header-section-number">2.3.2</span> Triangular Solves and Computational Complexity</a></li>
+  <li><a href="#partial-pivoting-and-the-growth-factor" id="toc-partial-pivoting-and-the-growth-factor" class="nav-link" data-scroll-target="#partial-pivoting-and-the-growth-factor"><span class="header-section-number">2.3.3</span> Partial Pivoting and the Growth Factor</a></li>
+  <li><a href="#iterative-refinement" id="toc-iterative-refinement" class="nav-link" data-scroll-target="#iterative-refinement"><span class="header-section-number">2.3.4</span> Iterative Refinement</a></li>
+  <li><a href="#julia-reusing-the-factors" id="toc-julia-reusing-the-factors" class="nav-link" data-scroll-target="#julia-reusing-the-factors"><span class="header-section-number">2.3.5</span> Julia: Reusing the Factors</a></li>
+  <li><a href="#further-exercises" id="toc-further-exercises" class="nav-link" data-scroll-target="#further-exercises"><span class="header-section-number">2.3.6</span> Further Exercises</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/edit/main/book/lu.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<div hidden="" class="macros"><span class="math inline">\gdef\fR{\mathbb{R}}</span><span class="math inline">\gdef\fC{\mathbb{C}}</span><span class="math inline">\gdef\fZ{\mathbb{Z}}</span><span class="math inline">\gdef\fN{\mathbb{N}}</span><span class="math inline">\gdef\fQ{\mathbb{Q}}</span><span class="math inline">\gdef\fF{\mathbb{F}}</span><span class="math inline">\gdef\ba{\boldsymbol{a}}</span><span class="math inline">\gdef\bb{\boldsymbol{b}}</span><span class="math inline">\gdef\bc{\boldsymbol{c}}</span><span class="math inline">\gdef\bd{\boldsymbol{d}}</span><span class="math inline">\gdef\be{\boldsymbol{e}}</span><span class="math inline">\gdef\bg{\boldsymbol{g}}</span><span class="math inline">\gdef\bh{\boldsymbol{h}}</span><span class="math inline">\gdef\bi{\boldsymbol{i}}</span><span class="math inline">\gdef\bj{\boldsymbol{j}}</span><span class="math inline">\gdef\bk{\boldsymbol{k}}</span><span class="math inline">\gdef\bl{\boldsymbol{l}}</span><span class="math inline">\gdef\bn{\boldsymbol{n}}</span><span class="math inline">\gdef\bo{\boldsymbol{o}}</span><span class="math inline">\gdef\bp{\boldsymbol{p}}</span><span class="math inline">\gdef\bq{\boldsymbol{q}}</span><span class="math inline">\gdef\br{\boldsymbol{r}}</span><span class="math inline">\gdef\bs{\boldsymbol{s}}</span><span class="math inline">\gdef\bt{\boldsymbol{t}}</span><span class="math inline">\gdef\bu{\boldsymbol{u}}</span><span class="math inline">\gdef\bv{\boldsymbol{v}}</span><span class="math inline">\gdef\bw{\boldsymbol{w}}</span><span class="math inline">\gdef\bx{\boldsymbol{x}}</span><span class="math inline">\gdef\by{\boldsymbol{y}}</span><span class="math inline">\gdef\bz{\boldsymbol{z}}</span><span class="math inline">\gdef\bff{\boldsymbol{f}}</span><span class="math inline">\gdef\bmm{\boldsymbol{m}}</span><span class="math inline">\gdef\bell{\boldsymbol{\ell}}</span><span class="math inline">\gdef\bzero{\mathbf{0}}</span><span class="math inline">\gdef\bone{\mathbf{1}}</span><span class="math inline">\gdef\bA{\mathbf{A}}</span><span class="math inline">\gdef\bB{\mathbf{B}}</span><span class="math inline">\gdef\bC{\mathbf{C}}</span><span class="math inline">\gdef\bD{\mathbf{D}}</span><span class="math inline">\gdef\bE{\mathbf{E}}</span><span class="math inline">\gdef\bF{\mathbf{F}}</span><span class="math inline">\gdef\bG{\mathbf{G}}</span><span class="math inline">\gdef\bH{\mathbf{H}}</span><span class="math inline">\gdef\bI{\mathbf{I}}</span><span class="math inline">\gdef\bJ{\mathbf{J}}</span><span class="math inline">\gdef\bK{\mathbf{K}}</span><span class="math inline">\gdef\bL{\mathbf{L}}</span><span class="math inline">\gdef\bM{\mathbf{M}}</span><span class="math inline">\gdef\bN{\mathbf{N}}</span><span class="math inline">\gdef\bO{\mathbf{O}}</span><span class="math inline">\gdef\bP{\mathbf{P}}</span><span class="math inline">\gdef\bQ{\mathbf{Q}}</span><span class="math inline">\gdef\bR{\mathbf{R}}</span><span class="math inline">\gdef\bS{\mathbf{S}}</span><span class="math inline">\gdef\bT{\mathbf{T}}</span><span class="math inline">\gdef\bU{\mathbf{U}}</span><span class="math inline">\gdef\bV{\mathbf{V}}</span><span class="math inline">\gdef\bW{\mathbf{W}}</span><span class="math inline">\gdef\bX{\mathbf{X}}</span><span class="math inline">\gdef\bY{\mathbf{Y}}</span><span class="math inline">\gdef\bZ{\mathbf{Z}}</span><span class="math inline">\gdef\balpha{\boldsymbol{\alpha}}</span><span class="math inline">\gdef\bbeta{\boldsymbol{\beta}}</span><span class="math inline">\gdef\bgamma{\boldsymbol{\gamma}}</span><span class="math inline">\gdef\bdelta{\boldsymbol{\delta}}</span><span class="math inline">\gdef\bepsilon{\boldsymbol{\varepsilon}}</span><span class="math inline">\gdef\bzeta{\boldsymbol{\zeta}}</span><span class="math inline">\gdef\btheta{\boldsymbol{\theta}}</span><span class="math inline">\gdef\bkappa{\boldsymbol{\kappa}}</span><span class="math inline">\gdef\blambda{\boldsymbol{\lambda}}</span><span class="math inline">\gdef\bmu{\boldsymbol{\mu}}</span><span class="math inline">\gdef\bnu{\boldsymbol{\nu}}</span><span class="math inline">\gdef\bxi{\boldsymbol{\xi}}</span><span class="math inline">\gdef\bpi{\boldsymbol{\pi}}</span><span class="math inline">\gdef\brho{\boldsymbol{\rho}}</span><span class="math inline">\gdef\btau{\boldsymbol{\tau}}</span><span class="math inline">\gdef\bphi{\boldsymbol{\phi}}</span><span class="math inline">\gdef\bvarphi{\boldsymbol{\varphi}}</span><span class="math inline">\gdef\bchi{\boldsymbol{\chi}}</span><span class="math inline">\gdef\bpsi{\boldsymbol{\psi}}</span><span class="math inline">\gdef\bomega{\boldsymbol{\omega}}</span><span class="math inline">\gdef\bfeta{\boldsymbol{\eta}}</span><span class="math inline">\gdef\bsig{\boldsymbol{\sigma}}</span><span class="math inline">\gdef\bsigma{\mathbf{\Sigma}}</span><span class="math inline">\gdef\bGamma{\mathbf{\Gamma}}</span><span class="math inline">\gdef\bDelta{\mathbf{\Delta}}</span><span class="math inline">\gdef\bTheta{\mathbf{\Theta}}</span><span class="math inline">\gdef\bLambda{\mathbf{\Lambda}}</span><span class="math inline">\gdef\bXi{\mathbf{\Xi}}</span><span class="math inline">\gdef\bPi{\mathbf{\Pi}}</span><span class="math inline">\gdef\bSigma{\mathbf{\Sigma}}</span><span class="math inline">\gdef\bPhi{\mathbf{\Phi}}</span><span class="math inline">\gdef\bPsi{\mathbf{\Psi}}</span><span class="math inline">\gdef\bOmega{\mathbf{\Omega}}</span><span class="math inline">\gdef\bm{\boldsymbol}</span><span class="math inline">\gdef\calA{\mathcal{A}}</span><span class="math inline">\gdef\calB{\mathcal{B}}</span><span class="math inline">\gdef\calC{\mathcal{C}}</span><span class="math inline">\gdef\calD{\mathcal{D}}</span><span class="math inline">\gdef\calE{\mathcal{E}}</span><span class="math inline">\gdef\calF{\mathcal{F}}</span><span class="math inline">\gdef\calG{\mathcal{G}}</span><span class="math inline">\gdef\calH{\mathcal{H}}</span><span class="math inline">\gdef\calI{\mathcal{I}}</span><span class="math inline">\gdef\calJ{\mathcal{J}}</span><span class="math inline">\gdef\calK{\mathcal{K}}</span><span class="math inline">\gdef\calL{\mathcal{L}}</span><span class="math inline">\gdef\calM{\mathcal{M}}</span><span class="math inline">\gdef\calN{\mathcal{N}}</span><span class="math inline">\gdef\calO{\mathcal{O}}</span><span class="math inline">\gdef\calP{\mathcal{P}}</span><span class="math inline">\gdef\calQ{\mathcal{Q}}</span><span class="math inline">\gdef\calR{\mathcal{R}}</span><span class="math inline">\gdef\calS{\mathcal{S}}</span><span class="math inline">\gdef\calT{\mathcal{T}}</span><span class="math inline">\gdef\calU{\mathcal{U}}</span><span class="math inline">\gdef\calV{\mathcal{V}}</span><span class="math inline">\gdef\calW{\mathcal{W}}</span><span class="math inline">\gdef\calX{\mathcal{X}}</span><span class="math inline">\gdef\calY{\mathcal{Y}}</span><span class="math inline">\gdef\calZ{\mathcal{Z}}</span><span class="math inline">\gdef\abs#1{\left|#1\right|}</span><span class="math inline">\gdef\norm#1{\left\|#1\right\|}</span><span class="math inline">\gdef\normp#1#2{\left\|#1\right\|_{#2}}</span><span class="math inline">\gdef\normF#1{\left\|#1\right\|_{F}}</span><span class="math inline">\gdef\inner#1#2{\left\langle #1,\,#2\right\rangle}</span><span class="math inline">\gdef\paren#1{\left(#1\right)}</span><span class="math inline">\gdef\brak#1{\left[#1\right]}</span><span class="math inline">\gdef\ceil#1{\left\lceil #1\right\rceil}</span><span class="math inline">\gdef\floor#1{\left\lfloor #1\right\rfloor}</span><span class="math inline">\gdef\set#1{\left\{#1\right\}}</span><span class="math inline">\gdef\setst#1#2{\left\{#1 \;\middle|\; #2\right\}}</span><span class="math inline">\gdef\defeq{\mathrel{:=}}</span><span class="math inline">\gdef\eqdef{\mathrel{=:}}</span><span class="math inline">\gdef\tp{^{\top}}</span><span class="math inline">\gdef\ctp{^{*}}</span><span class="math inline">\gdef\inv{^{-1}}</span><span class="math inline">\gdef\invtp{^{-\top}}</span><span class="math inline">\gdef\pinv{^{\dagger}}</span><span class="math inline">\gdef\orth{^{\perp}}</span><span class="math inline">\gdef\rank{\operatorname{rank}}</span><span class="math inline">\gdef\tr{\operatorname{tr}}</span><span class="math inline">\gdef\diag{\operatorname{diag}}</span><span class="math inline">\gdef\spn{\operatorname{span}}</span><span class="math inline">\gdef\range{\operatorname{range}}</span><span class="math inline">\gdef\nullsp{\operatorname{null}}</span><span class="math inline">\gdef\cond{\operatorname{cond}}</span><span class="math inline">\gdef\vect{\operatorname{vec}}</span><span class="math inline">\gdef\nnz{\operatorname{nnz}}</span><span class="math inline">\gdef\sgn{\operatorname{sgn}}</span><span class="math inline">\gdef\proj{\operatorname{proj}}</span><span class="math inline">\gdef\kron{\otimes}</span><span class="math inline">\gdef\had{\odot}</span><span class="math inline">\gdef\dirsum{\oplus}</span><span class="math inline">\gdef\krylov#1#2#3{\mathcal{K}_{#1}\left(#2,\,#3\right)}</span><span class="math inline">\gdef\bmat#1{\begin{bmatrix} #1 \end{bmatrix}}</span><span class="math inline">\gdef\pmat#1{\begin{pmatrix} #1 \end{pmatrix}}</span><span class="math inline">\gdef\printmatsq#1{\begin{pmatrix} #1_{11} &amp; \cdots &amp; #1_{1n} \\ \vdots &amp; \ddots &amp; \vdots \\ #1_{n1} &amp; \cdots &amp; #1_{nn} \end{pmatrix}}</span><span class="math inline">\gdef\printmat#1{\begin{pmatrix} #1_{11} &amp; \cdots &amp; #1_{1n} \\ \vdots &amp; \ddots &amp; \vdots \\ #1_{m1} &amp; \cdots &amp; #1_{mn} \end{pmatrix}}</span><span class="math inline">\gdef\printrowvec#1{\begin{pmatrix} #1_1 &amp; \cdots &amp; #1_n \end{pmatrix}}</span><span class="math inline">\gdef\printcolvec#1{\begin{pmatrix} #1_1 \\ \vdots \\ #1_n \end{pmatrix}}</span><span class="math inline">\gdef\printmatrow#1{\begin{pmatrix} \cdots &amp; \boldsymbol{#1}_1 &amp; \cdots \\ &amp; \vdots &amp; \\ \cdots &amp; \boldsymbol{#1}_n &amp; \cdots \end{pmatrix}}</span><span class="math inline">\gdef\printmatcol#1{\begin{pmatrix} \vdots &amp; &amp; \vdots \\ \boldsymbol{#1}_1 &amp; \cdots &amp; \boldsymbol{#1}_n \\ \vdots &amp; &amp; \vdots \end{pmatrix}}</span><span class="math inline">\gdef\argmin{\operatorname*{arg\,min}}</span><span class="math inline">\gdef\argmax{\operatorname*{arg\,max}}</span><span class="math inline">\gdef\dd{\mathop{}\!\mathrm{d}}</span><span class="math inline">\gdef\dv#1#2{\frac{\mathrm{d} #1}{\mathrm{d} #2}}</span><span class="math inline">\gdef\dvn#1#2#3{\frac{\mathrm{d}^{#3} #1}{\mathrm{d} #2^{#3}}}</span><span class="math inline">\gdef\pdv#1#2{\frac{\partial #1}{\partial #2}}</span><span class="math inline">\gdef\pdvn#1#2#3{\frac{\partial^{#3} #1}{\partial #2^{#3}}}</span><span class="math inline">\gdef\grad{\nabla}</span><span class="math inline">\gdef\divg{\nabla\cdot}</span><span class="math inline">\gdef\curl{\nabla\times}</span><span class="math inline">\gdef\lap{\Delta}</span><span class="math inline">\gdef\evalat#1#2{\left.#1\right|_{#2}}</span><span class="math inline">\gdef\supp{\operatorname{supp}}</span><span class="math inline">\gdef\dom{\operatorname{dom}}</span><span class="math inline">\gdef\dist{\operatorname{dist}}</span><span class="math inline">\gdef\conv{\operatorname{conv}}</span><span class="math inline">\gdef\E{\mathbb{E}}</span><span class="math inline">\gdef\Prob{\mathbb{P}}</span><span class="math inline">\gdef\Var{\operatorname{Var}}</span><span class="math inline">\gdef\Cov{\operatorname{Cov}}</span><span class="math inline">\gdef\given{\,\middle|\,}</span><span class="math inline">\gdef\indic#1{\mathbf{1}_{#1}}</span><span class="math inline">\gdef\normal{\mathcal{N}}</span><span class="math inline">\gdef\iid{\overset{\mathrm{iid}}{\sim}}</span><span class="math inline">\gdef\bigO#1{\mathcal{O}\left(#1\right)}</span><span class="math inline">\gdef\littleo#1{o\left(#1\right)}</span><span class="math inline">\gdef\fl{\operatorname{fl}}</span><span class="math inline">\gdef\epsmach{\varepsilon_{\mathrm{mach}}}</span><span class="math inline">\gdef\relerr#1#2{\frac{\left\|#1 - #2\right\|}{\left\|#2\right\|}}</span></div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./linear-systems.html">Direct Methods for Linear Systems</a></li><li class="breadcrumb-item"><a href="./lu.html">2.3 LU Factorization</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">2.3 LU Factorization</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The algebraic construction of triangular factors also exposes the central numerical difficulty: a small pivot can produce large multipliers and amplify rounding error, so practical elimination interchanges rows. We study the factorization first, then examine what pivoting controls and what rounding errors remain.</p>
+<section id="gaussian-elimination" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">2.3.1</span> Gaussian Elimination</h1>
+<p>A triangular system can be solved one unknown at a time. In an upper triangular system <span class="math inline">\bU\bx = \by{,}</span> the final equation contains only <span class="math inline">x_n{.}</span> Once <span class="math inline">x_n</span> is known, the preceding equation contains only <span class="math inline">x_{n-1}{,}</span> and backward substitution continues until all components are resolved. Gaussian elimination systematically transforms a general system into this upper triangular form by subtracting multiples of each row from the rows beneath it, and recording those multipliers separates the expensive matrix factorization from the cheaper solve for each right-hand side.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Consider the coefficient matrix <span class="math display">
+\bA=\begin{pmatrix}2&amp;1&amp;1\\4&amp;3&amp;3\\2&amp;2&amp;3\end{pmatrix}.
+</span> Subtracting twice the first row from the second and once the first row from the third produces <span class="math display">
+\begin{pmatrix}2&amp;1&amp;1\\0&amp;1&amp;1\\0&amp;1&amp;2\end{pmatrix}.
+</span> The first column now has the zeros needed for an upper triangular matrix. One more row subtraction completes elimination. To solve a system, we apply each subtraction to the right-hand side as well. To reuse the calculation, we store the multipliers instead.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;2.7
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> Complete this elimination. Collect the multipliers in the positions below the diagonal of a matrix <span class="math inline">\bL</span> with diagonal entries one, and call the final upper triangular matrix <span class="math inline">\bU{.}</span> Multiply the two factors to verify <span class="math inline">\bA=\bL\bU{.}</span> Why must <span class="math inline">\bL</span> record the multipliers with their original signs rather than the minus signs used in the row subtractions?</p>
+</div>
+</div>
+<span id="def-lu"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;2.6: LU Factorization
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA \in \fR^{n \times n}{.}</span> An LU factorization of <span class="math inline">\bA</span> is a decomposition <span class="math display">
+\bA = \bL\bU,
+</span> where <span class="math inline">\bL \in \fR^{n \times n}</span> is unit lower triangular (<span class="math inline">\ell_{ii} = 1</span> and <span class="math inline">\ell_{ij} = 0</span> for <span class="math inline">j &gt; i{)}</span> and <span class="math inline">\bU \in \fR^{n \times n}</span> is upper triangular (<span class="math inline">u_{ij} = 0</span> for <span class="math inline">i &gt; j{)}{.}</span></p>
+</div>
+</div>
+<span id="lem-unit-lower-triangular-group"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Lemma&nbsp;2.11: Unit Lower Triangular Matrices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bL, \bL_1, \bL_2 \in \fR^{n \times n}</span> be unit lower triangular matrices. Then:</p>
+<ol type="1">
+<li><p>The product <span class="math inline">\bL_1\bL_2</span> is unit lower triangular.</p></li>
+<li><p><span class="math inline">\bL</span> is nonsingular, and its inverse <span class="math inline">\bL^{-1}</span> is unit lower triangular.</p></li>
+<li><p><span class="math inline">\det(\bL) = 1{.}</span></p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><p>For <span class="math inline">i &lt; j{,}</span> every term in <span class="math inline">(\bL_1\bL_2)_{ij} = \sum_{k=1}^n (\bL_1)_{ik}(\bL_2)_{kj}</span> vanishes since either <span class="math inline">k &gt; i</span> or <span class="math inline">k \leq i &lt; j{.}</span> For <span class="math inline">i = j{,}</span> only <span class="math inline">k = i</span> survives, giving <span class="math inline">(\bL_1\bL_2)_{ii} = 1{.}</span></p></li>
+<li><p>By <a href="./vectors-and-matrices.html#def-determinant-recap" class="quarto-xref">Def&nbsp;1.13</a>, <span class="math inline">\det(\bL) = \prod_{i=1}^n 1 = 1 \neq 0{,}</span> proving (3) and nonsingularity.</p></li>
+<li><p>Column <span class="math inline">j</span> of <span class="math inline">\bL^{-1}</span> solves <span class="math inline">\bL\bx_j = \be_j{.}</span> Inducting on <span class="math inline">i</span> from <span class="math inline">1</span> to <span class="math inline">j{,}</span> <span class="math inline">x_{ij} = -\sum_{k=1}^{i-1}\ell_{ik}x_{kj} = 0</span> for <span class="math inline">i &lt; j{,}</span> and <span class="math inline">x_{jj} = 1 - \sum_{k=1}^{j-1}\ell_{jk}x_{kj} = 1{.}</span></p></li>
+</ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;2.8
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> Let <span class="math display">
+\bL_1 = \begin{pmatrix} 1 &amp; 0 &amp; 0 \\ 2 &amp; 1 &amp; 0 \\ -1 &amp; 3 &amp; 1 \end{pmatrix},
+    \qquad
+    \bL_2 = \begin{pmatrix} 1 &amp; 0 &amp; 0 \\ -2 &amp; 1 &amp; 0 \\ 4 &amp; -1 &amp; 1 \end{pmatrix}.
+</span> Compute <span class="math inline">\bL_1\bL_2</span> and <span class="math inline">\bL_1^{-1}</span> directly, verifying each property in <a href="#lem-unit-lower-triangular-group" class="quarto-xref">Lem&nbsp;2.11</a>.</p>
+</div>
+</div>
+<span id="thm-elimination-matrices"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;2.12: Elimination Matrices and the Structure of L
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA^{(0)} = \bA{.}</span> At step <span class="math inline">k</span> of Gaussian elimination, assuming the pivot entry <span class="math inline">a_{kk}^{(k-1)} \neq 0{,}</span> the subdiagonal entries in column <span class="math inline">k</span> are annihilated by applying the elementary elimination matrix <span class="math display">
+\bM_k = \bI - \boldsymbol{\ell}_k \be_k^T,
+</span> where <span class="math inline">\boldsymbol{\ell}_k = (0, \dots, 0, \ell_{k+1,k}, \dots, \ell_{n,k})^T</span> contains the multipliers <span class="math inline">\ell_{ik} = a_{ik}^{(k-1)} / a_{kk}^{(k-1)}{.}</span> After <span class="math inline">n-1</span> elimination steps, the upper triangular factor is <span class="math inline">\bU = \bM_{n-1} \dots \bM_1 \bA{.}</span> The lower triangular factor is the inverse of the accumulated elimination operations: <span class="math display">
+\bL = \bM_1^{-1} \bM_2^{-1} \dots \bM_{n-1}^{-1} = \bI + \sum_{k=1}^{n-1} \boldsymbol{\ell}_k \be_k^T.
+</span> Consequently, the entries of <span class="math inline">\bL</span> strictly below the main diagonal are precisely the multipliers computed during Gaussian elimination.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Left multiplication by <span class="math inline">\bM_k = \bI - \boldsymbol{\ell}_k \be_k^T</span> fixes rows <span class="math inline">1,\dots,k</span> and subtracts <span class="math inline">\ell_{ik}</span> times row <span class="math inline">k</span> from each row <span class="math inline">i&gt;k{.}</span> Inducting on <span class="math inline">k{:}</span> if <span class="math inline">\bA^{(k-1)}</span> vanishes below the diagonal in columns <span class="math inline">1,\dots,k-1{,}</span> then row <span class="math inline">k</span> vanishes there too, so <span class="math inline">\bA^{(k)} = \bM_k\bA^{(k-1)}</span> preserves those zeros and annihilates column <span class="math inline">k</span> below the diagonal (<span class="math inline">a_{ik}^{(k-1)} - \ell_{ik}a_{kk}^{(k-1)} = 0{)}{.}</span> Hence <span class="math inline">\bU = \bA^{(n-1)} = \bM_{n-1}\cdots\bM_1\bA</span> is upper triangular.</p>
+<p>Since the first <span class="math inline">k</span> entries of <span class="math inline">\boldsymbol{\ell}_k</span> vanish, <span class="math inline">\be_k^T\boldsymbol{\ell}_k = 0</span> and (in either order) <span class="math display">
+(\bI - \boldsymbol{\ell}_k \be_k^T)(\bI + \boldsymbol{\ell}_k \be_k^T) = \bI - \boldsymbol{\ell}_k (\be_k^T \boldsymbol{\ell}_k) \be_k^T = \bI,
+</span> so <span class="math inline">\bM_k^{-1} = \bI + \boldsymbol{\ell}_k \be_k^T{.}</span> Likewise, for <span class="math inline">j &lt; k{,}</span> <span class="math inline">\be_j^T \boldsymbol{\ell}_k = 0{,}</span> so multiplying <span class="math inline">\bI + \sum_{j=1}^{k-1} \boldsymbol{\ell}_j \be_j^T</span> on the right by <span class="math inline">\bI + \boldsymbol{\ell}_k \be_k^T</span> kills every cross term <span class="math inline">\boldsymbol{\ell}_j(\be_j^T\boldsymbol{\ell}_k)\be_k^T{.}</span> By induction on <span class="math inline">k{,}</span> <span class="math display">
+\bL = \bM_1^{-1}\cdots\bM_{n-1}^{-1} = \bI + \sum_{k=1}^{n-1} \boldsymbol{\ell}_k \be_k^T,
+</span> and left-multiplying <span class="math inline">\bU = \bM_{n-1}\cdots\bM_1\bA</span> by <span class="math inline">\bL</span> gives <span class="math inline">\bA = \bL\bU{.}</span></p>
+</div>
+</div>
+</div>
+<span id="thm-lu-existence"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;2.13: Existence and Uniqueness of the LU Factorization
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A matrix <span class="math inline">\bA \in \fR^{n \times n}</span> has a unique LU factorization with unit lower triangular <span class="math inline">\bL</span> and nonsingular upper triangular <span class="math inline">\bU</span> if and only if every leading <span class="math inline">k \times k</span> principal submatrix <span class="math inline">\bA_k</span> (formed by the first <span class="math inline">k</span> rows and first <span class="math inline">k</span> columns of <span class="math inline">\bA{)}</span> is nonsingular for each <span class="math inline">k = 1, \dots, n{.}</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof map
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Induct on <span class="math inline">n</span> via block partitioning of <span class="math inline">\bA=\bL\bU</span> and <span class="math inline">\det(\bA)=\det(\bA_{n-1})u_{nn}</span> for sufficiency and uniqueness; partition after row/column <span class="math inline">k</span> for necessity.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><em>Sufficiency and uniqueness.</em> Induct on <span class="math inline">n</span> (for <span class="math inline">n=1{,}</span> <span class="math inline">a_{11}\neq 0</span> uniquely gives <span class="math inline">\bL=(1){,}</span> <span class="math inline">\bU=(a_{11}){)}{.}</span> For <span class="math inline">n&gt;1{,}</span> partition <span class="math display">
+\bA = \begin{pmatrix} \bA_{n-1} &amp; \bc \\ \bd^T &amp; a_{nn} \end{pmatrix}, \qquad
+    \bL = \begin{pmatrix} \bL_{n-1} &amp; \bzero \\ \boldsymbol{\ell}^T &amp; 1 \end{pmatrix}, \qquad
+    \bU = \begin{pmatrix} \bU_{n-1} &amp; \bu \\ \bzero^T &amp; u_{nn} \end{pmatrix},
+</span> where <span class="math inline">\bA_{n-1}</span> inherits nonsingularity of all its leading principal submatrices and <span class="math inline">\det(\bU)=\det(\bU_{n-1})u_{nn}\neq 0</span> requires <span class="math inline">\bU_{n-1}</span> nonsingular. Equating blocks in <span class="math inline">\bA=\bL\bU</span> yields <span class="math display">
+\bA_{n-1} = \bL_{n-1}\bU_{n-1}, \qquad
+    \bL_{n-1}\bu = \bc, \qquad
+    \boldsymbol{\ell}^T \bU_{n-1} = \bd^T, \qquad
+    \boldsymbol{\ell}^T\bu + u_{nn} = a_{nn}.
+</span> By the induction hypothesis, <span class="math inline">(\bL_{n-1},\bU_{n-1})</span> is uniquely determined with <span class="math inline">\bL_{n-1}</span> invertible (<a href="#lem-unit-lower-triangular-group" class="quarto-xref">Lem&nbsp;2.11</a>) and <span class="math inline">\bU_{n-1}</span> nonsingular; the remaining equations then uniquely determine <span class="math inline">\bu=\bL_{n-1}^{-1}\bc{,}</span> <span class="math inline">\boldsymbol{\ell}^T=\bd^T\bU_{n-1}^{-1}{,}</span> and <span class="math inline">u_{nn}=a_{nn}-\boldsymbol{\ell}^T\bu{.}</span> By <a href="./vectors-and-matrices.html#def-determinant-recap" class="quarto-xref">Def&nbsp;1.13</a>, <span class="math display">
+\det(\bA) = \det(\bL)\det(\bU) = \det(\bL_{n-1})\det(\bU_{n-1})u_{nn} = \det(\bA_{n-1})u_{nn},
+</span> so <span class="math inline">\det(\bA)\neq 0</span> and <span class="math inline">\det(\bA_{n-1})\neq 0</span> give <span class="math inline">u_{nn}\neq 0{,}</span> making <span class="math inline">\bU</span> nonsingular.</p>
+<p><em>Necessity.</em> Given <span class="math inline">\bA=\bL\bU{,}</span> partitioning after index <span class="math inline">k</span> yields <span class="math inline">\bA_k=\bL_k\bU_k</span> because the upper-right block of <span class="math inline">\bL</span> and lower-left block of <span class="math inline">\bU</span> vanish. By <a href="./vectors-and-matrices.html#def-determinant-recap" class="quarto-xref">Def&nbsp;1.13</a>, <span class="math inline">\det(\bU)=\prod_{i=1}^n u_{ii}\neq 0</span> implies <span class="math inline">\det(\bU_k)=\prod_{i=1}^k u_{ii}\neq 0{,}</span> and <span class="math inline">\det(\bL_k)=1</span> (<a href="#lem-unit-lower-triangular-group" class="quarto-xref">Lem&nbsp;2.11</a>), so <span class="math inline">\det(\bA_k)=\det(\bL_k)\det(\bU_k)\neq 0{.}</span></p>
+</div>
+</div>
+</div>
+</section>
+<section id="triangular-solves-and-computational-complexity" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">2.3.2</span> Triangular Solves and Computational Complexity</h1>
+<span id="def-triangular-solves"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;2.7: Forward and Backward Substitution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bL \in \fR^{n \times n}</span> be unit lower triangular and let <span class="math inline">\bU \in \fR^{n \times n}</span> be nonsingular upper triangular. Solving <span class="math inline">\bA\bx = \bb</span> decouples into two triangular steps:</p>
+<ol type="1">
+<li><p><strong>Forward substitution (<span class="math inline">\bL\by = \bb{)}{:}</span></strong> <span class="math display">
+y_1 = b_1, \qquad y_i = b_i - \sum_{j=1}^{i-1} \ell_{ij} y_j \quad (i = 2, \dots, n).
+</span></p></li>
+<li><p><strong>Backward substitution (<span class="math inline">\bU\bx = \by{)}{:}</span></strong> <span class="math display">
+x_n = \frac{y_n}{u_{nn}}, \qquad x_i = \frac{1}{u_{ii}} \left( y_i - \sum_{j=i+1}^n u_{ij} x_j \right) \quad (i = n-1, \dots, 1).
+</span></p></li>
+</ol>
+</div>
+</div>
+<span id="thm-lu-complexity"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;2.14: Computational Operation Count of LU Factorization
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For a general dense matrix <span class="math inline">\bA \in \fR^{n \times n}{,}</span> computing the LU factorization requires asymptotically <span class="math inline">\frac{2}{3}n^3</span> floating-point operations. Evaluating the forward and backward triangular substitution steps requires <span class="math inline">2n^2-n</span> flops for each right-hand side vector <span class="math inline">\bb{.}</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Step <span class="math inline">k</span> computes <span class="math inline">n-k</span> multipliers (<span class="math inline">n-k</span> divisions) and updates the trailing <span class="math inline">(n-k)\times(n-k)</span> block via <span class="math inline">a_{ij}\leftarrow a_{ij}-\ell_{ik}a_{kj}</span> (<span class="math inline">2(n-k)^2</span> flops). Setting <span class="math inline">m=n-k</span> gives <span class="math display">
+\sum_{k=1}^{n-1} \left[ (n-k) + 2(n-k)^2 \right]
+    =2\sum_{m=1}^{n-1}m^2+\sum_{m=1}^{n-1}m
+    =\frac{(n-1)n(2n-1)}{3}+\frac{(n-1)n}{2}
+    =\frac{2}{3}n^3-\frac{1}{2}n^2-\frac{1}{6}n.
+</span> Unit-diagonal forward substitution costs <span class="math inline">\sum_{i=1}^n 2(i-1) = n^2 - n</span> flops, and backward substitution costs <span class="math inline">\sum_{i=1}^n [2(n-i) + 1] = n^2</span> flops, totaling <span class="math inline">2n^2 - n</span> flops per right-hand side.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="partial-pivoting-and-the-growth-factor" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">2.3.3</span> Partial Pivoting and the Growth Factor</h1>
+<p>In floating-point arithmetic, unpivoted Gaussian elimination fails if a pivot is zero, and it can be unstable when a pivot is small relative to the subdiagonal entries. Dividing by a small pivot creates large multipliers and can amplify rounding errors. Partial pivoting interchanges rows so that the pivot has maximal absolute value in its column. It keeps every multiplier at most one in magnitude and is usually stable, but it does not guarantee a small growth factor. The Wilkinson example below shows the exceptional worst case.</p>
+<span id="def-lup"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;2.8: PA = LU Factorization with Partial Pivoting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gaussian elimination with partial pivoting produces the decomposition <span class="math display">
+\bP\bA = \bL\bU,
+</span> where <span class="math inline">\bP \in \fR^{n \times n}</span> is a <strong>permutation matrix</strong> (obtained by permuting the rows of <span class="math inline">\bI{,}</span> so <span class="math inline">\bP^T\bP = \bI{)}</span> recording row swaps, <span class="math inline">\bL \in \fR^{n \times n}</span> is unit lower triangular with all subdiagonal entries bounded by <span class="math inline">|\ell_{ij}| \leq 1{,}</span> and <span class="math inline">\bU \in \fR^{n \times n}</span> is upper triangular.</p>
+</div>
+</div>
+<span id="thm-palu-existence"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;2.15: Existence and Structure of PA = LU
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Every matrix <span class="math inline">\bA \in \fR^{n \times n}</span> admits a factorization <span class="math inline">\bP\bA = \bL\bU{,}</span> where <span class="math inline">\bP</span> is a permutation matrix, <span class="math inline">\bL</span> is unit lower triangular with <span class="math inline">|\ell_{ij}| \leq 1</span> for all <span class="math inline">i &gt; j{,}</span> and <span class="math inline">\bU</span> is upper triangular. If <span class="math inline">\bA</span> is nonsingular, then every diagonal entry of <span class="math inline">\bU</span> is nonzero.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof map
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Apply partial-pivot swaps <span class="math inline">\bP_k</span> and eliminators <span class="math inline">\bM_k{,}</span> conjugate later swaps rightward past earlier <span class="math inline">\bM_j{,}</span> and invert the permuted factors via <a href="#thm-elimination-matrices" class="quarto-xref">Thm&nbsp;2.12</a>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Set <span class="math inline">\bA^{(0)} = \bA{.}</span> At step <span class="math inline">k = 1,\dots,n-1{,}</span> pick <span class="math inline">p_k \in \{k,\dots,n\}</span> maximizing <span class="math inline">|a_{ik}^{(k-1)}|</span> and let <span class="math inline">\bP_k</span> swap rows <span class="math inline">k</span> and <span class="math inline">p_k</span> (<span class="math inline">\bP_k = \bP_k^{-1} = \bP_k^T{,}</span> fixing rows <span class="math inline">1,\dots,k-1{)}{.}</span> If <span class="math inline">(\bP_k\bA^{(k-1)})_{kk} = 0{,}</span> the entire subcolumn <span class="math inline">i \geq k</span> vanishes; set <span class="math inline">\boldsymbol{\ell}_k = \bzero</span> and <span class="math inline">\bM_k = \bI{.}</span> Otherwise set <span class="math inline">\ell_{ik} = (\bP_k\bA^{(k-1)})_{ik}/(\bP_k\bA^{(k-1)})_{kk}</span> for <span class="math inline">i&gt;k</span> (zero for <span class="math inline">i\leq k{)}{,}</span> so <span class="math inline">|\ell_{ik}|\leq 1{,}</span> and <span class="math inline">\bM_k = \bI - \boldsymbol{\ell}_k\be_k^T{.}</span> Updating <span class="math inline">\bA^{(k)} = \bM_k\bP_k\bA^{(k-1)}</span> preserves prior subdiagonal zeros (since <span class="math inline">\bP_k</span> swaps only rows <span class="math inline">k,\dots,n{)}{,}</span> so by <a href="#thm-elimination-matrices" class="quarto-xref">Thm&nbsp;2.12</a>, <span class="math display">
+\bU = \bA^{(n-1)} = \bM_{n-1}\bP_{n-1}\cdots\bM_1\bP_1\bA
+</span> is upper triangular.</p>
+<p>For <span class="math inline">k &gt; j{,}</span> <span class="math inline">\bP_k</span> fixes index <span class="math inline">j{,}</span> so <span class="math inline">\be_j^T\bP_k^{-1} = (\bP_k\be_j)^T = \be_j^T</span> and <span class="math display">
+\bP_k \bM_j \bP_k^{-1} = \bI - (\bP_k\boldsymbol{\ell}_j)\be_j^T,
+</span> where <span class="math inline">\bP_k\boldsymbol{\ell}_j</span> still vanishes in entries <span class="math inline">1,\dots,j</span> and has <span class="math inline">\|\bP_k\boldsymbol{\ell}_j\|_\infty \leq 1{.}</span> Pushing <span class="math inline">\bP_{n-1},\dots,\bP_2</span> rightward gives <span class="math display">
+\bU = \widetilde{\bM}_{n-1}\cdots\widetilde{\bM}_1 \bP\bA,
+    \qquad \bP = \bP_{n-1}\cdots\bP_1,
+</span> with <span class="math inline">\widetilde{\bM}_j = \bI - \widetilde{\boldsymbol{\ell}}_j\be_j^T</span> and <span class="math inline">\widetilde{\boldsymbol{\ell}}_j = \bP_{n-1}\cdots\bP_{j+1}\boldsymbol{\ell}_j</span> (<span class="math inline">\widetilde{\boldsymbol{\ell}}_{n-1}=\boldsymbol{\ell}_{n-1}{)}{.}</span> Each <span class="math inline">\widetilde{\boldsymbol{\ell}}_j</span> vanishes in entries <span class="math inline">1,\dots,j</span> with <span class="math inline">\|\widetilde{\boldsymbol{\ell}}_j\|_\infty\leq 1{.}</span> By the inverse-product identity of <a href="#thm-elimination-matrices" class="quarto-xref">Thm&nbsp;2.12</a>, <span class="math display">
+\bL = \widetilde{\bM}_1^{-1}\cdots\widetilde{\bM}_{n-1}^{-1} = \bI + \sum_{j=1}^{n-1}\widetilde{\boldsymbol{\ell}}_j\be_j^T
+</span> is unit lower triangular with <span class="math inline">|\ell_{ij}|\leq 1{,}</span> and <span class="math inline">\bP\bA=\bL\bU{.}</span> If <span class="math inline">\bA</span> is nonsingular, then <span class="math inline">\det(\bP)=\pm 1{,}</span> <a href="#lem-unit-lower-triangular-group" class="quarto-xref">Lem&nbsp;2.11</a>, and <a href="./vectors-and-matrices.html#def-determinant-recap" class="quarto-xref">Def&nbsp;1.13</a> give <span class="math inline">0\neq\det(\bP\bA)=\prod_{i=1}^n u_{ii}{,}</span> so every <span class="math inline">u_{ii}\neq 0{.}</span></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;2.9
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Compute.</strong> <strong>Hand execution of unpivoted versus pivoted LU.</strong> Consider the matrix <span class="math display">
+\bA = \begin{pmatrix} 10^{-4} &amp; 1 \\ 1 &amp; 1 \end{pmatrix}, \qquad \bb = \begin{pmatrix} 1 \\ 2 \end{pmatrix}.
+</span></p>
+<ol type="1">
+<li><p>Compute the unpivoted LU factorization <span class="math inline">\bA = \bL\bU</span> in exact arithmetic, and evaluate the multiplier <span class="math inline">\ell_{21}{.}</span></p></li>
+<li><p>Simulate standard 3-digit floating-point arithmetic with rounding. Show that unpivoted elimination computes the erroneous solution <span class="math inline">\hat{\bx} = (0, 1)^T{.}</span></p></li>
+<li><p>Compute the pivoted factorization <span class="math inline">\bP\bA = \bL\bU</span> using partial pivoting. Verify that in 3-digit arithmetic, the computed solution recovers <span class="math inline">(1, 1)^T</span> with negligible error.</p></li>
+</ol>
+</div>
+</div>
+<span id="thm-growth-factor-bound"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;2.16: Wilkinson Growth Factor Bound for Partial Pivoting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA \in \fR^{n \times n}</span> be nonzero, and let <span class="math inline">\bA^{(k)}</span> (<span class="math inline">k = 0, 1, \dots, n-1{)}</span> denote the matrix after <span class="math inline">k</span> steps of Gaussian elimination with <span class="math inline">\bA^{(0)} = \bA{.}</span> The growth factor <span class="math inline">\rho</span> is defined by <span class="math display">
+\rho = \frac{\max_{0 \leq k \leq n-1}\,\max_{1 \leq i,j \leq n} |a_{ij}^{(k)}|}{\max_{1 \leq i,j \leq n} |a_{ij}|}.
+</span> For Gaussian elimination with partial pivoting, the growth factor satisfies <span class="math display">
+\rho \leq 2^{n-1}.
+</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Set <span class="math inline">M_k = \max_{i,j} |a_{ij}^{(k)}|{,}</span> with <span class="math inline">M_0 &gt; 0</span> since <span class="math inline">\bA \neq \bzero{.}</span> At step <span class="math inline">k{,}</span> <span class="math inline">\widetilde{\bA}^{(k-1)} = \bP_k\bA^{(k-1)}</span> satisfies <span class="math inline">\max_{i,j}|\widetilde{a}_{ij}^{(k-1)}| = M_{k-1}</span> and <span class="math inline">|\widetilde{a}_{kk}^{(k-1)}| = \max_{i \geq k} |\widetilde{a}_{ik}^{(k-1)}|{.}</span> If <span class="math inline">\widetilde{a}_{kk}^{(k-1)} = 0{,}</span> no update occurs and <span class="math inline">M_k = M_{k-1} \leq 2M_{k-1}{.}</span> Otherwise <span class="math inline">|\ell_{ik}| = |\widetilde{a}_{ik}^{(k-1)}/\widetilde{a}_{kk}^{(k-1)}| \leq 1</span> for <span class="math inline">i &gt; k{;}</span> rows <span class="math inline">1,\dots,k</span> stay bounded by <span class="math inline">M_{k-1}{,}</span> and every updated entry (<span class="math inline">i,j &gt; k{)}</span> satisfies <span class="math display">
+|a_{ij}^{(k)}| = |\widetilde{a}_{ij}^{(k-1)} - \ell_{ik} \widetilde{a}_{kj}^{(k-1)}| \leq M_{k-1} + M_{k-1} = 2 M_{k-1}.
+</span> Thus <span class="math inline">M_k \leq 2 M_{k-1}{,}</span> so induction yields <span class="math inline">M_k \leq 2^k M_0 \leq 2^{n-1} M_0</span> for all <span class="math inline">k \leq n-1{,}</span> giving <span class="math inline">\rho \leq 2^{n-1}{.}</span></p>
+</div>
+</div>
+</div>
+<span id="exr-wilkinson-growth"></span>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;2.10
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Derive.</strong> <strong>The Wilkinson counterexample and exponential growth.</strong> Consider the <span class="math inline">n \times n</span> matrix <span class="math display">
+\bW_n = \begin{pmatrix}
+        1 &amp; 0 &amp; 0 &amp; \dots &amp; 0 &amp; 1 \\
+        -1 &amp; 1 &amp; 0 &amp; \dots &amp; 0 &amp; 1 \\
+        -1 &amp; -1 &amp; 1 &amp; \dots &amp; 0 &amp; 1 \\
+        \vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots &amp; \vdots \\
+        -1 &amp; -1 &amp; -1 &amp; \dots &amp; 1 &amp; 1 \\
+        -1 &amp; -1 &amp; -1 &amp; \dots &amp; -1 &amp; 1
+    \end{pmatrix}.
+</span></p>
+<ol type="1">
+<li><p>Assume that ties in pivot selection keep the current row. Show that partial pivoting performs no row swaps on <span class="math inline">\bW_n</span> because every diagonal entry already has absolute value 1, matching the maximum in its column.</p></li>
+<li><p>Compute the entries of the final column after each elimination step <span class="math inline">k = 1, 2, \dots, n-1{.}</span></p></li>
+<li><p>Prove that the final bottom-right entry grows as <span class="math inline">u_{nn} = 2^{n-1}{,}</span> confirming that the bound in <a href="#thm-growth-factor-bound" class="quarto-xref">Thm&nbsp;2.16</a> is tight.</p></li>
+</ol>
+</div>
+</div>
+<p>The growth factor matters because it controls the rounding errors committed during elimination. The next theorem expresses these errors as a perturbation of <span class="math inline">\bA{.}</span> It uses the unit roundoff <span class="math inline">u</span> of <a href="./floating-point.html#def-unit-roundoff" class="quarto-xref">Def&nbsp;1.29</a> and the constant <span class="math inline">\gamma_k=ku/(1-ku){,}</span> defined whenever <span class="math inline">ku&lt;1{.}</span> Absolute values and inequalities between matrices are taken entrywise.</p>
+<span id="thm-gepp-backward-error"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;2.17: Backward Error of Gaussian Elimination
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA\in\fR^{n\times n}</span> be nonsingular, and suppose Gaussian elimination with partial pivoting runs to completion in floating-point arithmetic with nonzero computed pivots <span class="math inline">\hat{u}_{ii} \neq 0</span> (<span class="math inline">i = 1, \dots, n{)}{.}</span> Assume <span class="math inline">3nu&lt;1{,}</span> where <span class="math inline">u</span> is the unit roundoff, and exclude overflow and underflow from the rounding model. Let <span class="math inline">\bP</span> be the computed permutation, let <span class="math inline">\hat{\bL}</span> and <span class="math inline">\hat{\bU}</span> be the computed factors, and let <span class="math inline">\hat{\bx}</span> be the solution of <span class="math inline">\bA\bx=\bb</span> computed by forward and backward substitution. Then <span class="math display">
+(\bA+\Delta\bA)\hat{\bx}=\bb,
+    \qquad
+    |\bP\,\Delta\bA|\leq\gamma_{3n}|\hat{\bL}||\hat{\bU}|.
+</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof map
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Bound products of <span class="math inline">s</span> rounding factors by <span class="math inline">\gamma_s{,}</span> apply to a generic multiply-subtract-divide recurrence for <span class="math inline">\hat{\bL}\hat{\bU}</span> and triangular solves, and combine perturbations.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Following <span class="citation" data-cites="higham2002">Higham (<a href="#ref-higham2002" role="doc-biblioref">2002</a>)</span>, take absolute values and inequalities entrywise under the standard floating-point model without overflow or underflow.</p>
+<p>First, if <span class="math inline">|\delta_l|\leq u</span> and <span class="math inline">\rho_l=\pm 1{,}</span> each <span class="math inline">(1+\delta_l)^{\rho_l}\in[1-u,(1-u)^{-1}]{.}</span> By Bernoulli’s inequality, <span class="math inline">(1-u)^s\geq 1-su{,}</span> so for <span class="math inline">su&lt;1</span> its reciprocal is at most <span class="math inline">(1-su)^{-1}=1+\gamma_s{;}</span> hence any product of at most <span class="math inline">s</span> such factors equals <span class="math inline">1+\theta</span> with <span class="math inline">|\theta|\leq\gamma_s{.}</span></p>
+<p>Next, consider evaluating <span class="math inline">x=(a-\sum_{k=1}^{m}b_kc_k)/d</span> (<span class="math inline">d\neq 0{)}</span> by sequentially subtracting <span class="math inline">b_kc_k</span> (multiplication error <span class="math inline">\mu_k{,}</span> subtraction error <span class="math inline">\delta_k{)}</span> from <span class="math inline">a</span> and dividing by <span class="math inline">d</span> (error <span class="math inline">\delta_d{)}{.}</span> Moving the rounding factors to the other side gives <span class="math display">
+a=d\hat x(1+\theta_0)+\sum_{k=1}^{m}b_kc_k(1+\theta_k),
+    \qquad |\theta_k|\leq\gamma_{m+1}\quad (k=0,\dots,m),
+</span> since <span class="math inline">d\hat x</span> carries <span class="math inline">[(1+\delta_d)\prod_{l=1}^{m}(1+\delta_l)]^{-1}</span> (<span class="math inline">m+1</span> factors) and <span class="math inline">b_kc_k</span> carries <span class="math inline">(1+\mu_k)/\prod_{l=1}^{k-1}(1+\delta_l)</span> (<span class="math inline">k\leq m</span> factors); without division (<span class="math inline">d=1,\delta_d=0{)}{,}</span> <span class="math inline">|\theta_k|\leq\gamma_m{.}</span></p>
+<p>After collecting exact row permutations into <span class="math inline">\bP{,}</span> entry <span class="math inline">(i,j)</span> of <span class="math inline">\bP\bA</span> undergoes <span class="math inline">m=i-1\leq n-1</span> subtractions of <span class="math inline">\hat\ell_{ik}\hat u_{kj}</span> with no division when <span class="math inline">i\leq j</span> (producing <span class="math inline">\hat u_{ij}{)}{,}</span> and <span class="math inline">m=j-1\leq n-2</span> subtractions plus division by <span class="math inline">\hat u_{jj}\neq 0</span> when <span class="math inline">i&gt;j</span> (producing <span class="math inline">\hat\ell_{ij}{)}{.}</span> Since <span class="math inline">m+1\leq n</span> in both cases, subtracting <span class="math inline">\sum_{k=1}^{\min(i,j)}\hat\ell_{ik}\hat u_{kj}</span> from the exact identity and applying the triangle inequality gives <span class="math display">
+\hat{\bL}\hat{\bU}=\bP\bA+\bE,
+    \qquad |\bE|\leq\gamma_n|\hat{\bL}||\hat{\bU}|.
+</span> The same scalar bound on forward and backward substitution gives <span class="math display">
+(\hat{\bL}+\Delta\bL)\hat{\by}=\bP\bb,\quad |\Delta\bL|\leq\gamma_n|\hat{\bL}|,
+    \qquad
+    (\hat{\bU}+\Delta\bU)\hat{\bx}=\hat{\by},\quad |\Delta\bU|\leq\gamma_n|\hat{\bU}|.
+</span> Eliminating <span class="math inline">\hat{\by}</span> yields <span class="math inline">(\bA+\Delta\bA)\hat{\bx}=\bb</span> with <span class="math inline">\bP\Delta\bA = \bE + \hat{\bL}\Delta\bU + \Delta\bL\hat{\bU} + \Delta\bL\Delta\bU{,}</span> so <span class="math display">
+|\bP\Delta\bA|
+    \leq(3\gamma_n+\gamma_n^2)|\hat{\bL}||\hat{\bU}|.
+</span> For <span class="math inline">3nu&lt;1{,}</span> <span class="math inline">1+3\gamma_n+\gamma_n^2\leq(1+\gamma_n)^3=(1-nu)^{-3}\leq(1-3nu)^{-1}=1+\gamma_{3n}</span> (as <span class="math inline">(1-nu)^3\geq 1-3nu{)}{,}</span> giving <span class="math inline">|\bP\,\Delta\bA|\leq\gamma_{3n}|\hat{\bL}||\hat{\bU}|{.}</span></p>
+</div>
+</div>
+</div>
+<span id="cor-gepp-normwise"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Corollary&nbsp;2.18: Normwise Backward Error and the Growth Factor
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Under the hypotheses of <a href="#thm-gepp-backward-error" class="quarto-xref">Thm&nbsp;2.17</a>, let <span class="math inline">\rho</span> be the growth factor of the computed elimination. Then <span class="math display">
+\frac{\|\Delta\bA\|_\infty}{\|\bA\|_\infty}\leq n^2\gamma_{3n}\,\rho.
+</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Set <span class="math inline">a_{\max}=\max_{i,j}|a_{ij}|{.}</span> Partial pivoting gives <span class="math inline">|\hat\ell_{ik}|\leq 1</span> (under round-to-nearest), and <span class="math inline">|\hat u_{kj}|\leq \rho a_{\max}</span> by definition of <span class="math inline">\rho{,}</span> so <span class="math display">
+(|\hat{\bL}||\hat{\bU}|)_{ij}
+    =\sum_{k=1}^n|\hat\ell_{ik}||\hat u_{kj}|
+    \leq n\rho a_{\max}.
+</span> By <a href="#thm-gepp-backward-error" class="quarto-xref">Thm&nbsp;2.17</a>, every entry of <span class="math inline">|\bP\Delta\bA|</span> is at most <span class="math inline">\gamma_{3n}n\rho a_{\max}{.}</span> Summing <span class="math inline">n</span> entries per row and using <span class="math inline">\|\bP\Delta\bA\|_\infty=\|\Delta\bA\|_\infty</span> and <span class="math inline">a_{\max}\leq\|\bA\|_\infty</span> yields <span class="math display">
+\|\Delta\bA\|_\infty = \|\bP\Delta\bA\|_\infty \leq n^2\gamma_{3n}\rho a_{\max} \leq n^2\gamma_{3n}\rho\|\bA\|_\infty.
+</span></p>
+</div>
+</div>
+</div>
+<p><a href="#cor-gepp-normwise" class="quarto-xref">Cor&nbsp;2.18</a> shows that partial pivoting has a small <span class="math inline">\infty</span>-norm backward error whenever the growth factor is modest; substituting this bound (with <span class="math inline">\delta\bb=\bzero{)}</span> into <a href="./stability.html#thm-linear-system-perturbation" class="quarto-xref">Thm&nbsp;2.8</a> in the <span class="math inline">\infty</span>-norm then bounds the relative forward error by roughly <span class="math inline">\kappa_\infty(\bA)n^2\gamma_{3n}\rho</span> whenever <span class="math inline">\kappa_\infty(\bA)n^2\gamma_{3n}\rho &lt; 1{.}</span> The worst-case bound <span class="math inline">\rho\leq 2^{n-1}</span> of <a href="#thm-growth-factor-bound" class="quarto-xref">Thm&nbsp;2.16</a> is attained by special matrices such as the Wilkinson matrix in <a href="#exr-wilkinson-growth" class="quarto-xref">Ex&nbsp;2.10</a> above, but such growth is rarely observed. For random matrices, Trefethen and Schreiber measured average growth factors of about <span class="math inline">n^{2/3}</span> for partial pivoting <span class="citation" data-cites="trefethenschreiber1990">(<a href="#ref-trefethenschreiber1990" role="doc-biblioref">Trefethen and Schreiber 1990</a>)</span>. The factor <span class="math inline">n^2</span> in <a href="#cor-gepp-normwise" class="quarto-xref">Cor&nbsp;2.18</a> is also pessimistic, since the bound assumes that every rounding error takes its worst possible value and sign.</p>
+</section>
+<section id="iterative-refinement" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">2.3.4</span> Iterative Refinement</h1>
+<p><a href="#thm-gepp-backward-error" class="quarto-xref">Thm&nbsp;2.17</a> bounds the backward error of the computed solution, but the forward error can still be as large as <span class="math inline">\kappa(\bA)</span> times that backward error. Iterative refinement reuses the computed factors to reduce the forward error. Each step costs one residual evaluation and one pair of triangular solves, which is small compared with the factorization.</p>
+<span id="def-iterative-refinement"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;2.9: Iterative Refinement
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\hat{\bx}^{(0)}</span> be computed from the factorization <span class="math inline">\bP\bA\approx\hat{\bL}\hat{\bU}{.}</span> For <span class="math inline">k=0,1,2,\dots{:}</span></p>
+<ol type="1">
+<li><p>Compute the residual <span class="math inline">\br^{(k)}=\bb-\bA\hat{\bx}^{(k)}{,}</span> if possible in higher precision.</p></li>
+<li><p>Compute an approximate correction <span class="math inline">\hat{\bd}^{(k)}</span> by solving <span class="math inline">\hat{\bL}\hat{\bU}\hat{\bd}^{(k)}=\bP\br^{(k)}</span> with the existing factors.</p></li>
+<li><p>Update <span class="math inline">\hat{\bx}^{(k+1)}=\hat{\bx}^{(k)}+\hat{\bd}^{(k)}{.}</span></p></li>
+</ol>
+</div>
+</div>
+<p>Refinement improves the forward error when the factors are accurate enough to give a useful correction and the residual is computed more accurately than the factorization. The precise convergence conditions depend on <span class="math inline">\kappa(\bA)</span> and on the precisions used for the factorization, the residual, and the update <span class="citation" data-cites="higham2002">(<a href="#ref-higham2002" role="doc-biblioref">Higham 2002</a>)</span>.</p>
+</section>
+<section id="julia-reusing-the-factors" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">2.3.5</span> Julia: Reusing the Factors</h1>
+<p>The code below computes the factorization of <a href="#def-lup" class="quarto-xref">Def&nbsp;2.8</a> and keeps it, so that later solves can reuse it. <span class="math inline">\bL</span> and <span class="math inline">\bU</span> share one matrix, since the unit diagonal of <span class="math inline">\bL</span> need not be stored.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># code/lu.jl</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># PA = LU, packed in one matrix: L strictly below the diagonal, U on and above it.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> LUFactors</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    packed<span class="op">::</span><span class="dt">Matrix{Float64}</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    swaps<span class="op">::</span><span class="dt">Vector{Int}       </span><span class="co"># step k swapped rows k and swaps[k]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    singular<span class="op">::</span><span class="dt">Bool           </span><span class="co"># a pivot was exactly zero</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Swapping an entire row also swaps the multipliers already stored in it, as the proof of <a href="#thm-palu-existence" class="quarto-xref">Thm&nbsp;2.15</a> requires. An exactly zero pivot sets a flag. This test does not detect ill-conditioning or guarantee a small forward error.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># code/lu.jl</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">factor_lu</span>(A)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">LinearAlgebra</span>.<span class="fu">checksquare</span>(A)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    F, swaps, singular <span class="op">=</span> <span class="fu">Matrix</span><span class="dt">{Float64}</span>(A), <span class="fu">zeros</span>(<span class="dt">Int</span>, n), <span class="cn">false</span>   <span class="co"># F is a copy</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> k <span class="op">-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fu">argmax</span>(<span class="fu">abs</span>.(F[k<span class="op">:</span>n, k]))      <span class="co"># the first largest entry</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        swaps[k] <span class="op">=</span> p</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        F[[k, p], <span class="op">:</span>] <span class="op">=</span> F[[p, k], <span class="op">:</span>]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> F[k, k] <span class="op">==</span> <span class="fl">0</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>            singular <span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        F[k<span class="op">+</span><span class="fl">1</span><span class="op">:</span>n, k] <span class="op">./=</span> F[k, k]                                <span class="co"># multipliers</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        F[k<span class="op">+</span><span class="fl">1</span><span class="op">:</span>n, k<span class="op">+</span><span class="fl">1</span><span class="op">:</span>n] <span class="op">.-=</span> F[k<span class="op">+</span><span class="fl">1</span><span class="op">:</span>n, k] <span class="op">.*</span> F[k, k<span class="op">+</span><span class="fl">1</span><span class="op">:</span>n]<span class="ch">'        # eliminate</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">LUFactors</span>(F, swaps, singular)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Forward and backward substitution (<a href="#def-triangular-solves" class="quarto-xref">Def&nbsp;2.7</a>) overwrite the right-hand side.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># code/lu.jl</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">forward_unit!</span>(LU, x)        <span class="co"># the diagonal of L is one and not stored</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu">length</span>(x)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        x[i] <span class="op">-=</span> <span class="fu">dot</span>(LU[i, <span class="fl">1</span><span class="op">:</span>i<span class="op">-</span><span class="fl">1</span>], x[<span class="fl">1</span><span class="op">:</span>i<span class="op">-</span><span class="fl">1</span>])</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">backward!</span>(LU, x)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="fu">length</span>(x)<span class="op">:-</span><span class="fl">1</span><span class="op">:</span><span class="fl">1</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        x[i] <span class="op">=</span> (x[i] <span class="op">-</span> <span class="fu">dot</span>(LU[i, i<span class="op">+</span><span class="fl">1</span><span class="op">:</span><span class="kw">end</span>], x[i<span class="op">+</span><span class="fl">1</span><span class="op">:</span><span class="kw">end</span>])) <span class="op">/</span> LU[i, i]</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A solve applies the row swaps and then both substitutions. It copies <span class="math inline">\bb</span> and leaves the factors unchanged.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># code/lu.jl</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">solve</span>(F<span class="op">::</span><span class="dt">LUFactors</span>, b)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    F.singular <span class="op">&amp;&amp;</span> <span class="fu">error</span>(<span class="st">"the factor is singular"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">length</span>(b) <span class="op">==</span> <span class="fu">length</span>(F.swaps) <span class="op">||</span> <span class="fu">throw</span>(<span class="fu">DimensionMismatch</span>(<span class="st">"A and b differ in size"</span>))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> <span class="fu">Vector</span><span class="dt">{Float64}</span>(b)           <span class="co"># a copy, so b is unchanged</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (k, p) <span class="kw">in</span> <span class="fu">enumerate</span>(F.swaps)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        x[k], x[p] <span class="op">=</span> x[p], x[k]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">backward!</span>(F.packed, <span class="fu">forward_unit!</span>(F.packed, x))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For <span class="math inline">q</span> right-hand sides, call <code>F = factor_lu(A)</code> once and then <code>solve(F, b)</code> for each <span class="math inline">\bb{.}</span> The dominant work drops from <span class="math inline">O(qn^3)</span> to <span class="math inline">O(n^3+qn^2){.}</span> Julia’s own <code>lu(A)</code> follows the same pattern with a faster blocked algorithm: <code>F = lu(A)</code>, then <code>F \ b</code>.</p>
+</section>
+<section id="further-exercises" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">2.3.6</span> Further Exercises</h1>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;2.11
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Derive.</strong> <strong>Banded matrices and fill-in.</strong> Let <span class="math inline">\bA \in \fR^{n \times n}</span> be a tridiagonal matrix (<span class="math inline">a_{ij} = 0</span> for <span class="math inline">|i - j| &gt; 1{)}</span> whose leading principal submatrices are all nonsingular (<a href="#thm-lu-existence" class="quarto-xref">Thm&nbsp;2.13</a>).</p>
+<ol type="1">
+<li><p>Prove that without pivoting, the factors <span class="math inline">\bL</span> and <span class="math inline">\bU</span> retain the tridiagonal sparsity structure, meaning <span class="math inline">\bL</span> is unit lower bidiagonal (<span class="math inline">\ell_{ij} = 0</span> for <span class="math inline">i - j &gt; 1{)}</span> and <span class="math inline">\bU</span> is upper bidiagonal (<span class="math inline">u_{ij} = 0</span> for <span class="math inline">j - i &gt; 1{)}{.}</span></p></li>
+<li><p>Calculate the flop count for unpivoted tridiagonal LU factorization and forward/backward substitution. Show that the total work is <span class="math inline">O(n)</span> instead of <span class="math inline">O(n^3){.}</span></p></li>
+<li><p>Explain what happens to the upper bandwidth of <span class="math inline">\bU</span> when partial pivoting performs row interchanges.</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;2.12
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Derive.</strong> <strong>Block LU decomposition and the Schur complement.</strong> Partition a nonsingular matrix <span class="math inline">\bA</span> into blocks <span class="math display">
+\bA = \begin{pmatrix} \bA_{11} &amp; \bA_{12} \\ \bA_{21} &amp; \bA_{22} \end{pmatrix},
+</span> where <span class="math inline">\bA_{11} \in \fR^{k \times k}</span> is nonsingular.</p>
+<ol type="1">
+<li><p>Show that block Gaussian elimination factors <span class="math inline">\bA</span> as <span class="math display">
+\bA = \begin{pmatrix} \bI &amp; \bzero \\ \bA_{21}\bA_{11}^{-1} &amp; \bI \end{pmatrix}
+        \begin{pmatrix} \bA_{11} &amp; \bA_{12} \\ \bzero &amp; \mathbf{S} \end{pmatrix},
+</span> where <span class="math inline">\mathbf{S} = \bA_{22} - \bA_{21}\bA_{11}^{-1}\bA_{12}</span> is the Schur complement of <span class="math inline">\bA_{11}</span> in <span class="math inline">\bA{.}</span></p></li>
+<li><p>Prove that <span class="math inline">\det(\bA) = \det(\bA_{11})\det(\mathbf{S}){.}</span></p></li>
+<li><p>Relate the Schur complement <span class="math inline">\mathbf{S}</span> to the active submatrix remaining after <span class="math inline">k</span> steps of standard Gaussian elimination.</p></li>
+</ol>
+</div>
+</div>
+<span id="exr-lu-exercises"></span>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;2.13
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Derive.</strong> <strong>Determinants and multiple right-hand sides.</strong> Let <span class="math inline">\bP\bA = \bL\bU</span> be an LU factorization with partial pivoting.</p>
+<ol type="1">
+<li><p>Prove that <span class="math inline">\det(\bA) = (-1)^s \prod_{i=1}^n u_{ii}{,}</span> where <span class="math inline">s</span> is the number of row interchanges recorded by <span class="math inline">\bP{.}</span></p></li>
+<li><p>Using <a href="./vectors-and-matrices.html#def-determinant-recap" class="quarto-xref">Def&nbsp;1.13</a>, explain why computing the determinant via <span class="math inline">\bP\bA = \bL\bU</span> requires <span class="math inline">O(n^3)</span> flops, whereas recursive cofactor expansion requires <span class="math inline">O(n!)</span> flops.</p></li>
+<li><p>For <span class="math inline">m</span> distinct right-hand side vectors <span class="math inline">\bb_1, \dots, \bb_m{,}</span> analyze the computational cost of solving <span class="math inline">\bA\bx_j = \bb_j</span> by reusing the single factorization <span class="math inline">\bP\bA = \bL\bU</span> versus computing <span class="math inline">m</span> independent solves from scratch.</p></li>
+</ol>
+</div>
+</div>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-higham2002" class="csl-entry" role="listitem">
+Higham, Nicholas J. 2002. <em>Accuracy and Stability of Numerical Algorithms</em>. 2nd ed. <span>Society for Industrial and Applied Mathematics</span>. <a href="https://doi.org/10.1137/1.9780898718027">https://doi.org/10.1137/1.9780898718027</a>.
+</div>
+<div id="ref-trefethenschreiber1990" class="csl-entry" role="listitem">
+Trefethen, Lloyd N., and Robert S. Schreiber. 1990. <span>“Average-Case Stability of <span>Gaussian</span> Elimination.”</span> <em>SIAM Journal on Matrix Analysis and Applications</em> 11 (3): 335–60.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./stability.html" class="pagination-link" aria-label="2.2 Conditioning and Numerical Stability">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2.2 Conditioning and Numerical Stability</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./positive-definite.html" class="pagination-link" aria-label="2.4 Symmetric Positive Definite Matrices">
+        <span class="nav-page-text">2.4 Symmetric Positive Definite Matrices</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/edit/main/book/lu.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

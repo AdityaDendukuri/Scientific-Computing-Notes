@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1.5 Quantifying Approximation Error – Scientific Computing</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./complexity.html" rel="next">
+<link href="./floating-point.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fd63d5fa3416aec78c1f5c42c3b92bf4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-cde38269d7e6924453a24df2ba2befc2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-fd63d5fa3416aec78c1f5c42c3b92bf4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="style/cornell/web.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./vectors-and-matrices.html">Fundamentals</a></li><li class="breadcrumb-item"><a href="./error-analysis.html">1.5 Quantifying Approximation Error</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Scientific Computing</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes" title="Source on GitHub" class="quarto-navigation-tool px-1" aria-label="Source on GitHub"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/raw/main/main.pdf" class="sidebar-item-text sidebar-link"><i class="bi bi-file-earmark-pdf" role="img">
+</i> 
+ <span class="menu-text">Download PDF</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Fundamentals</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./vectors-and-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.1 Vectors, Coordinates, and Linear Maps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./inner-products-and-norms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.2 Inner Products, Geometry, and Norms</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix-norms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.3 Matrix Norms and Condition Numbers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./floating-point.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.4 Floating Point Arithmetic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./error-analysis.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">1.5 Quantifying Approximation Error</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.6 Cost Models and Sparse Storage</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./performance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.7 From Formulas to Efficient Code</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Direct Methods for Linear Systems</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./linear-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Linearity and Fundamental Subspaces</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./stability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2 Conditioning and Numerical Stability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lu.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.3 LU Factorization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./positive-definite.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.4 Symmetric Positive Definite Matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./structured-solvers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.5 Factorization Updates</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Orthogonality and Least Squares</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./orthogonal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3.1 Orthogonal Transformations and the QR Factorization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./least-squares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3.2 Linear Least Squares</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Eigenvalues and the SVD</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./eigenvalues.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.1 Eigenvalues, Invariant Subspaces, and Their Sensitivity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./eigen-algorithms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.2 Vector Iterations and the QR Algorithm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./svd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.3 The Singular Value Decomposition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./arnoldi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.4 Krylov Subspaces and the Arnoldi Process</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lanczos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.5 The Lanczos Algorithm</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Interpolation and Integration</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.1 Polynomial and Spline Interpolation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./quadrature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.2 Numerical Quadrature</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.3 Fourier Analysis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Sparse Systems and Iterative Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./operators.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.1 Linear Operators and the Poisson Equation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./iterative.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.2 Iterative Methods for Linear Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./jacobi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.3 Jacobi, Gauss–Seidel, and SOR Methods</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conjugate-gradient.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.4 The Conjugate Gradient Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gmres.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.5 The Generalized Minimal Residual (GMRES) Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multigrid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.6 Multigrid Methods</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./randomized.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.7 Randomized Methods in Linear Algebra</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Ordinary Differential Equations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ode-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7.1 Numerical Methods for Ordinary Differential Equations</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.1 Principal Component Analysis (PCA)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.2 Spectral Graph Theory, Diffusion Maps, and Graph Laplacians</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix-exponential.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.3 Matrix Exponentials and Krylov Subspace Actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./markov.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.4 Markov Chains, Continuous Generators, and the CME</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./koopman.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.5 Koopman Theory, EDMD, and Continuous Generators</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendix: Notation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./math-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9.1 Mathematical Notation and Proof Techniques</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./concept-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9.2 Mathematical and Computational Glossary</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#absolute-and-relative-errors" id="toc-absolute-and-relative-errors" class="nav-link active" data-scroll-target="#absolute-and-relative-errors"><span class="header-section-number">1.5.1</span> Absolute and Relative Errors</a></li>
+  <li><a href="#error-analysis" id="toc-error-analysis" class="nav-link" data-scroll-target="#error-analysis"><span class="header-section-number">1.5.2</span> Error Analysis</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/edit/main/book/error-analysis.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<div hidden="" class="macros"><span class="math inline">\gdef\fR{\mathbb{R}}</span><span class="math inline">\gdef\fC{\mathbb{C}}</span><span class="math inline">\gdef\fZ{\mathbb{Z}}</span><span class="math inline">\gdef\fN{\mathbb{N}}</span><span class="math inline">\gdef\fQ{\mathbb{Q}}</span><span class="math inline">\gdef\fF{\mathbb{F}}</span><span class="math inline">\gdef\ba{\boldsymbol{a}}</span><span class="math inline">\gdef\bb{\boldsymbol{b}}</span><span class="math inline">\gdef\bc{\boldsymbol{c}}</span><span class="math inline">\gdef\bd{\boldsymbol{d}}</span><span class="math inline">\gdef\be{\boldsymbol{e}}</span><span class="math inline">\gdef\bg{\boldsymbol{g}}</span><span class="math inline">\gdef\bh{\boldsymbol{h}}</span><span class="math inline">\gdef\bi{\boldsymbol{i}}</span><span class="math inline">\gdef\bj{\boldsymbol{j}}</span><span class="math inline">\gdef\bk{\boldsymbol{k}}</span><span class="math inline">\gdef\bl{\boldsymbol{l}}</span><span class="math inline">\gdef\bn{\boldsymbol{n}}</span><span class="math inline">\gdef\bo{\boldsymbol{o}}</span><span class="math inline">\gdef\bp{\boldsymbol{p}}</span><span class="math inline">\gdef\bq{\boldsymbol{q}}</span><span class="math inline">\gdef\br{\boldsymbol{r}}</span><span class="math inline">\gdef\bs{\boldsymbol{s}}</span><span class="math inline">\gdef\bt{\boldsymbol{t}}</span><span class="math inline">\gdef\bu{\boldsymbol{u}}</span><span class="math inline">\gdef\bv{\boldsymbol{v}}</span><span class="math inline">\gdef\bw{\boldsymbol{w}}</span><span class="math inline">\gdef\bx{\boldsymbol{x}}</span><span class="math inline">\gdef\by{\boldsymbol{y}}</span><span class="math inline">\gdef\bz{\boldsymbol{z}}</span><span class="math inline">\gdef\bff{\boldsymbol{f}}</span><span class="math inline">\gdef\bmm{\boldsymbol{m}}</span><span class="math inline">\gdef\bell{\boldsymbol{\ell}}</span><span class="math inline">\gdef\bzero{\mathbf{0}}</span><span class="math inline">\gdef\bone{\mathbf{1}}</span><span class="math inline">\gdef\bA{\mathbf{A}}</span><span class="math inline">\gdef\bB{\mathbf{B}}</span><span class="math inline">\gdef\bC{\mathbf{C}}</span><span class="math inline">\gdef\bD{\mathbf{D}}</span><span class="math inline">\gdef\bE{\mathbf{E}}</span><span class="math inline">\gdef\bF{\mathbf{F}}</span><span class="math inline">\gdef\bG{\mathbf{G}}</span><span class="math inline">\gdef\bH{\mathbf{H}}</span><span class="math inline">\gdef\bI{\mathbf{I}}</span><span class="math inline">\gdef\bJ{\mathbf{J}}</span><span class="math inline">\gdef\bK{\mathbf{K}}</span><span class="math inline">\gdef\bL{\mathbf{L}}</span><span class="math inline">\gdef\bM{\mathbf{M}}</span><span class="math inline">\gdef\bN{\mathbf{N}}</span><span class="math inline">\gdef\bO{\mathbf{O}}</span><span class="math inline">\gdef\bP{\mathbf{P}}</span><span class="math inline">\gdef\bQ{\mathbf{Q}}</span><span class="math inline">\gdef\bR{\mathbf{R}}</span><span class="math inline">\gdef\bS{\mathbf{S}}</span><span class="math inline">\gdef\bT{\mathbf{T}}</span><span class="math inline">\gdef\bU{\mathbf{U}}</span><span class="math inline">\gdef\bV{\mathbf{V}}</span><span class="math inline">\gdef\bW{\mathbf{W}}</span><span class="math inline">\gdef\bX{\mathbf{X}}</span><span class="math inline">\gdef\bY{\mathbf{Y}}</span><span class="math inline">\gdef\bZ{\mathbf{Z}}</span><span class="math inline">\gdef\balpha{\boldsymbol{\alpha}}</span><span class="math inline">\gdef\bbeta{\boldsymbol{\beta}}</span><span class="math inline">\gdef\bgamma{\boldsymbol{\gamma}}</span><span class="math inline">\gdef\bdelta{\boldsymbol{\delta}}</span><span class="math inline">\gdef\bepsilon{\boldsymbol{\varepsilon}}</span><span class="math inline">\gdef\bzeta{\boldsymbol{\zeta}}</span><span class="math inline">\gdef\btheta{\boldsymbol{\theta}}</span><span class="math inline">\gdef\bkappa{\boldsymbol{\kappa}}</span><span class="math inline">\gdef\blambda{\boldsymbol{\lambda}}</span><span class="math inline">\gdef\bmu{\boldsymbol{\mu}}</span><span class="math inline">\gdef\bnu{\boldsymbol{\nu}}</span><span class="math inline">\gdef\bxi{\boldsymbol{\xi}}</span><span class="math inline">\gdef\bpi{\boldsymbol{\pi}}</span><span class="math inline">\gdef\brho{\boldsymbol{\rho}}</span><span class="math inline">\gdef\btau{\boldsymbol{\tau}}</span><span class="math inline">\gdef\bphi{\boldsymbol{\phi}}</span><span class="math inline">\gdef\bvarphi{\boldsymbol{\varphi}}</span><span class="math inline">\gdef\bchi{\boldsymbol{\chi}}</span><span class="math inline">\gdef\bpsi{\boldsymbol{\psi}}</span><span class="math inline">\gdef\bomega{\boldsymbol{\omega}}</span><span class="math inline">\gdef\bfeta{\boldsymbol{\eta}}</span><span class="math inline">\gdef\bsig{\boldsymbol{\sigma}}</span><span class="math inline">\gdef\bsigma{\mathbf{\Sigma}}</span><span class="math inline">\gdef\bGamma{\mathbf{\Gamma}}</span><span class="math inline">\gdef\bDelta{\mathbf{\Delta}}</span><span class="math inline">\gdef\bTheta{\mathbf{\Theta}}</span><span class="math inline">\gdef\bLambda{\mathbf{\Lambda}}</span><span class="math inline">\gdef\bXi{\mathbf{\Xi}}</span><span class="math inline">\gdef\bPi{\mathbf{\Pi}}</span><span class="math inline">\gdef\bSigma{\mathbf{\Sigma}}</span><span class="math inline">\gdef\bPhi{\mathbf{\Phi}}</span><span class="math inline">\gdef\bPsi{\mathbf{\Psi}}</span><span class="math inline">\gdef\bOmega{\mathbf{\Omega}}</span><span class="math inline">\gdef\bm{\boldsymbol}</span><span class="math inline">\gdef\calA{\mathcal{A}}</span><span class="math inline">\gdef\calB{\mathcal{B}}</span><span class="math inline">\gdef\calC{\mathcal{C}}</span><span class="math inline">\gdef\calD{\mathcal{D}}</span><span class="math inline">\gdef\calE{\mathcal{E}}</span><span class="math inline">\gdef\calF{\mathcal{F}}</span><span class="math inline">\gdef\calG{\mathcal{G}}</span><span class="math inline">\gdef\calH{\mathcal{H}}</span><span class="math inline">\gdef\calI{\mathcal{I}}</span><span class="math inline">\gdef\calJ{\mathcal{J}}</span><span class="math inline">\gdef\calK{\mathcal{K}}</span><span class="math inline">\gdef\calL{\mathcal{L}}</span><span class="math inline">\gdef\calM{\mathcal{M}}</span><span class="math inline">\gdef\calN{\mathcal{N}}</span><span class="math inline">\gdef\calO{\mathcal{O}}</span><span class="math inline">\gdef\calP{\mathcal{P}}</span><span class="math inline">\gdef\calQ{\mathcal{Q}}</span><span class="math inline">\gdef\calR{\mathcal{R}}</span><span class="math inline">\gdef\calS{\mathcal{S}}</span><span class="math inline">\gdef\calT{\mathcal{T}}</span><span class="math inline">\gdef\calU{\mathcal{U}}</span><span class="math inline">\gdef\calV{\mathcal{V}}</span><span class="math inline">\gdef\calW{\mathcal{W}}</span><span class="math inline">\gdef\calX{\mathcal{X}}</span><span class="math inline">\gdef\calY{\mathcal{Y}}</span><span class="math inline">\gdef\calZ{\mathcal{Z}}</span><span class="math inline">\gdef\abs#1{\left|#1\right|}</span><span class="math inline">\gdef\norm#1{\left\|#1\right\|}</span><span class="math inline">\gdef\normp#1#2{\left\|#1\right\|_{#2}}</span><span class="math inline">\gdef\normF#1{\left\|#1\right\|_{F}}</span><span class="math inline">\gdef\inner#1#2{\left\langle #1,\,#2\right\rangle}</span><span class="math inline">\gdef\paren#1{\left(#1\right)}</span><span class="math inline">\gdef\brak#1{\left[#1\right]}</span><span class="math inline">\gdef\ceil#1{\left\lceil #1\right\rceil}</span><span class="math inline">\gdef\floor#1{\left\lfloor #1\right\rfloor}</span><span class="math inline">\gdef\set#1{\left\{#1\right\}}</span><span class="math inline">\gdef\setst#1#2{\left\{#1 \;\middle|\; #2\right\}}</span><span class="math inline">\gdef\defeq{\mathrel{:=}}</span><span class="math inline">\gdef\eqdef{\mathrel{=:}}</span><span class="math inline">\gdef\tp{^{\top}}</span><span class="math inline">\gdef\ctp{^{*}}</span><span class="math inline">\gdef\inv{^{-1}}</span><span class="math inline">\gdef\invtp{^{-\top}}</span><span class="math inline">\gdef\pinv{^{\dagger}}</span><span class="math inline">\gdef\orth{^{\perp}}</span><span class="math inline">\gdef\rank{\operatorname{rank}}</span><span class="math inline">\gdef\tr{\operatorname{tr}}</span><span class="math inline">\gdef\diag{\operatorname{diag}}</span><span class="math inline">\gdef\spn{\operatorname{span}}</span><span class="math inline">\gdef\range{\operatorname{range}}</span><span class="math inline">\gdef\nullsp{\operatorname{null}}</span><span class="math inline">\gdef\cond{\operatorname{cond}}</span><span class="math inline">\gdef\vect{\operatorname{vec}}</span><span class="math inline">\gdef\nnz{\operatorname{nnz}}</span><span class="math inline">\gdef\sgn{\operatorname{sgn}}</span><span class="math inline">\gdef\proj{\operatorname{proj}}</span><span class="math inline">\gdef\kron{\otimes}</span><span class="math inline">\gdef\had{\odot}</span><span class="math inline">\gdef\dirsum{\oplus}</span><span class="math inline">\gdef\krylov#1#2#3{\mathcal{K}_{#1}\left(#2,\,#3\right)}</span><span class="math inline">\gdef\bmat#1{\begin{bmatrix} #1 \end{bmatrix}}</span><span class="math inline">\gdef\pmat#1{\begin{pmatrix} #1 \end{pmatrix}}</span><span class="math inline">\gdef\printmatsq#1{\begin{pmatrix} #1_{11} &amp; \cdots &amp; #1_{1n} \\ \vdots &amp; \ddots &amp; \vdots \\ #1_{n1} &amp; \cdots &amp; #1_{nn} \end{pmatrix}}</span><span class="math inline">\gdef\printmat#1{\begin{pmatrix} #1_{11} &amp; \cdots &amp; #1_{1n} \\ \vdots &amp; \ddots &amp; \vdots \\ #1_{m1} &amp; \cdots &amp; #1_{mn} \end{pmatrix}}</span><span class="math inline">\gdef\printrowvec#1{\begin{pmatrix} #1_1 &amp; \cdots &amp; #1_n \end{pmatrix}}</span><span class="math inline">\gdef\printcolvec#1{\begin{pmatrix} #1_1 \\ \vdots \\ #1_n \end{pmatrix}}</span><span class="math inline">\gdef\printmatrow#1{\begin{pmatrix} \cdots &amp; \boldsymbol{#1}_1 &amp; \cdots \\ &amp; \vdots &amp; \\ \cdots &amp; \boldsymbol{#1}_n &amp; \cdots \end{pmatrix}}</span><span class="math inline">\gdef\printmatcol#1{\begin{pmatrix} \vdots &amp; &amp; \vdots \\ \boldsymbol{#1}_1 &amp; \cdots &amp; \boldsymbol{#1}_n \\ \vdots &amp; &amp; \vdots \end{pmatrix}}</span><span class="math inline">\gdef\argmin{\operatorname*{arg\,min}}</span><span class="math inline">\gdef\argmax{\operatorname*{arg\,max}}</span><span class="math inline">\gdef\dd{\mathop{}\!\mathrm{d}}</span><span class="math inline">\gdef\dv#1#2{\frac{\mathrm{d} #1}{\mathrm{d} #2}}</span><span class="math inline">\gdef\dvn#1#2#3{\frac{\mathrm{d}^{#3} #1}{\mathrm{d} #2^{#3}}}</span><span class="math inline">\gdef\pdv#1#2{\frac{\partial #1}{\partial #2}}</span><span class="math inline">\gdef\pdvn#1#2#3{\frac{\partial^{#3} #1}{\partial #2^{#3}}}</span><span class="math inline">\gdef\grad{\nabla}</span><span class="math inline">\gdef\divg{\nabla\cdot}</span><span class="math inline">\gdef\curl{\nabla\times}</span><span class="math inline">\gdef\lap{\Delta}</span><span class="math inline">\gdef\evalat#1#2{\left.#1\right|_{#2}}</span><span class="math inline">\gdef\supp{\operatorname{supp}}</span><span class="math inline">\gdef\dom{\operatorname{dom}}</span><span class="math inline">\gdef\dist{\operatorname{dist}}</span><span class="math inline">\gdef\conv{\operatorname{conv}}</span><span class="math inline">\gdef\E{\mathbb{E}}</span><span class="math inline">\gdef\Prob{\mathbb{P}}</span><span class="math inline">\gdef\Var{\operatorname{Var}}</span><span class="math inline">\gdef\Cov{\operatorname{Cov}}</span><span class="math inline">\gdef\given{\,\middle|\,}</span><span class="math inline">\gdef\indic#1{\mathbf{1}_{#1}}</span><span class="math inline">\gdef\normal{\mathcal{N}}</span><span class="math inline">\gdef\iid{\overset{\mathrm{iid}}{\sim}}</span><span class="math inline">\gdef\bigO#1{\mathcal{O}\left(#1\right)}</span><span class="math inline">\gdef\littleo#1{o\left(#1\right)}</span><span class="math inline">\gdef\fl{\operatorname{fl}}</span><span class="math inline">\gdef\epsmach{\varepsilon_{\mathrm{mach}}}</span><span class="math inline">\gdef\relerr#1#2{\frac{\left\|#1 - #2\right\|}{\left\|#2\right\|}}</span></div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./vectors-and-matrices.html">Fundamentals</a></li><li class="breadcrumb-item"><a href="./error-analysis.html">1.5 Quantifying Approximation Error</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">1.5 Quantifying Approximation Error</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="absolute-and-relative-errors" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">1.5.1</span> Absolute and Relative Errors</h1>
+<p>Specializing the norm-based error measures of <a href="./inner-products-and-norms.html">Inner Products, Geometry, and Norms</a> to scalars <span class="math inline">x,\hat{x}\in\fR{:}</span></p>
+<ul>
+<li><p><strong>Absolute Error:</strong> <span class="math inline">|\hat{x} - x|{.}</span></p></li>
+<li><p><strong>Relative Error (for <span class="math inline">x\neq 0{)}{:}</span></strong> <span class="math inline">\varepsilon = \frac{|\hat{x} - x|}{|x|}{.}</span> This is the standard measure for precision in numerical computing.</p></li>
+</ul>
+<p>Absolute error measures the size of the mistake in the original units. Relative error measures the size of the mistake compared to the quantity being computed. In numerical computing, relative error is usually more informative. An error of <span class="math inline">10^{-6}</span> is excellent for a number of size <span class="math inline">10^3</span> and terrible for a number of size <span class="math inline">10^{-9}{.}</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark&nbsp;1.17: Comparing floating-point numbers
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Avoid testing computed real numbers with exact equality. Use a tolerance such as <span class="math display">
+|\hat{x}-x| \leq \text{atol} + \text{rtol}|x|.
+</span> This principle gives a scale-aware comparison that can be implemented directly in code. The absolute tolerance bounds errors near zero, whereas the relative tolerance scales with magnitude.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;1.38
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><p><strong>Check.</strong> Compute the absolute and relative errors of using <span class="math inline">1.414</span> for <span class="math inline">\sqrt2{.}</span></p></li>
+<li><p><strong>Derive.</strong> Let <span class="math inline">\hat x=x(1+\delta_x)</span> and <span class="math inline">\hat y=y(1+\delta_y)</span> with <span class="math inline">xy\neq0{.}</span> Derive the exact relative perturbation of <span class="math inline">\hat x\hat y</span> before rounding the product. Bound it when <span class="math inline">|\delta_x|,|\delta_y|\leq u{,}</span> and identify the first-order term.</p></li>
+</ol>
+</div>
+</div>
+<span id="def-cancellation"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;1.30: Catastrophic Cancellation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Catastrophic cancellation</strong> occurs when two nearly equal approximations are subtracted: their leading digits cancel, exposing rounding errors already present in the operands as a large relative error in the small difference.</p>
+</div>
+</div>
+<span id="prp-subtraction-conditioning"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Proposition&nbsp;1.25: Conditioning of Subtraction
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">x,y\in\fR</span> satisfy <span class="math inline">x\neq y{,}</span> and let <span class="math inline">\hat x,\hat y</span> be approximations with <span class="math inline">|\hat x-x|\leq u|x|</span> and <span class="math inline">|\hat y-y|\leq u|y|{.}</span> Then exact subtraction of the perturbed operands satisfies <span class="math display">
+\frac{|(\hat x-\hat y)-(x-y)|}{|x-y|}\leq u\,\frac{|x|+|y|}{|x-y|}.
+</span> As <span class="math inline">x\to y{,}</span> the amplification factor <span class="math inline">(|x|+|y|)/|x-y|</span> grows without bound; rounding the subtraction contributes a further local error of at most <span class="math inline">u|\hat x-\hat y|{.}</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Write <span class="math inline">\hat x=x(1+\varepsilon_x)</span> and <span class="math inline">\hat y=y(1+\varepsilon_y)</span> with <span class="math inline">|\varepsilon_x|,|\varepsilon_y|\leq u{.}</span> Then <span class="math display">
+|(\hat x-\hat y)-(x-y)|
+=|x\varepsilon_x-y\varepsilon_y|
+\leq |x||\varepsilon_x|+|y||\varepsilon_y|
+\leq u(|x|+|y|).
+</span> Dividing by <span class="math inline">|x-y|&gt;0</span> yields the stated bound. Rounding the subtraction itself adds at most <span class="math inline">u|\hat x-\hat y|</span> in absolute value by <a href="./floating-point.html#thm-fp-axiom" class="quarto-xref">Thm&nbsp;1.24</a>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark&nbsp;1.18: Numerical stability principle
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Rounding error is an inevitable consequence of finite precision. However, catastrophic cancellation is an algorithmic flaw that can often be avoided by mathematically rearranging the problem.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Example: Stabilizing Cancellation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Consider <span class="math inline">f(x) = \sqrt{x+1} - \sqrt{x}</span> for <span class="math inline">x = 10^{12}</span> (where <span class="math inline">x+1</span> is represented exactly in double precision, isolating pure cancellation from absorption).</p>
+<ul>
+<li><p><strong>Direct:</strong> Both square roots agree to roughly <span class="math inline">12</span> significant digits near <span class="math inline">10^6{,}</span> so subtracting them loses about <span class="math inline">11</span> of <span class="math inline">16</span> digits and yields a relative error of roughly <span class="math inline">7.6 \times 10^{-6}{.}</span></p></li>
+<li><p><strong>Stable:</strong> Rationalizing gives <span class="math inline">\frac{1}{\sqrt{x+1} + \sqrt{x}} \approx 5 \times 10^{-7}{,}</span> which adds positive terms and achieves full double-precision accuracy.</p></li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Example: Quadratic formula
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The roots of <span class="math inline">ax^2+bx+c=0</span> are <span class="math display">
+x_{\pm} = \frac{-b \pm \sqrt{b^2-4ac}}{2a}.
+</span> If <span class="math inline">b^2 \gg |4ac|{,}</span> then <span class="math inline">\sqrt{b^2-4ac}\approx|b|</span> and one numerator subtracts nearly equal numbers. A stable strategy computes the root with no cancellation first (choosing the sign that agrees with <span class="math inline">-b{)}{,}</span> then uses <span class="math inline">x_1x_2=c/a</span> to recover the other root.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark&nbsp;1.19: Use stable library functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Functions such as <code>log1p(x)</code>, <code>expm1(x)</code>, and <code>hypot(x, y)</code> implement stable rearrangements for common cancellation and overflow patterns. Prefer them over hand-expanded formulas when the inputs may be small, large, or nearly cancelling.</p>
+</div>
+</div>
+<span id="exr-cancellation-stabilization"></span>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;1.39
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Stabilize:</p>
+<ol type="1">
+<li><p><strong>Derive.</strong> Use <a href="#def-cancellation" class="quarto-xref">Def&nbsp;1.30</a> and <a href="#prp-subtraction-conditioning" class="quarto-xref">Prop&nbsp;1.25</a> to explain why <span class="math inline">(1-\cos x)/x^2</span> is unstable for small <span class="math inline">x{,}</span> then derive a stable form.</p></li>
+<li><p><strong>Compute.</strong> Use <a href="#def-cancellation" class="quarto-xref">Def&nbsp;1.30</a> to identify which root of <span class="math inline">x^2 - 10^8 x + 1 = 0</span> is unstable in the quadratic formula, then compute it using <span class="math inline">x_1x_2=c/a{.}</span></p></li>
+<li><p><strong>Explore.</strong> Use the Taylor series of <span class="math inline">e^x</span> to explain why <span class="math inline">e^x - 1</span> loses relative accuracy for small <span class="math inline">x{.}</span> Compare with Julia’s <code>expm1(x)</code>.</p></li>
+</ol>
+</div>
+</div>
+</section>
+<section id="error-analysis" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">1.5.2</span> Error Analysis</h1>
+<p>A computed result can be judged in two ways. Forward error analysis bounds the distance between the computed output and the exact output. Backward error analysis instead seeks the smallest perturbation of the input for which the computed output is exact. An algorithm is <strong>backward stable</strong> if this perturbation is a modest multiple of the unit roundoff <span class="math inline">u</span> for every input.</p>
+<p>Backward error is often easier to bound than forward error, and it is directly comparable with the uncertainty in the data. If the input is known only to a relative accuracy larger than the backward error, the algorithm has introduced no error beyond what the data already contain. The condition number then converts a backward error into a forward error.</p>
+<span id="def-cond-num-intro"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;1.31: Relative Condition Number (<span class="math inline">\kappa{)}</span>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For a map <span class="math inline">f</span> between normed spaces and a nonzero input <span class="math inline">x</span> with <span class="math inline">f(x)\neq 0{,}</span> the <strong>relative condition number</strong> measures the worst-case local amplification of relative input perturbations <span class="citation" data-cites="trefethenbau1997 higham2002">(<a href="#ref-trefethenbau1997" role="doc-biblioref">Trefethen and Bau 1997</a>; <a href="#ref-higham2002" role="doc-biblioref">Higham 2002</a>)</span>: <span class="math display">
+\kappa(f;x)
+    =\lim_{\varepsilon\to 0^+}
+     \sup_{0&lt;\|\delta x\|\leq\varepsilon\|x\|}
+     \frac{\|f(x+\delta x)-f(x)\|/\|f(x)\|}{\|\delta x\|/\|x\|}.
+</span> For a differentiable scalar function <span class="math inline">f:\fR\to\fR{,}</span> this reduces to <span class="math inline">\kappa(f;x)=|xf'(x)/f(x)|{.}</span> When an algorithm produces a result <span class="math inline">\hat y=f(x+\delta x)</span> with small relative backward error <span class="math inline">\|\delta x\|/\|x\|{,}</span> the definition gives the first-order bound <span class="math display">
+\text{relative forward error}
+    \lesssim \kappa\,\text{relative backward error}.
+</span> For the linear system <span class="math inline">\bA\bx=\bb{,}</span> <a href="./stability.html">Conditioning and Numerical Stability</a> shows that this role is played by the matrix condition number <span class="math inline">\kappa(\bA)=\|\bA\|\,\|\bA^{-1}\|</span> of <a href="./matrix-norms.html#def-condition-number-geometric" class="quarto-xref">Def&nbsp;1.27</a>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark&nbsp;1.20: Stability vs.&nbsp;conditioning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Conditioning is a property of the mathematical problem. Stability is a property of the algorithm. A stable algorithm can still return a poor answer on an ill-conditioned problem, because the problem itself amplifies small perturbations.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;1.40
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> A problem has condition number <span class="math inline">\kappa=10^8{,}</span> and an algorithm computes a solution with relative backward error <span class="math inline">10^{-15}{.}</span> Use <a href="#def-cond-num-intro" class="quarto-xref">Def&nbsp;1.31</a> to estimate the largest relative forward error, and state how many correct significant digits the result can be expected to have.</p>
+</div>
+</div>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-higham2002" class="csl-entry" role="listitem">
+Higham, Nicholas J. 2002. <em>Accuracy and Stability of Numerical Algorithms</em>. 2nd ed. <span>Society for Industrial and Applied Mathematics</span>. <a href="https://doi.org/10.1137/1.9780898718027">https://doi.org/10.1137/1.9780898718027</a>.
+</div>
+<div id="ref-trefethenbau1997" class="csl-entry" role="listitem">
+Trefethen, Lloyd N., and David Bau. 1997. <em>Numerical Linear Algebra</em>. <span>Society for Industrial and Applied Mathematics</span>. <a href="https://doi.org/10.1137/1.9781611977165">https://doi.org/10.1137/1.9781611977165</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./floating-point.html" class="pagination-link" aria-label="1.4 Floating Point Arithmetic">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">1.4 Floating Point Arithmetic</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./complexity.html" class="pagination-link" aria-label="1.6 Cost Models and Sparse Storage">
+        <span class="nav-page-text">1.6 Cost Models and Sparse Storage</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/edit/main/book/error-analysis.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

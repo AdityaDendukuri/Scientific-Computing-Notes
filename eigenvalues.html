@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4.1 Eigenvalues, Invariant Subspaces, and Their Sensitivity – Scientific Computing</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./eigen-algorithms.html" rel="next">
+<link href="./least-squares.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fd63d5fa3416aec78c1f5c42c3b92bf4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-cde38269d7e6924453a24df2ba2befc2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-fd63d5fa3416aec78c1f5c42c3b92bf4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="style/cornell/web.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./eigenvalues.html">Eigenvalues and the SVD</a></li><li class="breadcrumb-item"><a href="./eigenvalues.html">4.1 Eigenvalues, Invariant Subspaces, and Their Sensitivity</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Scientific Computing</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes" title="Source on GitHub" class="quarto-navigation-tool px-1" aria-label="Source on GitHub"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/raw/main/main.pdf" class="sidebar-item-text sidebar-link"><i class="bi bi-file-earmark-pdf" role="img">
+</i> 
+ <span class="menu-text">Download PDF</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Fundamentals</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./vectors-and-matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.1 Vectors, Coordinates, and Linear Maps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./inner-products-and-norms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.2 Inner Products, Geometry, and Norms</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix-norms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.3 Matrix Norms and Condition Numbers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./floating-point.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.4 Floating Point Arithmetic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./error-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.5 Quantifying Approximation Error</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.6 Cost Models and Sparse Storage</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./performance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.7 From Formulas to Efficient Code</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Direct Methods for Linear Systems</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./linear-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Linearity and Fundamental Subspaces</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./stability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2 Conditioning and Numerical Stability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lu.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.3 LU Factorization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./positive-definite.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.4 Symmetric Positive Definite Matrices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./structured-solvers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.5 Factorization Updates</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Orthogonality and Least Squares</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./orthogonal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3.1 Orthogonal Transformations and the QR Factorization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./least-squares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3.2 Linear Least Squares</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Eigenvalues and the SVD</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./eigenvalues.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">4.1 Eigenvalues, Invariant Subspaces, and Their Sensitivity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./eigen-algorithms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.2 Vector Iterations and the QR Algorithm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./svd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.3 The Singular Value Decomposition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./arnoldi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.4 Krylov Subspaces and the Arnoldi Process</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lanczos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4.5 The Lanczos Algorithm</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Interpolation and Integration</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.1 Polynomial and Spline Interpolation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./quadrature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.2 Numerical Quadrature</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5.3 Fourier Analysis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Sparse Systems and Iterative Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./operators.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.1 Linear Operators and the Poisson Equation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./iterative.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.2 Iterative Methods for Linear Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./jacobi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.3 Jacobi, Gauss–Seidel, and SOR Methods</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conjugate-gradient.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.4 The Conjugate Gradient Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gmres.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.5 The Generalized Minimal Residual (GMRES) Method</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multigrid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.6 Multigrid Methods</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./randomized.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6.7 Randomized Methods in Linear Algebra</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Ordinary Differential Equations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ode-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7.1 Numerical Methods for Ordinary Differential Equations</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.1 Principal Component Analysis (PCA)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.2 Spectral Graph Theory, Diffusion Maps, and Graph Laplacians</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix-exponential.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.3 Matrix Exponentials and Krylov Subspace Actions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./markov.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.4 Markov Chains, Continuous Generators, and the CME</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./koopman.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8.5 Koopman Theory, EDMD, and Continuous Generators</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendix: Notation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./math-notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9.1 Mathematical Notation and Proof Techniques</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./concept-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9.2 Mathematical and Computational Glossary</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#invariant-directions-and-change-of-basis" id="toc-invariant-directions-and-change-of-basis" class="nav-link active" data-scroll-target="#invariant-directions-and-change-of-basis"><span class="header-section-number">4.1.1</span> Invariant Directions and Change of Basis</a></li>
+  <li><a href="#multiplicity-and-schur-form" id="toc-multiplicity-and-schur-form" class="nav-link" data-scroll-target="#multiplicity-and-schur-form"><span class="header-section-number">4.1.2</span> Multiplicity and Schur Form</a></li>
+  <li><a href="#sensitivity-of-eigenvalues" id="toc-sensitivity-of-eigenvalues" class="nav-link" data-scroll-target="#sensitivity-of-eigenvalues"><span class="header-section-number">4.1.3</span> Sensitivity of Eigenvalues</a></li>
+  <li><a href="#further-exercises" id="toc-further-exercises" class="nav-link" data-scroll-target="#further-exercises"><span class="header-section-number">4.1.4</span> Further Exercises</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/edit/main/book/eigenvalues.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<div hidden="" class="macros"><span class="math inline">\gdef\fR{\mathbb{R}}</span><span class="math inline">\gdef\fC{\mathbb{C}}</span><span class="math inline">\gdef\fZ{\mathbb{Z}}</span><span class="math inline">\gdef\fN{\mathbb{N}}</span><span class="math inline">\gdef\fQ{\mathbb{Q}}</span><span class="math inline">\gdef\fF{\mathbb{F}}</span><span class="math inline">\gdef\ba{\boldsymbol{a}}</span><span class="math inline">\gdef\bb{\boldsymbol{b}}</span><span class="math inline">\gdef\bc{\boldsymbol{c}}</span><span class="math inline">\gdef\bd{\boldsymbol{d}}</span><span class="math inline">\gdef\be{\boldsymbol{e}}</span><span class="math inline">\gdef\bg{\boldsymbol{g}}</span><span class="math inline">\gdef\bh{\boldsymbol{h}}</span><span class="math inline">\gdef\bi{\boldsymbol{i}}</span><span class="math inline">\gdef\bj{\boldsymbol{j}}</span><span class="math inline">\gdef\bk{\boldsymbol{k}}</span><span class="math inline">\gdef\bl{\boldsymbol{l}}</span><span class="math inline">\gdef\bn{\boldsymbol{n}}</span><span class="math inline">\gdef\bo{\boldsymbol{o}}</span><span class="math inline">\gdef\bp{\boldsymbol{p}}</span><span class="math inline">\gdef\bq{\boldsymbol{q}}</span><span class="math inline">\gdef\br{\boldsymbol{r}}</span><span class="math inline">\gdef\bs{\boldsymbol{s}}</span><span class="math inline">\gdef\bt{\boldsymbol{t}}</span><span class="math inline">\gdef\bu{\boldsymbol{u}}</span><span class="math inline">\gdef\bv{\boldsymbol{v}}</span><span class="math inline">\gdef\bw{\boldsymbol{w}}</span><span class="math inline">\gdef\bx{\boldsymbol{x}}</span><span class="math inline">\gdef\by{\boldsymbol{y}}</span><span class="math inline">\gdef\bz{\boldsymbol{z}}</span><span class="math inline">\gdef\bff{\boldsymbol{f}}</span><span class="math inline">\gdef\bmm{\boldsymbol{m}}</span><span class="math inline">\gdef\bell{\boldsymbol{\ell}}</span><span class="math inline">\gdef\bzero{\mathbf{0}}</span><span class="math inline">\gdef\bone{\mathbf{1}}</span><span class="math inline">\gdef\bA{\mathbf{A}}</span><span class="math inline">\gdef\bB{\mathbf{B}}</span><span class="math inline">\gdef\bC{\mathbf{C}}</span><span class="math inline">\gdef\bD{\mathbf{D}}</span><span class="math inline">\gdef\bE{\mathbf{E}}</span><span class="math inline">\gdef\bF{\mathbf{F}}</span><span class="math inline">\gdef\bG{\mathbf{G}}</span><span class="math inline">\gdef\bH{\mathbf{H}}</span><span class="math inline">\gdef\bI{\mathbf{I}}</span><span class="math inline">\gdef\bJ{\mathbf{J}}</span><span class="math inline">\gdef\bK{\mathbf{K}}</span><span class="math inline">\gdef\bL{\mathbf{L}}</span><span class="math inline">\gdef\bM{\mathbf{M}}</span><span class="math inline">\gdef\bN{\mathbf{N}}</span><span class="math inline">\gdef\bO{\mathbf{O}}</span><span class="math inline">\gdef\bP{\mathbf{P}}</span><span class="math inline">\gdef\bQ{\mathbf{Q}}</span><span class="math inline">\gdef\bR{\mathbf{R}}</span><span class="math inline">\gdef\bS{\mathbf{S}}</span><span class="math inline">\gdef\bT{\mathbf{T}}</span><span class="math inline">\gdef\bU{\mathbf{U}}</span><span class="math inline">\gdef\bV{\mathbf{V}}</span><span class="math inline">\gdef\bW{\mathbf{W}}</span><span class="math inline">\gdef\bX{\mathbf{X}}</span><span class="math inline">\gdef\bY{\mathbf{Y}}</span><span class="math inline">\gdef\bZ{\mathbf{Z}}</span><span class="math inline">\gdef\balpha{\boldsymbol{\alpha}}</span><span class="math inline">\gdef\bbeta{\boldsymbol{\beta}}</span><span class="math inline">\gdef\bgamma{\boldsymbol{\gamma}}</span><span class="math inline">\gdef\bdelta{\boldsymbol{\delta}}</span><span class="math inline">\gdef\bepsilon{\boldsymbol{\varepsilon}}</span><span class="math inline">\gdef\bzeta{\boldsymbol{\zeta}}</span><span class="math inline">\gdef\btheta{\boldsymbol{\theta}}</span><span class="math inline">\gdef\bkappa{\boldsymbol{\kappa}}</span><span class="math inline">\gdef\blambda{\boldsymbol{\lambda}}</span><span class="math inline">\gdef\bmu{\boldsymbol{\mu}}</span><span class="math inline">\gdef\bnu{\boldsymbol{\nu}}</span><span class="math inline">\gdef\bxi{\boldsymbol{\xi}}</span><span class="math inline">\gdef\bpi{\boldsymbol{\pi}}</span><span class="math inline">\gdef\brho{\boldsymbol{\rho}}</span><span class="math inline">\gdef\btau{\boldsymbol{\tau}}</span><span class="math inline">\gdef\bphi{\boldsymbol{\phi}}</span><span class="math inline">\gdef\bvarphi{\boldsymbol{\varphi}}</span><span class="math inline">\gdef\bchi{\boldsymbol{\chi}}</span><span class="math inline">\gdef\bpsi{\boldsymbol{\psi}}</span><span class="math inline">\gdef\bomega{\boldsymbol{\omega}}</span><span class="math inline">\gdef\bfeta{\boldsymbol{\eta}}</span><span class="math inline">\gdef\bsig{\boldsymbol{\sigma}}</span><span class="math inline">\gdef\bsigma{\mathbf{\Sigma}}</span><span class="math inline">\gdef\bGamma{\mathbf{\Gamma}}</span><span class="math inline">\gdef\bDelta{\mathbf{\Delta}}</span><span class="math inline">\gdef\bTheta{\mathbf{\Theta}}</span><span class="math inline">\gdef\bLambda{\mathbf{\Lambda}}</span><span class="math inline">\gdef\bXi{\mathbf{\Xi}}</span><span class="math inline">\gdef\bPi{\mathbf{\Pi}}</span><span class="math inline">\gdef\bSigma{\mathbf{\Sigma}}</span><span class="math inline">\gdef\bPhi{\mathbf{\Phi}}</span><span class="math inline">\gdef\bPsi{\mathbf{\Psi}}</span><span class="math inline">\gdef\bOmega{\mathbf{\Omega}}</span><span class="math inline">\gdef\bm{\boldsymbol}</span><span class="math inline">\gdef\calA{\mathcal{A}}</span><span class="math inline">\gdef\calB{\mathcal{B}}</span><span class="math inline">\gdef\calC{\mathcal{C}}</span><span class="math inline">\gdef\calD{\mathcal{D}}</span><span class="math inline">\gdef\calE{\mathcal{E}}</span><span class="math inline">\gdef\calF{\mathcal{F}}</span><span class="math inline">\gdef\calG{\mathcal{G}}</span><span class="math inline">\gdef\calH{\mathcal{H}}</span><span class="math inline">\gdef\calI{\mathcal{I}}</span><span class="math inline">\gdef\calJ{\mathcal{J}}</span><span class="math inline">\gdef\calK{\mathcal{K}}</span><span class="math inline">\gdef\calL{\mathcal{L}}</span><span class="math inline">\gdef\calM{\mathcal{M}}</span><span class="math inline">\gdef\calN{\mathcal{N}}</span><span class="math inline">\gdef\calO{\mathcal{O}}</span><span class="math inline">\gdef\calP{\mathcal{P}}</span><span class="math inline">\gdef\calQ{\mathcal{Q}}</span><span class="math inline">\gdef\calR{\mathcal{R}}</span><span class="math inline">\gdef\calS{\mathcal{S}}</span><span class="math inline">\gdef\calT{\mathcal{T}}</span><span class="math inline">\gdef\calU{\mathcal{U}}</span><span class="math inline">\gdef\calV{\mathcal{V}}</span><span class="math inline">\gdef\calW{\mathcal{W}}</span><span class="math inline">\gdef\calX{\mathcal{X}}</span><span class="math inline">\gdef\calY{\mathcal{Y}}</span><span class="math inline">\gdef\calZ{\mathcal{Z}}</span><span class="math inline">\gdef\abs#1{\left|#1\right|}</span><span class="math inline">\gdef\norm#1{\left\|#1\right\|}</span><span class="math inline">\gdef\normp#1#2{\left\|#1\right\|_{#2}}</span><span class="math inline">\gdef\normF#1{\left\|#1\right\|_{F}}</span><span class="math inline">\gdef\inner#1#2{\left\langle #1,\,#2\right\rangle}</span><span class="math inline">\gdef\paren#1{\left(#1\right)}</span><span class="math inline">\gdef\brak#1{\left[#1\right]}</span><span class="math inline">\gdef\ceil#1{\left\lceil #1\right\rceil}</span><span class="math inline">\gdef\floor#1{\left\lfloor #1\right\rfloor}</span><span class="math inline">\gdef\set#1{\left\{#1\right\}}</span><span class="math inline">\gdef\setst#1#2{\left\{#1 \;\middle|\; #2\right\}}</span><span class="math inline">\gdef\defeq{\mathrel{:=}}</span><span class="math inline">\gdef\eqdef{\mathrel{=:}}</span><span class="math inline">\gdef\tp{^{\top}}</span><span class="math inline">\gdef\ctp{^{*}}</span><span class="math inline">\gdef\inv{^{-1}}</span><span class="math inline">\gdef\invtp{^{-\top}}</span><span class="math inline">\gdef\pinv{^{\dagger}}</span><span class="math inline">\gdef\orth{^{\perp}}</span><span class="math inline">\gdef\rank{\operatorname{rank}}</span><span class="math inline">\gdef\tr{\operatorname{tr}}</span><span class="math inline">\gdef\diag{\operatorname{diag}}</span><span class="math inline">\gdef\spn{\operatorname{span}}</span><span class="math inline">\gdef\range{\operatorname{range}}</span><span class="math inline">\gdef\nullsp{\operatorname{null}}</span><span class="math inline">\gdef\cond{\operatorname{cond}}</span><span class="math inline">\gdef\vect{\operatorname{vec}}</span><span class="math inline">\gdef\nnz{\operatorname{nnz}}</span><span class="math inline">\gdef\sgn{\operatorname{sgn}}</span><span class="math inline">\gdef\proj{\operatorname{proj}}</span><span class="math inline">\gdef\kron{\otimes}</span><span class="math inline">\gdef\had{\odot}</span><span class="math inline">\gdef\dirsum{\oplus}</span><span class="math inline">\gdef\krylov#1#2#3{\mathcal{K}_{#1}\left(#2,\,#3\right)}</span><span class="math inline">\gdef\bmat#1{\begin{bmatrix} #1 \end{bmatrix}}</span><span class="math inline">\gdef\pmat#1{\begin{pmatrix} #1 \end{pmatrix}}</span><span class="math inline">\gdef\printmatsq#1{\begin{pmatrix} #1_{11} &amp; \cdots &amp; #1_{1n} \\ \vdots &amp; \ddots &amp; \vdots \\ #1_{n1} &amp; \cdots &amp; #1_{nn} \end{pmatrix}}</span><span class="math inline">\gdef\printmat#1{\begin{pmatrix} #1_{11} &amp; \cdots &amp; #1_{1n} \\ \vdots &amp; \ddots &amp; \vdots \\ #1_{m1} &amp; \cdots &amp; #1_{mn} \end{pmatrix}}</span><span class="math inline">\gdef\printrowvec#1{\begin{pmatrix} #1_1 &amp; \cdots &amp; #1_n \end{pmatrix}}</span><span class="math inline">\gdef\printcolvec#1{\begin{pmatrix} #1_1 \\ \vdots \\ #1_n \end{pmatrix}}</span><span class="math inline">\gdef\printmatrow#1{\begin{pmatrix} \cdots &amp; \boldsymbol{#1}_1 &amp; \cdots \\ &amp; \vdots &amp; \\ \cdots &amp; \boldsymbol{#1}_n &amp; \cdots \end{pmatrix}}</span><span class="math inline">\gdef\printmatcol#1{\begin{pmatrix} \vdots &amp; &amp; \vdots \\ \boldsymbol{#1}_1 &amp; \cdots &amp; \boldsymbol{#1}_n \\ \vdots &amp; &amp; \vdots \end{pmatrix}}</span><span class="math inline">\gdef\argmin{\operatorname*{arg\,min}}</span><span class="math inline">\gdef\argmax{\operatorname*{arg\,max}}</span><span class="math inline">\gdef\dd{\mathop{}\!\mathrm{d}}</span><span class="math inline">\gdef\dv#1#2{\frac{\mathrm{d} #1}{\mathrm{d} #2}}</span><span class="math inline">\gdef\dvn#1#2#3{\frac{\mathrm{d}^{#3} #1}{\mathrm{d} #2^{#3}}}</span><span class="math inline">\gdef\pdv#1#2{\frac{\partial #1}{\partial #2}}</span><span class="math inline">\gdef\pdvn#1#2#3{\frac{\partial^{#3} #1}{\partial #2^{#3}}}</span><span class="math inline">\gdef\grad{\nabla}</span><span class="math inline">\gdef\divg{\nabla\cdot}</span><span class="math inline">\gdef\curl{\nabla\times}</span><span class="math inline">\gdef\lap{\Delta}</span><span class="math inline">\gdef\evalat#1#2{\left.#1\right|_{#2}}</span><span class="math inline">\gdef\supp{\operatorname{supp}}</span><span class="math inline">\gdef\dom{\operatorname{dom}}</span><span class="math inline">\gdef\dist{\operatorname{dist}}</span><span class="math inline">\gdef\conv{\operatorname{conv}}</span><span class="math inline">\gdef\E{\mathbb{E}}</span><span class="math inline">\gdef\Prob{\mathbb{P}}</span><span class="math inline">\gdef\Var{\operatorname{Var}}</span><span class="math inline">\gdef\Cov{\operatorname{Cov}}</span><span class="math inline">\gdef\given{\,\middle|\,}</span><span class="math inline">\gdef\indic#1{\mathbf{1}_{#1}}</span><span class="math inline">\gdef\normal{\mathcal{N}}</span><span class="math inline">\gdef\iid{\overset{\mathrm{iid}}{\sim}}</span><span class="math inline">\gdef\bigO#1{\mathcal{O}\left(#1\right)}</span><span class="math inline">\gdef\littleo#1{o\left(#1\right)}</span><span class="math inline">\gdef\fl{\operatorname{fl}}</span><span class="math inline">\gdef\epsmach{\varepsilon_{\mathrm{mach}}}</span><span class="math inline">\gdef\relerr#1#2{\frac{\left\|#1 - #2\right\|}{\left\|#2\right\|}}</span></div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./eigenvalues.html">Eigenvalues and the SVD</a></li><li class="breadcrumb-item"><a href="./eigenvalues.html">4.1 Eigenvalues, Invariant Subspaces, and Their Sensitivity</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">4.1 Eigenvalues, Invariant Subspaces, and Their Sensitivity</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Repeated multiplication by a matrix can change both the length and the direction of a vector. Some directions are simpler: the matrix only multiplies them by a scalar. These are the eigenvector directions. A basis made from them would reduce repeated matrix multiplication to repeated scalar multiplication.</p>
+<p>Such a basis need not exist. We examine that obstruction, then construct a triangular representation that always exists over the complex numbers. Symmetry gives the stronger conclusion of an orthonormal eigenvector basis. We use this basis to study optimization and sensitivity.</p>
+<section id="invariant-directions-and-change-of-basis" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">4.1.1</span> Invariant Directions and Change of Basis</h1>
+<span id="def-eigenvalue"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;4.1: Eigenvalues and Eigenvectors
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA \in \fC^{n \times n}{.}</span> A nonzero vector <span class="math inline">\bv \in \fC^n</span> is an <strong>eigenvector</strong> of <span class="math inline">\bA</span> associated with <strong>eigenvalue</strong> <span class="math inline">\lambda \in \fC</span> if <span class="math display">
+\bA\bv = \lambda\bv.
+</span> The set of all eigenvalues of <span class="math inline">\bA</span> is its <strong>spectrum</strong> <span class="math inline">\sigma(\bA){.}</span> Even when <span class="math inline">\bA \in \fR^{n \times n}</span> has real entries, its eigenvalues and eigenvectors may be complex.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> For <span class="math inline">\bA=\operatorname{diag}(2,-1){,}</span> compute <span class="math inline">\bA^k\bx</span> for <span class="math inline">\bx=(x_1,x_2)^T</span> and identify its invariant coordinate lines. Next solve the eigenvalue equation for <span class="math inline">\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}{.}</span> Why are complex scalars needed for the rotation even though all matrix entries are real?</p>
+</div>
+</div>
+<span id="def-invariant-subspace"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;4.2: Invariant Subspace
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A subspace <span class="math inline">S\subseteq\fC^n</span> is <strong>invariant</strong> under <span class="math inline">\bA</span> if <span class="math inline">\bA\bx\in S</span> whenever <span class="math inline">\bx\in S{.}</span> An eigenvector spans a one-dimensional invariant subspace. Higher-dimensional invariant subspaces remain meaningful even when no basis of eigenvectors exists.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Three two-dimensional examples show what the definition can and cannot promise.</p>
+<ol type="1">
+<li><p>A diagonal matrix scales the coordinate axes, leaving both axes invariant.</p></li>
+<li><p>The shear <span class="math inline">\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}</span> has only one independent eigenvector. Repeated application keeps sliding vectors in the same direction, so a repeated eigenvalue need not supply a full eigenbasis.</p></li>
+<li><p>A planar rotation through an angle that is not an integer multiple of <span class="math inline">\pi</span> has no real invariant line, but it has complex eigenvectors. The complex eigenvalues encode the rotation as multiplication by a complex phase.</p></li>
+</ol>
+</div>
+</div>
+<span id="def-similarity"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;4.3: Similarity and a Change of Basis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Matrices <span class="math inline">\bA, \bB \in \fC^{n\times n}</span> are <strong>similar</strong> if <span class="math display">
+\bB=\bS^{-1}\bA\bS
+</span> for some nonsingular <span class="math inline">\bS \in \fC^{n\times n}{.}</span> They represent the same linear map in different bases: the columns of <span class="math inline">\bS</span> are the new basis vectors written in the old coordinates.</p>
+</div>
+</div>
+<span id="thm-similarity-eigenvalues"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;4.1: Similarity Preserves Eigenvalues and the Characteristic Polynomial
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If <span class="math inline">\bB=\bS^{-1}\bA\bS{,}</span> then <span class="math inline">\bA</span> and <span class="math inline">\bB</span> have the same characteristic polynomial, <span class="math display">
+\det(\bB - z\bI) = \det(\bA - z\bI),
+</span> and therefore the same eigenvalues with the same algebraic multiplicities. More precisely, <span class="math inline">\bA\bv=\lambda\bv</span> if and only if <span class="math display">
+\bB(\bS^{-1}\bv)=\lambda(\bS^{-1}\bv).
+</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Nonsingularity of <span class="math inline">\bS</span> ensures <span class="math inline">\bv\neq\bzero \iff \bS^{-1}\bv\neq\bzero{,}</span> and <span class="math inline">\bB(\bS^{-1}\bv) = \bS^{-1}\bA\bv{,}</span> so <span class="math inline">\bA\bv=\lambda\bv \iff \bB(\bS^{-1}\bv)=\lambda(\bS^{-1}\bv){.}</span> By determinant multiplicativity (<a href="./vectors-and-matrices.html#def-determinant-recap" class="quarto-xref">Def&nbsp;1.13</a>), <span class="math display">
+\det(\bB - z\bI) = \det\bigl(\bS^{-1}(\bA - z\bI)\bS\bigr) = \det(\bS^{-1})\det(\bA - z\bI)\det(\bS) = \det(\bA - z\bI).
+</span></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> Let <span class="math inline">\bA=\begin{pmatrix}3&amp;0\\0&amp;-1\end{pmatrix}</span> and <span class="math inline">\bS=\begin{pmatrix}1&amp;2\\1&amp;1\end{pmatrix}{.}</span> Compute <span class="math inline">\bB=\bS^{-1}\bA\bS{,}</span> check directly that <span class="math inline">\det(\bB-z\bI)=\det(\bA-z\bI){,}</span> and verify that the columns of <span class="math inline">\bS^{-1}</span> are eigenvectors of <span class="math inline">\bB{.}</span></p>
+</div>
+</div>
+<span id="thm-diagonalization-basis"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;4.2: Diagonalization Means an Eigenvector Basis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A matrix <span class="math inline">\bA\in\fC^{n\times n}</span> is similar to a diagonal matrix <span class="math inline">\boldsymbol{\Lambda}=\operatorname{diag}(\lambda_1,\dots,\lambda_n)</span> if and only if it has a basis of eigenvectors <span class="math inline">\bv_1,\dots,\bv_n\in\fC^n{.}</span> Forming <span class="math inline">\bS=(\bv_1\ \cdots\ \bv_n){,}</span> the relation <span class="math inline">\bA\bv_j=\lambda_j\bv_j</span> (<span class="math inline">j=1,\dots,n{)}</span> is equivalent to <span class="math display">
+\bA\bS=\bS\boldsymbol{\Lambda},
+    \qquad
+    \bA=\bS\boldsymbol{\Lambda}\bS^{-1}.
+</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Column <span class="math inline">j</span> of <span class="math inline">\bA\bS</span> is <span class="math inline">\bA\bv_j</span> and column <span class="math inline">j</span> of <span class="math inline">\bS\boldsymbol{\Lambda}</span> is <span class="math inline">\lambda_j\bv_j{,}</span> so <span class="math inline">\bA\bS=\bS\boldsymbol{\Lambda} \iff \bA\bv_j=\lambda_j\bv_j</span> for <span class="math inline">j=1,\dots,n{.}</span> By <a href="./linear-systems.html#cor-square-invertibility" class="quarto-xref">Cor&nbsp;2.3</a>, <span class="math inline">\bS</span> is nonsingular iff its columns form a basis of <span class="math inline">\fC^n</span> (hence all <span class="math inline">\bv_j\neq\bzero{)}{,}</span> under which <span class="math inline">\bA\bS=\bS\boldsymbol{\Lambda} \iff \bA=\bS\boldsymbol{\Lambda}\bS^{-1}{.}</span></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.3
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> Determine whether <span class="math inline">\bA=\begin{pmatrix}1&amp;2\\0&amp;3\end{pmatrix}</span> and <span class="math inline">\bB=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}</span> are diagonalizable by finding their eigenvectors and checking whether they form a basis of <span class="math inline">\fC^2{.}</span> For the diagonalizable one, write out <span class="math inline">\bS{,}</span> <span class="math inline">\boldsymbol{\Lambda}{,}</span> and <span class="math inline">\bS^{-1}</span> explicitly.</p>
+</div>
+</div>
+</section>
+<section id="multiplicity-and-schur-form" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">4.1.2</span> Multiplicity and Schur Form</h1>
+<span id="def-multiplicity"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;4.4: Algebraic and Geometric Multiplicity
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA\in\fC^{n\times n}</span> and let <span class="math inline">\lambda\in\sigma(\bA){.}</span></p>
+<ol type="1">
+<li><p>The <strong>algebraic multiplicity</strong> <span class="math inline">\mu_a(\lambda)</span> is the multiplicity of <span class="math inline">\lambda</span> as a root of the characteristic polynomial <span class="math inline">p_{\bA}(z)=\det(\bA - z\bI){.}</span></p></li>
+<li><p>The <strong>geometric multiplicity</strong> <span class="math inline">\mu_g(\lambda) = \dim \mathcal{N}(\bA - \lambda\bI)</span> is the dimension of the corresponding eigenspace.</p></li>
+</ol>
+<p>When eigenvalues are listed as <span class="math inline">\lambda_1,\dots,\lambda_n{,}</span> repetitions are included according to algebraic multiplicity. When <span class="math inline">\mu_g(\lambda) &lt; \mu_a(\lambda)</span> for some eigenvalue, <span class="math inline">\bA</span> is called <strong>defective</strong> and does not possess a complete basis of eigenvectors.</p>
+</div>
+</div>
+<span id="prp-charpoly-multiplicity"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Proposition&nbsp;4.3: Characteristic Polynomial and Multiplicities
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA\in\fC^{n\times n}{.}</span></p>
+<ol type="1">
+<li><p>A scalar <span class="math inline">\lambda\in\fC</span> belongs to <span class="math inline">\sigma(\bA)</span> if and only if <span class="math inline">\det(\bA-\lambda\bI)=0{.}</span></p></li>
+<li><p>Every eigenvalue <span class="math inline">\lambda\in\sigma(\bA)</span> satisfies <span class="math inline">1 \leq \mu_g(\lambda) \leq \mu_a(\lambda){.}</span></p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><p>By <a href="#def-eigenvalue" class="quarto-xref">Def&nbsp;4.1</a>, <a href="./linear-systems.html#cor-square-invertibility" class="quarto-xref">Cor&nbsp;2.3</a>, and <a href="./vectors-and-matrices.html#def-determinant-recap" class="quarto-xref">Def&nbsp;1.13</a>, <span class="math inline">\lambda\in\sigma(\bA) \iff \mathcal{N}(\bA-\lambda\bI)\neq\{\bzero\} \iff \det(\bA-\lambda\bI)=0{.}</span></p></li>
+<li><p>Every <span class="math inline">\lambda\in\sigma(\bA)</span> has <span class="math inline">k=\mu_g(\lambda)=\dim\mathcal{N}(\bA-\lambda\bI)\geq 1{.}</span> Extend a basis <span class="math inline">\bV_1=(\bv_1\ \cdots\ \bv_k)</span> of <span class="math inline">\mathcal{N}(\bA-\lambda\bI)</span> to a basis <span class="math inline">\bS=(\bV_1\ \bV_2)</span> of <span class="math inline">\fC^n{.}</span> Since <span class="math inline">\bA\bV_1=\lambda\bV_1{,}</span> <span class="math display">
+\bS^{-1}\bA\bS = \begin{pmatrix} \lambda\bI_k &amp; \bB \\ \bzero &amp; \bC \end{pmatrix}.
+</span> By <a href="#thm-similarity-eigenvalues" class="quarto-xref">Thm&nbsp;4.1</a> and <a href="./vectors-and-matrices.html#def-determinant-recap" class="quarto-xref">Def&nbsp;1.13</a>, <span class="math inline">\det(\bA-z\bI)=\det(\bS^{-1}\bA\bS-z\bI)=(\lambda-z)^k\det(\bC-z\bI){,}</span> so <span class="math inline">\mu_a(\lambda)\geq k=\mu_g(\lambda){.}</span></p></li>
+</ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.4: A defective shear
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> For <span class="math inline">\bA=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}{,}</span> find the algebraic and geometric multiplicities of the eigenvalue. Compute <span class="math inline">\bA^k</span> and explain how its growth is invisible if one records only the eigenvalue <span class="math inline">1{.}</span></p>
+</div>
+</div>
+<span id="def-hermitian-unitary"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;4.5: Hermitian Inner Product and Unitary Matrices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For complex vectors <span class="math inline">\bx,\by\in\fC^n</span> and matrices <span class="math inline">\bA\in\fC^{m\times n}{,}</span> the <strong>conjugate transpose</strong> (or Hermitian adjoint) is <span class="math inline">(\bA^*)_{ij} = \overline{a_{ji}}{.}</span> The <strong>Hermitian inner product</strong> on <span class="math inline">\fC^n</span> is <span class="math display">
+\langle \bx, \by \rangle = \bx^*\by = \sum_{i=1}^n \overline{x_i} y_i,
+</span> inducing the Euclidean norm <span class="math inline">\|\bx\|_2 = \sqrt{\bx^*\bx} = \bigl(\sum_{i=1}^n |x_i|^2\bigr)^{1/2}{.}</span> A square matrix <span class="math inline">\bQ\in\fC^{n\times n}</span> is <strong>unitary</strong> if <span class="math inline">\bQ^*\bQ = \bQ\bQ^* = \bI_n</span> (equivalently <span class="math inline">\bQ^{-1}=\bQ^*{)}{.}</span> The Cauchy–Schwarz inequality, induced Euclidean 2-norm, orthogonal invariance (<a href="./orthogonal.html#thm-orthogonal-invariance" class="quarto-xref">Thm&nbsp;3.1</a>), and Gram–Schmidt orthogonalization (<a href="./orthogonal.html#thm-gram-schmidt-algorithms" class="quarto-xref">Thm&nbsp;3.5</a>) all extend directly to <span class="math inline">\fC^n</span> by replacing <span class="math inline">^T</span> with <span class="math inline">^*{.}</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.5
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Derive.</strong> Prove that eigenvectors associated with distinct eigenvalues are linearly independent. For an induction, apply <span class="math inline">\bA-\lambda_k\bI</span> to a proposed dependence among <span class="math inline">k</span> eigenvectors. Conclude that a matrix with <span class="math inline">n</span> distinct eigenvalues has an eigenvector basis over <span class="math inline">\fC{.}</span></p>
+</div>
+</div>
+<p>Repeated eigenvalues can prevent diagonalization, as the shear shows. We can still begin a basis with one eigenvector. The entries below the first diagonal position then vanish. Repeating the construction on the remaining block produces a triangular matrix, without requiring the remaining basis vectors to be eigenvectors of the original matrix.</p>
+<span id="thm-schur"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;4.4: Schur Triangularization Decomposition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Every square matrix <span class="math inline">\bA \in \fC^{n \times n}</span> is unitarily similar to an upper triangular matrix: <span class="math display">
+\bA = \bQ\bT\bQ^*,
+</span> where <span class="math inline">\bQ \in \fC^{n \times n}</span> is unitary (<span class="math inline">\bQ^*\bQ = \bI{)}</span> and <span class="math inline">\bT \in \fC^{n \times n}</span> is upper triangular. The diagonal entries of <span class="math inline">\bT</span> are the eigenvalues of <span class="math inline">\bA</span> (with algebraic multiplicities).</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof map
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Induct on <span class="math inline">n{:}</span> extract an eigenpair via the Fundamental Theorem of Algebra, complete to a unitary basis, and triangularize the trailing block.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Induct on <span class="math inline">n</span> (for <span class="math inline">n=1{,}</span> take <span class="math inline">\bQ=(1)</span> and <span class="math inline">\bT=\bA{)}{.}</span> Assume the result holds for order <span class="math inline">n-1{.}</span> By the Fundamental Theorem of Algebra <span class="citation" data-cites="hornjohnson2012">(<a href="#ref-hornjohnson2012" role="doc-biblioref">Horn and Johnson 2012</a>)</span> and <a href="#prp-charpoly-multiplicity" class="quarto-xref">Prop&nbsp;4.3</a>, <span class="math inline">\bA</span> has an eigenvalue <span class="math inline">\lambda_1\in\fC</span> with unit eigenvector <span class="math inline">\bv_1\in\fC^n{.}</span> Extending <span class="math inline">\bv_1</span> via complex Gram–Schmidt (<a href="#def-hermitian-unitary" class="quarto-xref">Def&nbsp;4.5</a>) gives a unitary matrix <span class="math inline">\bU_1=(\bv_1\ \bW)</span> with <span class="math inline">\bW\in\fC^{n\times(n-1)}</span> satisfying <span class="math inline">\bW^*\bv_1=\bzero</span> and <span class="math inline">\bW^*\bW=\bI_{n-1}{.}</span> Using <span class="math inline">\bA\bv_1=\lambda_1\bv_1{,}</span> <span class="math display">
+\bU_1^*\bA\bU_1
+    = \begin{pmatrix} \bv_1^*\bA\bv_1 &amp; \bv_1^*\bA\bW \\ \bW^*\bA\bv_1 &amp; \bW^*\bA\bW \end{pmatrix}
+    = \begin{pmatrix} \lambda_1 &amp; \bw^* \\ \bzero &amp; \bA_1 \end{pmatrix},
+</span> where <span class="math inline">\bw^*=\bv_1^*\bA\bW</span> and <span class="math inline">\bA_1=\bW^*\bA\bW\in\fC^{(n-1)\times(n-1)}{.}</span></p>
+<p>By the induction hypothesis, <span class="math inline">\bQ_1^*\bA_1\bQ_1=\bT_1</span> is upper triangular for some unitary <span class="math inline">\bQ_1\in\fC^{(n-1)\times(n-1)}{.}</span> Setting <span class="math inline">\bV=\operatorname{diag}(1,\bQ_1)</span> and <span class="math inline">\bQ=\bU_1\bV</span> yields a unitary matrix (<span class="math inline">\bQ^*\bQ=\bV^*\bU_1^*\bU_1\bV=\bI_n{)}</span> with <span class="math display">
+\bT = \bQ^*\bA\bQ = \bV^*(\bU_1^*\bA\bU_1)\bV = \begin{pmatrix}\lambda_1&amp;\bw^*\bQ_1\\\bzero&amp;\bT_1\end{pmatrix}
+</span> upper triangular, so <span class="math inline">\bA=\bQ\bT\bQ^*{.}</span> By <a href="#thm-similarity-eigenvalues" class="quarto-xref">Thm&nbsp;4.1</a>, <span class="math inline">\det(\bA-z\bI)=\det(\bT-z\bI)=\prod_{i=1}^n(t_{ii}-z){,}</span> so the diagonal entries of <span class="math inline">\bT</span> are the eigenvalues of <span class="math inline">\bA</span> with algebraic multiplicities <span class="citation" data-cites="hornjohnson2012">(<a href="#ref-hornjohnson2012" role="doc-biblioref">Horn and Johnson 2012</a>)</span>.</p>
+</div>
+</div>
+</div>
+<span id="def-normal-matrix"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;4.6: Normal Matrices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A square matrix <span class="math inline">\bA\in\fC^{n\times n}</span> is <strong>normal</strong> if it commutes with its conjugate transpose: <span class="math display">
+\bA^*\bA = \bA\bA^*.
+</span> Real symmetric (<span class="math inline">\bA^T=\bA{)}{,}</span> Hermitian (<span class="math inline">\bA^*=\bA{)}{,}</span> skew-symmetric (<span class="math inline">\bA^T=-\bA{)}{,}</span> orthogonal (<span class="math inline">\bQ^T\bQ=\bI{)}{,}</span> and unitary (<span class="math inline">\bQ^*\bQ=\bI{)}</span> matrices are all normal.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark&nbsp;4.1: Normal matrices are unitarily diagonalizable
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Schur form (<a href="#thm-schur" class="quarto-xref">Thm&nbsp;4.4</a>) immediately characterizes normal matrices: <span class="math inline">\bA=\bQ\bT\bQ^*</span> is normal if and only if <span class="math inline">\bT</span> is normal (<span class="math inline">\bT^*\bT=\bT\bT^*{)}{.}</span> Comparing the <span class="math inline">(1,1)</span> diagonal entries of <span class="math inline">\bT^*\bT</span> and <span class="math inline">\bT\bT^*</span> yields <span class="math inline">|t_{11}|^2 = \sum_{j=1}^n |t_{1j}|^2{,}</span> forcing <span class="math inline">t_{1j}=0</span> for all <span class="math inline">j&gt;1{;}</span> repeating row by row forces <span class="math inline">\bT</span> to be diagonal. Conversely, every unitarily diagonalizable matrix <span class="math inline">\bA=\bQ\boldsymbol{\Lambda}\bQ^*</span> satisfies <span class="math inline">\bA^*\bA=\bQ|\boldsymbol{\Lambda}|^2\bQ^*=\bA\bA^*{.}</span> Thus a matrix is normal if and only if it possesses an orthonormal basis of eigenvectors over <span class="math inline">\fC</span> <span class="citation" data-cites="hornjohnson2012">(<a href="#ref-hornjohnson2012" role="doc-biblioref">Horn and Johnson 2012</a>)</span>.</p>
+</div>
+</div>
+<span id="rem-real-schur"></span>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remark&nbsp;4.2: Real Schur form
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If <span class="math inline">\bA\in\fR^{n\times n}</span> has nonreal eigenvalues, its complex Schur form uses complex arithmetic. To stay in real arithmetic, every real matrix admits a <strong>real Schur decomposition</strong> <span class="math inline">\bA = \bQ\bT\bQ^T</span> with real orthogonal <span class="math inline">\bQ\in\fR^{n\times n}</span> and real quasi-upper-triangular <span class="math inline">\bT\in\fR^{n\times n}{,}</span> whose diagonal consists of <span class="math inline">1\times 1</span> blocks holding the real eigenvalues and <span class="math inline">2\times 2</span> blocks holding each complex conjugate eigenvalue pair <span class="citation" data-cites="golubvanloan2013">(<a href="#ref-golubvanloan2013" role="doc-biblioref">Golub and Van Loan 2013</a>)</span>. Practical real eigensolvers (<a href="./eigen-algorithms.html">Vector Iterations and the QR Algorithm</a>) target this real Schur form.</p>
+</div>
+</div>
+<span id="thm-spectral-symmetric"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;4.5: Spectral Theorem for Real Symmetric Matrices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If <span class="math inline">\bA \in \fR^{n \times n}</span> is real symmetric (<span class="math inline">\bA = \bA^T{)}{,}</span> then all eigenvalues of <span class="math inline">\bA</span> are real, and <span class="math inline">\bA</span> is orthogonally diagonalizable: <span class="math display">
+\bA = \bQ \boldsymbol{\Lambda} \bQ^T = \sum_{i=1}^n \lambda_i \bq_i \bq_i^T,
+</span> where <span class="math inline">\bQ = (\bq_1\ \cdots\ \bq_n) \in \fR^{n \times n}</span> is real orthogonal (<span class="math inline">\bQ^T\bQ = \bI{)}</span> and <span class="math inline">\boldsymbol{\Lambda} = \operatorname{diag}(\lambda_1, \dots, \lambda_n)</span> is real diagonal.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof map
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Show eigenvalues are real via <span class="math inline">\bv^*\bA\bv{,}</span> then induct on <span class="math inline">n</span> with a real orthogonal basis where symmetry zeros both off-diagonal blocks.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>If <span class="math inline">\bA\bv=\lambda\bv</span> with <span class="math inline">\lambda\in\fC</span> and <span class="math inline">\bv\in\fC^n\setminus\{\bzero\}{,}</span> then <span class="math inline">\bA=\bA^T=\bA^*</span> implies <span class="math display">
+\lambda\|\bv\|_2^2 = \bv^*\bA\bv = (\bv^*\bA\bv)^* = \bar{\lambda}\|\bv\|_2^2.
+</span> Since <span class="math inline">\|\bv\|_2^2&gt;0{,}</span> <span class="math inline">\lambda=\bar{\lambda}\in\fR{.}</span></p>
+<p>Induct on <span class="math inline">n</span> (trivial for <span class="math inline">n=1</span> with <span class="math inline">\bQ=(1){)}{.}</span> For <span class="math inline">n&gt;1{,}</span> <span class="math inline">\bA</span> has an eigenpair <span class="math inline">(\lambda_1,\bv)</span> by the Fundamental Theorem of Algebra (as in <a href="#thm-schur" class="quarto-xref">Thm&nbsp;4.4</a>) and <a href="#prp-charpoly-multiplicity" class="quarto-xref">Prop&nbsp;4.3</a>, with <span class="math inline">\lambda_1\in\fR</span> by the above. Writing <span class="math inline">\bv=\bx+i\by</span> (<span class="math inline">\bx,\by\in\fR^n{)}</span> gives <span class="math inline">\bA\bx=\lambda_1\bx</span> and <span class="math inline">\bA\by=\lambda_1\by{;}</span> normalizing a nonzero one yields a real unit eigenvector <span class="math inline">\bq_1\in\fR^n{.}</span> Extend <span class="math inline">\bq_1</span> to a real orthogonal matrix <span class="math inline">\bQ_1=(\bq_1\ \bW){.}</span> Using <span class="math inline">\bA\bq_1=\lambda_1\bq_1{,}</span> <span class="math inline">\bW^T\bq_1=\bzero{,}</span> and <span class="math inline">\bA=\bA^T{,}</span> <span class="math display">
+\bQ_1^T\bA\bQ_1
+    = \begin{pmatrix} \bq_1^T\bA\bq_1 &amp; (\bW^T\bA\bq_1)^T \\ \bW^T\bA\bq_1 &amp; \bW^T\bA\bW \end{pmatrix}
+    = \begin{pmatrix} \lambda_1 &amp; \bzero^T \\ \bzero &amp; \bA_1 \end{pmatrix},
+</span> where <span class="math inline">\bA_1=\bW^T\bA\bW</span> is real symmetric. By the induction hypothesis, <span class="math inline">\bQ_2^T\bA_1\bQ_2=\operatorname{diag}(\lambda_2,\dots,\lambda_n)</span> for some real orthogonal <span class="math inline">\bQ_2{.}</span> Then <span class="math inline">\bQ=\bQ_1\operatorname{diag}(1,\bQ_2)</span> is real orthogonal with <span class="math inline">\bQ^T\bA\bQ=\boldsymbol{\Lambda}=\operatorname{diag}(\lambda_1,\dots,\lambda_n){,}</span> giving <span class="math inline">\bA=\bQ\boldsymbol{\Lambda}\bQ^T=\sum_{i=1}^n\lambda_i\bq_i\bq_i^T{.}</span></p>
+</div>
+</div>
+</div>
+<span id="def-rayleigh-quotient"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition&nbsp;4.7: Rayleigh Quotient
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA\in\fR^{n\times n}</span> be symmetric. For any nonzero vector <span class="math inline">\bx\in\fR^n\setminus\{\bzero\}{,}</span> its <strong>Rayleigh quotient</strong> is the scalar <span class="math display">
+R(\bx) = R_{\bA}(\bx) = \frac{\bx^T\bA\bx}{\bx^T\bx}.
+</span> In an orthonormal eigenbasis <span class="math inline">\bA\bq_i=\lambda_i\bq_i</span> (<a href="#thm-spectral-symmetric" class="quarto-xref">Thm&nbsp;4.5</a>), expanding <span class="math inline">\bx=\sum_{i=1}^n c_i\bq_i</span> gives <span class="math display">
+R(\bx) = \frac{\sum_{i=1}^n \lambda_i c_i^2}{\sum_{i=1}^n c_i^2},
+</span> a weighted average of the eigenvalues of <span class="math inline">\bA{.}</span> Consequently <span class="math inline">\lambda_{\min}(\bA)\leq R(\bx)\leq \lambda_{\max}(\bA)</span> for every nonzero <span class="math inline">\bx{,}</span> with equality at the corresponding eigenvectors.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.6
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> For <span class="math inline">\bA=\operatorname{diag}(1,3,7){,}</span> find the extreme Rayleigh quotients on <span class="math inline">\operatorname{span}\{\be_1,\be_2\}</span> and on <span class="math inline">\operatorname{span}\{\be_2,\be_3\}{.}</span> Explain why every plane through the origin intersects <span class="math inline">\operatorname{span}\{\be_2,\be_3\}</span> in a nonzero vector. Use that fact to bound the largest quotient on any plane from below by <span class="math inline">3{.}</span></p>
+</div>
+</div>
+<span id="thm-courant-fischer"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;4.6: Courant–Fischer Minimax Theorem
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA \in \fR^{n \times n}</span> be real symmetric with eigenvalues ordered as <span class="math inline">\lambda_1 \leq \lambda_2 \leq \dots \leq \lambda_n{.}</span> Then for each <span class="math inline">k \in \{1, \dots, n\}{,}</span> <span class="math display">
+\lambda_k = \min_{\dim(S) = k} \max_{\bx \in S,\, \bx \neq \bzero} \frac{\bx^T \bA \bx}{\bx^T \bx}
+    =
+    \max_{\dim(S) = n - k + 1} \min_{\bx \in S,\, \bx \neq \bzero} \frac{\bx^T \bA \bx}{\bx^T \bx}.
+</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof map
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Expand <span class="math inline">R(\bx)</span> in an eigenbasis (<a href="#thm-spectral-symmetric" class="quarto-xref">Thm&nbsp;4.5</a>), intersect any <span class="math inline">k</span>-subspace with <span class="math inline">V_{k-1}^\perp</span> via <a href="./vectors-and-matrices.html#prp-grassmann-dimension" class="quarto-xref">Prop&nbsp;1.2</a>, and apply to <span class="math inline">-\bA</span> for the dual form.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-31" class="callout-31-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA\bq_i=\lambda_i\bq_i</span> (<span class="math inline">i=1,\dots,n{)}</span> be an orthonormal eigenbasis (<a href="#thm-spectral-symmetric" class="quarto-xref">Thm&nbsp;4.5</a>). For <span class="math inline">\bx=\sum_{i=1}^n c_i\bq_i\neq\bzero{,}</span> <a href="#def-rayleigh-quotient" class="quarto-xref">Def&nbsp;4.7</a> gives <span class="math inline">R(\bx)=(\sum_{i=1}^n \lambda_i c_i^2)/(\sum_{i=1}^n c_i^2){;}</span> by scale invariance, extrema over <span class="math inline">S\setminus\{\bzero\}</span> reduce to the compact unit sphere of <span class="math inline">S</span> and are attained.</p>
+<p>On <span class="math inline">V_k=\operatorname{span}\{\bq_1,\dots,\bq_k\}</span> (dimension <span class="math inline">k{)}{,}</span> every nonzero <span class="math inline">\bx</span> has <span class="math inline">c_i=0</span> for <span class="math inline">i&gt;k{,}</span> so <span class="math inline">R(\bx)\leq\lambda_k{,}</span> with equality at <span class="math inline">\bq_k{.}</span> Now let <span class="math inline">\dim(S)=k</span> and <span class="math inline">V_{k-1}^\perp=\operatorname{span}\{\bq_k,\dots,\bq_n\}</span> (dimension <span class="math inline">n-k+1{)}{.}</span> By <a href="./vectors-and-matrices.html#prp-grassmann-dimension" class="quarto-xref">Prop&nbsp;1.2</a>, <span class="math display">
+\dim(S\cap V_{k-1}^\perp) = \dim(S)+\dim(V_{k-1}^\perp)-\dim(S+V_{k-1}^\perp) \geq k+(n-k+1)-n = 1.
+</span> Any nonzero <span class="math inline">\by=\sum_{i=k}^n d_i\bq_i \in S\cap V_{k-1}^\perp</span> satisfies <span class="math inline">R(\by)=(\sum_{i=k}^n \lambda_i d_i^2)/(\sum_{i=k}^n d_i^2)\geq\lambda_k{,}</span> so <span class="math inline">\max_{\bx\in S\setminus\{\bzero\}} R(\bx)\geq\lambda_k{,}</span> proving the min–max identity.</p>
+<p>Applying this identity to <span class="math inline">-\bA</span> (eigenvalues <span class="math inline">-\lambda_n\leq\cdots\leq -\lambda_1{)}</span> at index <span class="math inline">n-k+1</span> gives <span class="math display">
+-\lambda_k = \min_{\dim S=n-k+1}\max_{\bx\in S\setminus\{\bzero\}}[-R(\bx)] = -\max_{\dim S=n-k+1}\min_{\bx\in S\setminus\{\bzero\}}R(\bx),
+</span> yielding the max–min identity.</p>
+</div>
+</div>
+</div>
+<span id="thm-cauchy-interlacing"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;4.7: Cauchy Interlacing Theorem
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA\in\fR^{n\times n}</span> be symmetric, and let <span class="math inline">\bB\in\fR^{(n-1)\times(n-1)}</span> be a principal submatrix. If <span class="math display">
+\lambda_1\leq\cdots\leq\lambda_n,
+    \qquad
+    \mu_1\leq\cdots\leq\mu_{n-1}
+</span> are the eigenvalues of <span class="math inline">\bA</span> and <span class="math inline">\bB{,}</span> respectively, then <span class="math display">
+\lambda_k\leq\mu_k\leq\lambda_{k+1},
+    \qquad k=1,\dots,n-1.
+</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-33" class="callout-33-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>By a permutation similarity <span class="math inline">\bP^T\bA\bP</span> (preserving symmetry and eigenvalues by <a href="#thm-similarity-eigenvalues" class="quarto-xref">Thm&nbsp;4.1</a>), assume <span class="math inline">\bB</span> is the leading <span class="math inline">(n-1)\times(n-1)</span> principal submatrix of <span class="math inline">\bA{.}</span> Identifying <span class="math inline">\by\in\fR^{n-1}</span> with <span class="math inline">\bx=(\by,0)^T</span> in <span class="math inline">H=\{\bx\in\fR^n:x_n=0\}</span> gives <span class="math inline">R_{\bA}(\bx)=R_{\bB}(\by)</span> and preserves subspace dimensions.</p>
+<p>Restricting the feasible subspaces in both forms of Courant–Fischer (<a href="#thm-courant-fischer" class="quarto-xref">Thm&nbsp;4.6</a>) from <span class="math inline">\fR^n</span> to <span class="math inline">H</span> yields <span class="math display">
+\begin{align*}
+    \lambda_k = \min_{\substack{S\subset\fR^n\\ \dim S=k}}\max_{\bx\in S\setminus\{\bzero\}}R_{\bA}(\bx)
+    \leq \min_{\substack{S\subset H\\ \dim S=k}}\max_{\bx\in S\setminus\{\bzero\}}R_{\bA}(\bx)
+    = \mu_k
+\end{align*}
+</span> and, using subspace dimension <span class="math inline">(n-1)-k+1 = n-(k+1)+1 = n-k{,}</span> <span class="math display">
+\begin{align*}
+    \mu_k = \max_{\substack{S\subset H\\ \dim S=n-k}}\min_{\bx\in S\setminus\{\bzero\}}R_{\bA}(\bx)
+    \leq \max_{\substack{S\subset\fR^n\\ \dim S=n-k}}\min_{\bx\in S\setminus\{\bzero\}}R_{\bA}(\bx)
+    = \lambda_{k+1}.
+\end{align*}
+</span></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.7: Cauchy interlacing on a concrete matrix
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Check.</strong> For <span class="math display">
+\bA=\begin{pmatrix}2&amp;1&amp;0\\1&amp;2&amp;1\\0&amp;1&amp;2\end{pmatrix},
+</span> compute the eigenvalues of <span class="math inline">\bA</span> and of the leading <span class="math inline">2\times2</span> principal submatrix. Verify each inequality in <a href="#thm-cauchy-interlacing" class="quarto-xref">Thm&nbsp;4.7</a>. Repeat after deleting the middle row and column.</p>
+</div>
+</div>
+</section>
+<section id="sensitivity-of-eigenvalues" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">4.1.3</span> Sensitivity of Eigenvalues</h1>
+<p>Every eigenvalue algorithm computes the eigenvalues of a matrix that differs from <span class="math inline">\bA</span> by rounding errors, and every iterative eigensolver stops with an approximate eigenpair whose residual is small but nonzero. We therefore need to know how far eigenvalues move when the matrix is perturbed. For symmetric matrices the answer follows from <a href="#thm-courant-fischer" class="quarto-xref">Thm&nbsp;4.6</a>, and eigenvalues move no farther than the norm of the perturbation. For a general diagonalizable matrix the answer also depends on the condition number of the eigenvector basis.</p>
+<span id="thm-weyl"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;4.8: Weyl’s Perturbation Theorem
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA</span> and <span class="math inline">\bE</span> be real symmetric <span class="math inline">n\times n</span> matrices. Let <span class="math inline">\lambda_1\leq\cdots\leq\lambda_n</span> be the eigenvalues of <span class="math inline">\bA</span> and <span class="math inline">\mu_1\leq\cdots\leq\mu_n</span> the eigenvalues of <span class="math inline">\bA+\bE{.}</span> Then <span class="math display">
+|\mu_k-\lambda_k|\leq\|\bE\|_2,\qquad k=1,\dots,n.
+</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-36-contents" aria-controls="callout-36" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-36" class="callout-36-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For any <span class="math inline">\bx\neq\bzero{,}</span> Cauchy–Schwarz gives <span class="math inline">|R_{\bA+\bE}(\bx)-R_{\bA}(\bx)| = |\bx^T\bE\bx|/\|\bx\|_2^2 \leq \|\bE\|_2{,}</span> so <span class="math display">
+R_{\bA}(\bx)-\|\bE\|_2 \leq R_{\bA+\bE}(\bx) \leq R_{\bA}(\bx)+\|\bE\|_2.
+</span> Taking <span class="math inline">\max_{\bx\in S\setminus\{\bzero\}}</span> and then <span class="math inline">\min_{\dim S=k}</span> preserves both inequalities and yields <span class="math inline">\lambda_k-\|\bE\|_2 \leq \mu_k \leq \lambda_k+\|\bE\|_2</span> by <a href="#thm-courant-fischer" class="quarto-xref">Thm&nbsp;4.6</a> <span class="citation" data-cites="hornjohnson2012">(<a href="#ref-hornjohnson2012" role="doc-biblioref">Horn and Johnson 2012</a>)</span>.</p>
+</div>
+</div>
+</div>
+<span id="prp-symmetric-residual"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Proposition&nbsp;4.9: Residual Bounds for Symmetric Matrices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA\in\fR^{n\times n}</span> be real symmetric, let <span class="math inline">\bx\in\fR^n</span> be a unit vector, let <span class="math inline">\theta\in\fR{,}</span> and let <span class="math inline">\br=\bA\bx-\theta\bx{.}</span></p>
+<ol type="1">
+<li><p>Some eigenvalue <span class="math inline">\lambda</span> of <span class="math inline">\bA</span> satisfies <span class="math inline">|\lambda-\theta|\leq\|\br\|_2{.}</span></p></li>
+<li><p>Suppose <span class="math inline">\bA</span> is not a scalar multiple of <span class="math inline">\bI{,}</span> let <span class="math inline">\theta=\bx^T\bA\bx</span> be the Rayleigh quotient, let <span class="math inline">\lambda</span> be an eigenvalue of <span class="math inline">\bA</span> nearest to <span class="math inline">\theta{,}</span> and define the gap <span class="math inline">\delta = \min_{\lambda_i\neq\lambda}|\lambda_i-\theta| &gt; 0{.}</span> Then <span class="math display">
+|\lambda-\theta|\leq\frac{\|\br\|_2^2}{\delta}.
+</span></p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-38-contents" aria-controls="callout-38" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-38" class="callout-38-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Expand <span class="math inline">\bx=\sum_{i=1}^n c_i\bq_i</span> in an orthonormal eigenbasis (<a href="#thm-spectral-symmetric" class="quarto-xref">Thm&nbsp;4.5</a>), so <span class="math inline">\sum_{i=1}^n c_i^2=1</span> and <span class="math inline">\br=\sum_{i=1}^n(\lambda_i-\theta)c_i\bq_i{.}</span> Then <span class="math display">
+\|\br\|_2^2 = \sum_{i=1}^n(\lambda_i-\theta)^2c_i^2 \geq \min_{1\leq i\leq n}(\lambda_i-\theta)^2,
+</span> proving Part&nbsp;1.</p>
+<p>For Part&nbsp;2, <span class="math inline">\{\lambda_i\in\sigma(\bA):\lambda_i\neq\lambda\}</span> is nonempty (as <span class="math inline">\bA</span> is not a scalar multiple of <span class="math inline">\bI{)}{,}</span> and <span class="math inline">\delta=\min_{\lambda_i\neq\lambda}|\lambda_i-\theta|&gt;0</span> by nearest-eigenvalue choice of <span class="math inline">\lambda{.}</span> Assume <span class="math inline">\lambda\leq\theta</span> (else negate <span class="math inline">\bA,\theta{)}</span> and set <span class="math inline">\beta=\theta+\delta{.}</span> No <span class="math inline">\lambda_i\neq\lambda</span> lies in <span class="math inline">(\lambda,\theta]</span> (else it would beat <span class="math inline">\lambda{)}</span> or <span class="math inline">(\theta,\beta)</span> (by definition of <span class="math inline">\delta{)}{,}</span> so <span class="math inline">(\lambda_i-\lambda)(\lambda_i-\beta)\geq 0</span> for every <span class="math inline">i{.}</span> Writing <span class="math inline">a_i=\lambda_i-\theta</span> and <span class="math inline">d=\theta-\lambda{,}</span> we have <span class="math inline">(\lambda_i-\lambda)(\lambda_i-\beta)=(a_i+d)(a_i-\delta)=a_i^2+(d-\delta)a_i-d\delta{.}</span> Summing against <span class="math inline">c_i^2</span> and using <span class="math inline">\sum_i a_i c_i^2 = \bx^T\bA\bx-\theta = 0</span> gives <span class="math display">
+0 \leq \sum_{i=1}^n(\lambda_i-\lambda)(\lambda_i-\beta)c_i^2 = \|\br\|_2^2 - (\theta-\lambda)\delta.
+</span></p>
+</div>
+</div>
+</div>
+<p>The first bound states that a small residual locates an eigenvalue of a symmetric matrix to within the residual norm. The second bound shows that the Rayleigh quotient is much more accurate than its residual when the eigenvalue is well separated from the rest of the spectrum. An eigenvector residual of <span class="math inline">10^{-4}</span> and a gap of order one, for example, give an eigenvalue error of order <span class="math inline">10^{-8}{.}</span></p>
+<span id="thm-bauer-fike"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Theorem&nbsp;4.10: Bauer–Fike Theorem
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA=\bX\boldsymbol{\Lambda}\bX^{-1}</span> be diagonalizable with eigenvalues <span class="math inline">\lambda_1,\dots,\lambda_n{,}</span> and let <span class="math inline">\bE\in\fC^{n\times n}</span> be any <span class="math inline">n\times n</span> matrix. Every eigenvalue <span class="math inline">\mu</span> of <span class="math inline">\bA+\bE</span> satisfies <span class="math display">
+\min_{1\leq i\leq n}|\lambda_i-\mu|\leq\kappa_2(\bX)\|\bE\|_2,
+</span> where <span class="math inline">\kappa_2(\bX)=\|\bX\|_2\|\bX^{-1}\|_2</span> is computed in the Euclidean norm on <span class="math inline">\fC^n{.}</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-40-contents" aria-controls="callout-40" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-40" class="callout-40-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Trivial if <span class="math inline">\mu\in\sigma(\bA){;}</span> assume <span class="math inline">\mu\notin\sigma(\bA)</span> and let <span class="math inline">(\bA+\bE)\by=\mu\by</span> with <span class="math inline">\by\neq\bzero{.}</span> Setting <span class="math inline">\bz=\bX^{-1}\by\neq\bzero</span> and left-multiplying by <span class="math inline">\bX^{-1}</span> gives <span class="math inline">(\boldsymbol\Lambda-\mu\bI)\bz=-\bX^{-1}\bE\bX\bz{.}</span> Since <span class="math inline">\boldsymbol\Lambda-\mu\bI</span> is diagonal and invertible, <span class="math display">
+\bz = -(\boldsymbol\Lambda-\mu\bI)^{-1}\bX^{-1}\bE\bX\bz
+    \implies 1 \leq \|(\boldsymbol\Lambda-\mu\bI)^{-1}\|_2\,\|\bX^{-1}\|_2\|\bE\|_2\|\bX\|_2 = \frac{\kappa_2(\bX)\|\bE\|_2}{\min_i|\lambda_i-\mu|}
+</span> after taking 2-norms and dividing by <span class="math inline">\|\bz\|_2&gt;0</span> <span class="citation" data-cites="hornjohnson2012 golubvanloan2013">(<a href="#ref-hornjohnson2012" role="doc-biblioref">Horn and Johnson 2012</a>; <a href="#ref-golubvanloan2013" role="doc-biblioref">Golub and Van Loan 2013</a>)</span>.</p>
+</div>
+</div>
+</div>
+<span id="cor-nonnormal-residual"></span>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Corollary&nbsp;4.11: Residual Bound for Diagonalizable Matrices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\bA=\bX\boldsymbol{\Lambda}\bX^{-1}{,}</span> let <span class="math inline">\bx\in\fC^n</span> be a unit vector, let <span class="math inline">\theta\in\fC{,}</span> and let <span class="math inline">\br=\bA\bx-\theta\bx{.}</span> Then some eigenvalue <span class="math inline">\lambda</span> of <span class="math inline">\bA</span> satisfies <span class="math inline">|\lambda-\theta|\leq\kappa_2(\bX)\|\br\|_2{.}</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-42-contents" aria-controls="callout-42" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proof
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-42" class="callout-42-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Set <span class="math inline">\bE=-\br\bx^*{.}</span> Since <span class="math inline">\bx^*\bx=1{,}</span> <span class="math inline">(\bA+\bE)\bx=\bA\bx-\br=\theta\bx{,}</span> so <span class="math inline">\theta\in\sigma(\bA+\bE){.}</span> By Cauchy–Schwarz (<a href="#def-hermitian-unitary" class="quarto-xref">Def&nbsp;4.5</a>), <span class="math inline">\|\bE\by\|_2=\|\br\|_2|\bx^*\by|\leq\|\br\|_2</span> for unit <span class="math inline">\by</span> with equality at <span class="math inline">\by=\bx{,}</span> so <span class="math inline">\|\bE\|_2=\|\br\|_2{;}</span> apply <a href="#thm-bauer-fike" class="quarto-xref">Thm&nbsp;4.10</a>.</p>
+</div>
+</div>
+</div>
+<p>For a symmetric matrix, <a href="#thm-spectral-symmetric" class="quarto-xref">Thm&nbsp;4.5</a> provides an orthogonal <span class="math inline">\bX</span> with <span class="math inline">\kappa_2(\bX)=1{,}</span> and <a href="#cor-nonnormal-residual" class="quarto-xref">Cor&nbsp;4.11</a> reduces to the first part of <a href="#prp-symmetric-residual" class="quarto-xref">Prop&nbsp;4.9</a>. For a nonnormal matrix, <span class="math inline">\kappa_2(\bX)</span> can be large, and a small residual then locates an eigenvalue only loosely. Near a defective matrix the eigenvalues can move much farther than the perturbation, as the following example shows.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Example: Eigenvalues of a nearly defective matrix
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For <span class="math inline">\varepsilon &gt; 0{,}</span> the matrix <span class="math display">
+\bA_\varepsilon=\begin{pmatrix}0&amp;1\\ \varepsilon&amp;0\end{pmatrix}
+</span> differs from the defective matrix <span class="math inline">\bA_0</span> by a perturbation of norm <span class="math inline">\varepsilon{,}</span> yet its eigenvalues are <span class="math inline">\pm\sqrt{\varepsilon}{.}</span> For <span class="math inline">\varepsilon=10^{-10}{,}</span> a perturbation of size <span class="math inline">10^{-10}</span> moves the double eigenvalue zero by <span class="math inline">10^{-5}{.}</span> At every <span class="math inline">\varepsilon&gt;0{,}</span> <span class="math inline">\bA_\varepsilon</span> is diagonalizable so <a href="#thm-bauer-fike" class="quarto-xref">Thm&nbsp;4.10</a> applies to perturbations of <span class="math inline">\bA_\varepsilon{,}</span> while its eigenvectors <span class="math inline">(1,\pm\sqrt{\varepsilon})^T</span> become parallel as <span class="math inline">\varepsilon\to 0^+</span> and <span class="math inline">\kappa_2(\bX)</span> blows up like <span class="math inline">O(\varepsilon^{-1/2}){.}</span></p>
+</div>
+</div>
+</section>
+<section id="further-exercises" class="level1 unnumbered">
+<h1 class="unnumbered"><span class="header-section-number">4.1.4</span> Further Exercises</h1>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.8: Rayleigh quotient stationary points
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Derive.</strong> For a real symmetric matrix <span class="math inline">\bA{,}</span> consider the Rayleigh quotient <span class="math inline">R(\bx) = \frac{\bx^T\bA\bx}{\bx^T\bx}</span> on <span class="math inline">\fR^n \setminus \{\bzero\}</span> (<a href="#def-rayleigh-quotient" class="quarto-xref">Def&nbsp;4.7</a>).</p>
+<ol type="1">
+<li><p>Compute the gradient <span class="math inline">\nabla R(\bx)</span> directly.</p></li>
+<li><p>Prove that <span class="math inline">\nabla R(\bx) = \bzero</span> if and only if <span class="math inline">\bx</span> is an eigenvector of <span class="math inline">\bA{.}</span></p></li>
+<li><p>Restrict the Hessian <span class="math inline">\nabla^2R(\bq_i)</span> to directions orthogonal to <span class="math inline">\bq_i{.}</span> Show that its eigenvalues on this tangent space are <span class="math inline">\frac{2}{\|\bq_i\|_2^2}(\lambda_j-\lambda_i)</span> for <span class="math inline">j\neq i{,}</span> and explain why the radial direction has zero curvature. Use the Hessian to classify each eigenvector as a local minimum, local maximum, or saddle point, and then invoke scale invariance and compactness of the unit sphere to conclude that the smallest and largest eigenvalues are the global extrema of <span class="math inline">R{.}</span></p></li>
+</ol>
+</div>
+</div>
+<span id="exr-eigen-comprehensive-exercises"></span>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Exercise&nbsp;4.9: Similarity is a coordinate change
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Explore.</strong> Choose a nonorthogonal basis of <span class="math inline">\fR^2{,}</span> form its basis matrix <span class="math inline">\bS{,}</span> and compute <span class="math inline">\bS^{-1}\bA\bS</span> for a simple diagonal matrix <span class="math inline">\bA{.}</span> Verify directly that eigenvalues are preserved although lengths and angles generally are not.</p>
+</div>
+</div>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-golubvanloan2013" class="csl-entry" role="listitem">
+Golub, Gene H., and Charles F. Van Loan. 2013. <em>Matrix Computations</em>. 4th ed. Johns Hopkins University Press.
+</div>
+<div id="ref-hornjohnson2012" class="csl-entry" role="listitem">
+Horn, Roger A., and Charles R. Johnson. 2012. <em>Matrix Analysis</em>. 2nd ed. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9781139020411">https://doi.org/10.1017/CBO9781139020411</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./least-squares.html" class="pagination-link" aria-label="3.2 Linear Least Squares">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">3.2 Linear Least Squares</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./eigen-algorithms.html" class="pagination-link" aria-label="4.2 Vector Iterations and the QR Algorithm">
+        <span class="nav-page-text">4.2 Vector Iterations and the QR Algorithm</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/edit/main/book/eigenvalues.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AdityaDendukuri/Scientific-Computing-Notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
